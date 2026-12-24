@@ -94,12 +94,12 @@ $(document).ready(function(){initNavTree('md_README__ADC.html',''); initResizabl
 </div><!--header-->
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="analog-to-digital-conversion"></a> The adc subsystem is abstracted through the <code>Adc</code> class.</p>
-<p>Default settings (input, reference voltage and mode) may be set as template arguments of the <code>Adc</code> class.</p>
-<p>Calling the static method <code>init()</code> will set the subsystem. The <code>init()</code> method also provides template arguments, making it possible to override the default settings. Note that the order of those template arguments differ!</p>
+<p>The settings (input, reference voltage, mode,...) are the template argument of the <code>Adc</code> class.</p>
+<p>Calling the static method <code>init()</code> will set the subsystem. It is possible to override the settings of the class when calling <code>init()</code>.</p>
 <h1><a class="anchor" id="doxygen-documentation"></a>
 Doxygen documentation</h1>
 <p>The Adc subsystem is documented in the: <a href="http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1adc.html">namespace adc</a></p>
-<h1><a class="anchor" id="settings"></a>
+<h1><a class="anchor" id="settings-1"></a>
 Settings</h1>
 <p>When doing adc you have to specify</p>
 <ul>
@@ -107,9 +107,20 @@ Settings</h1>
 <li>a reference voltage</li>
 <li>a mode</li>
 </ul>
+<p>They are set by name, in the order of this struct. Everything you don't write has the default value:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">struct </span>Config {</div>
+<div class="line">  Ref ref = Ref::AVcc;</div>
+<div class="line">  AnyInput input = {};</div>
+<div class="line">  Mode mode = Mode::SingleConversion;</div>
+<div class="line">  Task task = <span class="keyword">nullptr</span>;</div>
+<div class="line">  GlobalIrq global_irq = GlobalIrq::Auto;</div>
+<div class="line">};</div>
+</div><!-- fragment --><p>For instance: <code>Adc&lt;{.ref = Ref::V1_1, .input = PIN_ADC5()}&gt;</code>. Don't forget the parentheses behind the name of the pin.</p>
 <h1><a class="anchor" id="input-selection"></a>
 Input selection</h1>
 <p>In addition to input pins (see <code>PIN_ADC*</code> <code>typedef</code>s in <a class="el" href="md_README__PORTS.html">README_PORTS.md</a> <code>Input::Temperature</code>, <code>Input::V1_1</code> and <code>Input::Gnd</code> are allowed inputs.</p>
+<p>If you want to choose the input later, don't set it, and use <code>init&lt;PIN_ADC3&gt;()</code>.</p>
 <h1><a class="anchor" id="reference-voltages"></a>
 Reference voltages</h1>
 <p>Possible references are defined in: </p><div class="fragment"><div class="line"> ++</div>
@@ -142,20 +153,20 @@ Synchronous conversions</h1>
 <div class="line"> </div>
 <div class="line">MyAdc2::init&lt;PIN_ADC1&gt;();</div>
 <div class="line">uint16_t adc2 = MyAdc2::adc_10bit();</div>
-</div><!-- fragment --><p>Passing <code>true</code> as template argument to <code>adc_*bit()</code> will put the cpu into idle sleep, which reduces noise and improves conversion results.</p>
+</div><!-- fragment --><p><code>adc_8bit&lt;Wait::Sleep&gt;()</code> and <code>adc_10bit&lt;Wait::Sleep&gt;()</code> will put the cpu into idle sleep, which reduces noise and improves conversion results.</p>
 <p>You have to register an ADC-irq handler if you want to use noise reduction. (The default handler would reset the cpu and <code>adc_*bit()</code> must enable irqs, so that the cpu leaves sleep mode after a conversion.)</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// use the default nullptr (do_nothing) irq-task</span></div>
-<div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1&gt; NoiseRedAdc;</div>
+<div class="line"><span class="keyword">typedef</span> Adc&lt;{.ref = Ref::V1_1}&gt; NoiseRedAdc;</div>
 <div class="line"><a class="code hl_define" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(NoiseRedAdc);</div>
 <div class="line"><span class="comment">// ...</span></div>
 <div class="line"><span class="comment">// in main():</span></div>
 <div class="line">NoiseRedAdc::init&lt;PIN_ADC3&gt;();</div>
-<div class="line">uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit&lt;true&gt;();</div>
+<div class="line">uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit&lt;Wait::Sleep&gt;();</div>
 <div class="line"><span class="comment">// ...</span></div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:514</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
+<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:519</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
 </div><!-- fragment --><p>Your program will not link if you don't register a handler. The error contains <code>alibvr_no_irq_task_registered_for_vector_21</code>.</p>
 <h1><a class="anchor" id="background-conversions"></a>
 Background conversions</h1>
@@ -171,16 +182,21 @@ Background conversions</h1>
 <div class="line">adc1 = MyAdc::get_adc_8bit_result();</div>
 </div><!-- fragment --><h1><a class="anchor" id="adc-tasks-and-adc-irq-handler"></a>
 Adc Tasks and Adc Irq handler</h1>
-<p>When a <code>Task</code> (except for the <code>nullptr</code>) is provided as template argument to <code>Adc</code> then <code>init()</code> will enable the Adc irq and the <code>Task</code> will be called every time an Adc irq is raised (i.e. every time a conversion finishes).</p>
-<p><code>init()</code> will enable the global irq flag if a <code>Task</code> is registered! This behaviour can be changed by passing a <code>GlobalIrq::</code> enum to <code>init()</code>.</p>
-<p><code>Task</code> is a function (or a lambda without captures), which can be called with a <code>uint16_t</code> result as argument. Even if you only use 8bit conversions compiler optimizations should generate (near) optimal code.</p>
+<p>If <code>.task</code> is set, <code>init()</code> will enable the Adc irq and the task will be called every time an Adc irq is raised (i.e. every time a conversion finishes).</p>
+<p><code>init()</code> will enable the global irq flag if there is a task! This behaviour can be changed with <code>.global_irq</code>.</p>
+<p>The task is a function (or a lambda without captures) with a <code>uint16_t</code> result as argument. Even if you only use 8bit conversions compiler optimizations should generate (near) optimal code.</p>
 <p>The irq handler must be registered with <code>ALIBVR_ADC</code>, and all irq handlers are generated by <code>ALIBVR_IRQS</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keywordtype">void</span> f(uint16_t result) {</div>
 <div class="line">  <a class="code hl_variable" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PIN_B4::PORT</a> = result &gt; 0x0F;</div>
 <div class="line">}</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f&gt; AdcWTask;</div>
+<div class="line"><span class="keyword">typedef</span> Adc&lt;{</div>
+<div class="line">  .ref = Ref::V1_1,</div>
+<div class="line">  .input = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_ADC5</a>(),</div>
+<div class="line">  .mode = Mode::FreeRunning,</div>
+<div class="line">  .task = f</div>
+<div class="line">}&gt; AdcWTask;</div>
 <div class="line"><a class="code hl_define" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(AdcWTask);</div>
 <div class="line"><span class="comment">// ...</span></div>
 <div class="line"><span class="comment">// in main():</span></div>
@@ -189,22 +205,24 @@ Adc Tasks and Adc Irq handler</h1>
 <div class="line">AdcWTask::start_adc_8bit();</div>
 <div class="line"><span class="comment">// ...</span></div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
 <div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="switching-between-different-inputs-reference-voltages-or-modes"></a>
 Switching between different inputs, reference voltages or modes</h1>
-<p>The Adc class itself allows you to specify input, reference voltage and mode as template arguments. It is however possible to override those values when calling <code>init()</code>.</p>
-<p>If you want to change the input, reference voltage or mode, simply call <code>init()</code> with the new values as template arguments.</p>
-<p>To make your intentions clearer in this case, you can use <code>Input::Unset</code> as template argument for the Adc class, and only pass a real input when calling <code>init()</code>. This is however not necessary. The generated code will be either equal or very similar.</p>
-<p>Using another Adc class with different template arguments is another possibility. Remember however, that the adc subsystem is shared.</p>
+<p>To use a different input, call <code>init()</code> with the pin: <code>init&lt;PIN_ADC3&gt;()</code>.</p>
+<p>All other settings (except for the task) can be overridden as well. They have the same names as the settings of the class. Everything you don't write has the value of the class:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line">Adc1_1::init&lt;{.ref = Ref::AVcc, .input = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_ADC4</a>()}&gt;();</div>
+</div><!-- fragment --><p>Using another Adc class with different settings is another possibility. Remember however, that the adc subsystem is shared.</p>
 <p>Here one class (<code>typedef</code>) is used to sample two inputs. </p><div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1, Input::Unset&gt; Adc1_1;</div>
+<div class="line"><span class="keyword">typedef</span> Adc&lt;{.ref = Ref::V1_1}&gt; Adc1_1;</div>
 <div class="line">Adc1_1::init&lt;PIN_ADC3&gt;();</div>
 <div class="line">adc3 = Adc1_1::adc_8bit();</div>
 <div class="line">Adc1_1::init&lt;PIN_ADC4&gt;();</div>
 <div class="line">adc4 = Adc1_1::adc_8bit();</div>
 </div><!-- fragment --><p>The same result using two classes: </p><div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1, PIN_ADC3&gt; AdcAdc3;</div>
-<div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1, PIN_ADC4&gt; AdcAdc4;</div>
+<div class="line"><span class="keyword">typedef</span> Adc&lt;{.ref = Ref::V1_1, .input = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_ADC3</a>()}&gt; AdcAdc3;</div>
+<div class="line"><span class="keyword">typedef</span> Adc&lt;{.ref = Ref::V1_1, .input = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_ADC4</a>()}&gt; AdcAdc4;</div>
 <div class="line">AdcAdc3::init();</div>
 <div class="line">adc3 = AdcAdc3::adc_8bit();</div>
 <div class="line">AdcAdc4::init();</div>
@@ -217,7 +235,7 @@ Switching between different inputs, reference voltages or modes</h1>
 <div class="line"><span class="comment">// AdcAdc4::init() switched the adc subsystem to input PIN_ADC4.</span></div>
 <div class="line">adc3 = AdcAdc3::adc_8bit();</div>
 <div class="line">adc4 = AdcAdc4::adc_8bit();</div>
-</div><!-- fragment --><p>It is possible to register multiple <code>Task</code>s, but <em>all</em> <code>Task</code>s will be executed instead of only the one where the conversion was started! </p>
+</div><!-- fragment --><p>It is possible to register multiple tasks, but <em>all</em> tasks will be executed instead of only the one where the conversion was started! </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

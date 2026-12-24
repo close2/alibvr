@@ -187,7 +187,7 @@ std::atomic</h1>
 <p>Optionally the buffer stores one additional bit for every byte. Most of the time this isn't needed, and shouldn't cost anything.</p>
 <p>The old code used an array with 0 elements, which is not valid C++ (gcc allows it). The clean solution is an empty class. But an empty class has a size of 1, because every object needs its own address. Since C++20 you can tell the compiler that you don't care about the address:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line">[[no_unique_address]] buffer::Markers&lt;UseMarkers, slots&gt; markers = {};</div>
+<div class="line">[[no_unique_address]] buffer::Markers&lt;config.markers, slots&gt; markers = {};</div>
 </div><!-- fragment --><p><code>Markers</code> has a specialisation without any data. With it <code>Buffer&lt;8&gt;</code> has 11 bytes: 8 bytes plus one free place, <code>head</code> and <code>tail</code>. This is verified by a <code>static_assert</code> in the tests.</p>
 <h1><a class="anchor" id="other-attributes"></a>
 Other attributes</h1>

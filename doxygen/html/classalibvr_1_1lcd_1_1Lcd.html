@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>alibvr: alibvr::lcd::Lcd&lt; config, Pins, Enable, RegisterSelect &gt; Class Template Reference</title>
+<title>alibvr: alibvr::lcd::Lcd&lt; config &gt; Class Template Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -90,9 +90,144 @@ $(document).ready(function(){initNavTree('classalibvr_1_1lcd_1_1Lcd.html',''); i
 </div>
 
 <div class="header">
-  <div class="headertitle"><div class="title">alibvr::lcd::Lcd&lt; config, Pins, Enable, RegisterSelect &gt; Class Template Reference</div></div>
+  <div class="summary">
+<a href="#pub-static-methods">Static Public Member Functions</a> &#124;
+<a href="classalibvr_1_1lcd_1_1Lcd-members.html">List of all members</a>  </div>
+  <div class="headertitle"><div class="title">alibvr::lcd::Lcd&lt; config &gt; Class Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
+
+<p>A text display. Has only static functions.  
+ <a href="classalibvr_1_1lcd_1_1Lcd.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="lcd_8h_source.html">lcd.h</a>&gt;</code></p>
+<table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
+Static Public Member Functions</h2></td></tr>
+<tr class="memitem:ade16aa8c2d50ccd3a8677b2c9285b743" id="r_ade16aa8c2d50ccd3a8677b2c9285b743"><td class="memItemLeft" align="right" valign="top"><a id="ade16aa8c2d50ccd3a8677b2c9285b743" name="ade16aa8c2d50ccd3a8677b2c9285b743"></a>
+static void&#160;</td><td class="memItemRight" valign="bottom"><b>init</b> ()</td></tr>
+<tr class="memdesc:ade16aa8c2d50ccd3a8677b2c9285b743"><td class="mdescLeft">&#160;</td><td class="mdescRight">Configures the pins, and clears the display. Takes 60ms. <br /></td></tr>
+<tr class="separator:ade16aa8c2d50ccd3a8677b2c9285b743"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb7422120d4ea00ceb10e18e5763b1af" id="r_acb7422120d4ea00ceb10e18e5763b1af"><td class="memItemLeft" align="right" valign="top"><a id="acb7422120d4ea00ceb10e18e5763b1af" name="acb7422120d4ea00ceb10e18e5763b1af"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>command</b> (<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">c</a>)</td></tr>
+<tr class="memdesc:acb7422120d4ea00ceb10e18e5763b1af"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends a command. See the datasheet of the display. <br /></td></tr>
+<tr class="separator:acb7422120d4ea00ceb10e18e5763b1af"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adc3655b9b4fe797c4c93a8b157044114" id="r_adc3655b9b4fe797c4c93a8b157044114"><td class="memItemLeft" align="right" valign="top"><a id="adc3655b9b4fe797c4c93a8b157044114" name="adc3655b9b4fe797c4c93a8b157044114"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> ()</td></tr>
+<tr class="memdesc:adc3655b9b4fe797c4c93a8b157044114"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes everything, and moves the cursor to the start. <br /></td></tr>
+<tr class="separator:adc3655b9b4fe797c4c93a8b157044114"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1336f4dc731578968b078cac8a581991" id="r_a1336f4dc731578968b078cac8a581991"><td class="memItemLeft" align="right" valign="top"><a id="a1336f4dc731578968b078cac8a581991" name="a1336f4dc731578968b078cac8a581991"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>turn_on</b> (<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">bool</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">show_cursor</a>=<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">false</a>, <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">bool</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">blink</a>=<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">false</a>)</td></tr>
+<tr class="memdesc:a1336f4dc731578968b078cac8a581991"><td class="mdescLeft">&#160;</td><td class="mdescRight">The display is on after <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743" title="Configures the pins, and clears the display. Takes 60ms.">init()</a>. <br /></td></tr>
+<tr class="separator:a1336f4dc731578968b078cac8a581991"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a02908e000b401c364e37fa48e62fd474" id="r_a02908e000b401c364e37fa48e62fd474"><td class="memItemLeft" align="right" valign="top"><a id="a02908e000b401c364e37fa48e62fd474" name="a02908e000b401c364e37fa48e62fd474"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>turn_off</b> ()</td></tr>
+<tr class="memdesc:a02908e000b401c364e37fa48e62fd474"><td class="mdescLeft">&#160;</td><td class="mdescRight">The content is not lost. <br /></td></tr>
+<tr class="separator:a02908e000b401c364e37fa48e62fd474"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a09141b603cc55d0501b33c1215974afa" id="r_a09141b603cc55d0501b33c1215974afa"><td class="memItemLeft" align="right" valign="top"><a id="a09141b603cc55d0501b33c1215974afa" name="a09141b603cc55d0501b33c1215974afa"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>move_to</b> (<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">column</a>, <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">row</a>)</td></tr>
+<tr class="memdesc:a09141b603cc55d0501b33c1215974afa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Continue at this position. The first one is 0, 0. <br /></td></tr>
+<tr class="separator:a09141b603cc55d0501b33c1215974afa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9b62cd7c3ddd0387b3cbc1aa435e4136" id="r_a9b62cd7c3ddd0387b3cbc1aa435e4136"><td class="memItemLeft" align="right" valign="top"><a id="a9b62cd7c3ddd0387b3cbc1aa435e4136" name="a9b62cd7c3ddd0387b3cbc1aa435e4136"></a>
+<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>write</b> (<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">c</a>)</td></tr>
+<tr class="memdesc:a9b62cd7c3ddd0387b3cbc1aa435e4136"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows a single character. <br /></td></tr>
+<tr class="separator:a9b62cd7c3ddd0387b3cbc1aa435e4136"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c137c1b4d0113b1d548959cb8cb3c49" id="r_a7c137c1b4d0113b1d548959cb8cb3c49"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#a7c137c1b4d0113b1d548959cb8cb3c49">print</a> (auto... <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">values</a>)</td></tr>
+<tr class="memdesc:a7c137c1b4d0113b1d548959cb8cb3c49"><td class="mdescLeft">&#160;</td><td class="mdescRight">Shows text and numbers. See <a class="el" href="classalibvr_1_1uart_1_1Uart.html#ac6ab7412e23e14e1e51adc56f5fea2ad" title="Sends text.">uart::Uart::print()</a> for the possible arguments.  <br /></td></tr>
+<tr class="separator:a7c137c1b4d0113b1d548959cb8cb3c49"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad02af5ab77030f4db43ebfdfb9b54b0f" id="r_ad02af5ab77030f4db43ebfdfb9b54b0f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ad02af5ab77030f4db43ebfdfb9b54b0f">define_character</a> (<a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">code</a>, <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">const</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a>(&amp;rows)[8])</td></tr>
+<tr class="memdesc:ad02af5ab77030f4db43ebfdfb9b54b0f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Creates your own character. Use <code>char(code)</code> to print it.  <br /></td></tr>
+<tr class="separator:ad02af5ab77030f4db43ebfdfb9b54b0f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table>
+<a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
+<div class="textblock"><div class="compoundTemplParams">template&lt;<a class="el" href="structalibvr_1_1lcd_1_1Config.html">Config</a> config&gt;<br />
+class alibvr::lcd::Lcd&lt; config &gt;</div><p>A text display. Has only static functions. </p>
+<dl class="tparams"><dt>Template Parameters</dt><dd>
+  <table class="tparams">
+    <tr><td class="paramname">config</td><td>The settings. See <a class="el" href="structalibvr_1_1lcd_1_1Config.html" title="The size of the display, and the pins which are connected to it.">Config</a>. </td></tr>
+  </table>
+  </dd>
+</dl>
+</div><h2 class="groupheader">Member Function Documentation</h2>
+<a id="ad02af5ab77030f4db43ebfdfb9b54b0f" name="ad02af5ab77030f4db43ebfdfb9b54b0f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad02af5ab77030f4db43ebfdfb9b54b0f">&#9670;&#160;</a></span>define_character()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;<a class="el" href="structalibvr_1_1lcd_1_1Config.html">Config</a> config&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html">alibvr::lcd::Lcd</a>&lt; <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">config</a> &gt;::define_character </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a>&#160;</td>
+          <td class="paramname"><em>code</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">const</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">uint8_t</a>(&amp;)&#160;</td>
+          <td class="paramname"><em>rows</em>[8]&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Creates your own character. Use <code>char(code)</code> to print it. </p>
+<p>Call <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#a09141b603cc55d0501b33c1215974afa" title="Continue at this position. The first one is 0, 0.">move_to()</a> before you continue to print.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">code</td><td>0 - 7 </td></tr>
+    <tr><td class="paramname">rows</td><td>Every byte is one row with 5 pixels. Bit 4 is on the left side. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+</div>
+</div>
+<a id="a7c137c1b4d0113b1d548959cb8cb3c49" name="a7c137c1b4d0113b1d548959cb8cb3c49"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c137c1b4d0113b1d548959cb8cb3c49">&#9670;&#160;</a></span>print()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;<a class="el" href="structalibvr_1_1lcd_1_1Config.html">Config</a> config&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">static</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">void</a> <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html">alibvr::lcd::Lcd</a>&lt; <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#ade16aa8c2d50ccd3a8677b2c9285b743">config</a> &gt;::print </td>
+          <td>(</td>
+          <td class="paramtype">auto...&#160;</td>
+          <td class="paramname"><em>values</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Shows text and numbers. See <a class="el" href="classalibvr_1_1uart_1_1Uart.html#ac6ab7412e23e14e1e51adc56f5fea2ad" title="Sends text.">uart::Uart::print()</a> for the possible arguments. </p>
+<p>There are no line breaks. Use <a class="el" href="classalibvr_1_1lcd_1_1Lcd.html#a09141b603cc55d0501b33c1215974afa" title="Continue at this position. The first one is 0, 0.">move_to()</a>. </p>
+
+</div>
+</div>
 <hr/>The documentation for this class was generated from the following file:<ul>
 <li>src/<a class="el" href="lcd_8h_source.html">lcd.h</a></li>
 </ul>

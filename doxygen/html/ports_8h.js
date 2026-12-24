@@ -2,8 +2,10 @@ var ports_8h =
 [
     [ "alibvr::ports::Pin< p, b >", "structalibvr_1_1ports_1_1Pin.html", "structalibvr_1_1ports_1_1Pin" ],
     [ "alibvr::ports::Pin< p, -1 >", "structalibvr_1_1ports_1_1Pin_3_01p_00_01-1_01_4.html", null ],
+    [ "alibvr::ports::AnyPin", "structalibvr_1_1ports_1_1AnyPin.html", null ],
     [ "alibvr::ports::Bit< P, value_bit >", "structalibvr_1_1ports_1_1Bit.html", null ],
     [ "alibvr::ports::IsPin", "conceptalibvr_1_1ports_1_1IsPin.html", null ],
+    [ "PinOf", "ports_8h.html#a07f14016617e33dca13426ec91030493", null ],
     [ "DataDirection", "ports_8h.html#a98b39c495565d95ecf92b0c54aa6307c", [
       [ "Read", "ports_8h.html#a98b39c495565d95ecf92b0c54aa6307ca7a1a5f3e79fdc91edf2f5ead9d66abb4", null ],
       [ "Write", "ports_8h.html#a98b39c495565d95ecf92b0c54aa6307ca1129c0e4d43f2d121652a7302712cff6", null ],

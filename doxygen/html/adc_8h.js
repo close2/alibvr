@@ -3,11 +3,13 @@ var adc_8h =
     [ "alibvr::adc::Input::Temperature", "structalibvr_1_1adc_1_1Input_1_1Temperature.html", null ],
     [ "alibvr::adc::Input::V1_1", "structalibvr_1_1adc_1_1Input_1_1V1__1.html", null ],
     [ "alibvr::adc::Input::Gnd", "structalibvr_1_1adc_1_1Input_1_1Gnd.html", null ],
-    [ "alibvr::adc::Input::Unset", "structalibvr_1_1adc_1_1Input_1_1Unset.html", null ],
-    [ "alibvr::adc::Adc< DefaultRef, DefaultInput, DefaultMode, Task, DefaultGlobalIrq >", "classalibvr_1_1adc_1_1Adc.html", "classalibvr_1_1adc_1_1Adc" ],
+    [ "alibvr::adc::AnyInput", "structalibvr_1_1adc_1_1AnyInput.html", null ],
+    [ "alibvr::adc::Config", "structalibvr_1_1adc_1_1Config.html", "structalibvr_1_1adc_1_1Config" ],
+    [ "alibvr::adc::Overrides< config >", "structalibvr_1_1adc_1_1Overrides.html", null ],
+    [ "alibvr::adc::Adc< config >", "classalibvr_1_1adc_1_1Adc.html", "classalibvr_1_1adc_1_1Adc" ],
     [ "alibvr::adc::AdcInput", "conceptalibvr_1_1adc_1_1AdcInput.html", null ],
-    [ "alibvr::adc::AdcTask", "conceptalibvr_1_1adc_1_1AdcTask.html", null ],
     [ "ALIBVR_ADC", "adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524", null ],
+    [ "Task", "adc_8h.html#ab16a07c42bf7609569a9842cb8cd29cf", null ],
     [ "GlobalIrq", "adc_8h.html#abc8c5bc390ea1f25326d4f43297988ba", [
       [ "Auto", "adc_8h.html#abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb", null ],
       [ "TurnOn", "adc_8h.html#abc8c5bc390ea1f25326d4f43297988baace5a9f99f26d20a3bb29810a8716ae11", null ],
@@ -24,5 +26,9 @@ var adc_8h =
       [ "TriggerTimer1CompB", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4caffee9833bb7ba0510dfac5dcfe72cbb8", null ],
       [ "TriggerTimer1OvF", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca272ea813648125daee0f09a74ad67f69", null ],
       [ "TriggerTimer1Capt", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4cafef4b8f4860c2e3037d22dd9301e44d2", null ]
+    ] ],
+    [ "Wait", "adc_8h.html#a2eb2a396ba6d97632179b25e30ecee75", [
+      [ "Busy", "adc_8h.html#a2eb2a396ba6d97632179b25e30ecee75ad8a942ef2b04672adfafef0ad817a407", null ],
+      [ "Sleep", "adc_8h.html#a2eb2a396ba6d97632179b25e30ecee75a243924bfd56a682be235638b53961e09", null ]
     ] ]
 ];

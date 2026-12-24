@@ -82,7 +82,10 @@ var NAVTREE =
         [ "Function, variable or array?", "md_cpp_2templates.html#function-variable-or-array", null ],
         [ "Is there a function?", "md_cpp_2templates.html#is-there-a-function", null ]
       ] ],
-      [ "Structs as template arguments", "md_cpp_2templates.html#structs-as-template-arguments", null ],
+      [ "Structs as template arguments", "md_cpp_2templates.html#structs-as-template-arguments", [
+        [ "Pins as members", "md_cpp_2templates.html#pins-as-members", null ],
+        [ "Default values from another struct", "md_cpp_2templates.html#default-values-from-another-struct", null ]
+      ] ],
       [ "Strings as template arguments", "md_cpp_2templates.html#strings-as-template-arguments", null ],
       [ "Different types in one call", "md_cpp_2templates.html#different-types-in-one-call", [
         [ "Example: find something", "md_cpp_2templates.html#example-find-something", null ]
@@ -103,7 +106,7 @@ var NAVTREE =
     ] ],
     [ "Analog to digital conversion", "md_README__ADC.html", [
       [ "Doxygen documentation", "md_README__ADC.html#doxygen-documentation", null ],
-      [ "Settings", "md_README__ADC.html#settings", null ],
+      [ "Settings", "md_README__ADC.html#settings-1", null ],
       [ "Input selection", "md_README__ADC.html#input-selection", null ],
       [ "Reference voltages", "md_README__ADC.html#reference-voltages", null ],
       [ "ADC modes", "md_README__ADC.html#adc-modes", null ],
@@ -113,7 +116,7 @@ var NAVTREE =
       [ "Switching between different inputs, reference voltages or modes", "md_README__ADC.html#switching-between-different-inputs-reference-voltages-or-modes", null ]
     ] ],
     [ "Buttons and keypads", "md_README__BUTTONS.html", [
-      [ "Settings", "md_README__BUTTONS.html#settings-1", null ],
+      [ "Settings", "md_README__BUTTONS.html#settings-2", null ],
       [ "Keypads", "md_README__BUTTONS.html#keypads", null ],
       [ "Registration", "md_README__BUTTONS.html#registration", null ],
       [ "Together with sleeping", "md_README__BUTTONS.html#together-with-sleeping", null ],
@@ -132,12 +135,12 @@ var NAVTREE =
       [ "What was tested?", "md_README__EEPROM.html#what-was-tested-1", null ]
     ] ],
     [ "LCD", "md_README__LCD.html", [
-      [ "Settings", "md_README__LCD.html#settings-2", null ],
+      [ "Settings", "md_README__LCD.html#settings-3", null ],
       [ "Functions", "md_README__LCD.html#functions", null ],
       [ "What was tested?", "md_README__LCD.html#what-was-tested-2", null ]
     ] ],
     [ "Modbus", "md_README__MODBUS.html", [
-      [ "Settings", "md_README__MODBUS.html#settings-3", null ],
+      [ "Settings", "md_README__MODBUS.html#settings-4", null ],
       [ "Data", "md_README__MODBUS.html#data", null ],
       [ "RS485", "md_README__MODBUS.html#rs485", null ],
       [ "How it works", "md_README__MODBUS.html#how-it-works", null ],
@@ -159,7 +162,7 @@ var NAVTREE =
       [ "Complete examples:", "md_README__PORTS.html#complete-examples", null ]
     ] ],
     [ "Pulse uart", "md_README__PULSE__UART.html", [
-      [ "Settings", "md_README__PULSE__UART.html#settings-4", null ],
+      [ "Settings", "md_README__PULSE__UART.html#settings-5", null ],
       [ "Rules", "md_README__PULSE__UART.html#rules-3", null ],
       [ "What was tested?", "md_README__PULSE__UART.html#what-was-tested-5", null ]
     ] ],
@@ -168,7 +171,7 @@ var NAVTREE =
       [ "What was tested?", "md_README__SERVO.html#what-was-tested-6", null ]
     ] ],
     [ "SPI", "md_README__SPI.html", [
-      [ "Settings", "md_README__SPI.html#settings-5", null ],
+      [ "Settings", "md_README__SPI.html#settings-6", null ],
       [ "Transferring bytes", "md_README__SPI.html#transferring-bytes", null ],
       [ "Rules", "md_README__SPI.html#rules-4", null ],
       [ "The avr as slave", "md_README__SPI.html#the-avr-as-slave", null ],
@@ -181,7 +184,7 @@ var NAVTREE =
     ] ],
     [ "Timers and PWM", "md_README__TIMERS.html", [
       [ "Which timer?", "md_README__TIMERS.html#which-timer", null ],
-      [ "Settings", "md_README__TIMERS.html#settings-6", [
+      [ "Settings", "md_README__TIMERS.html#settings-7", [
         [ "Frequency", "md_README__TIMERS.html#frequency", null ]
       ] ],
       [ "Pwm", "md_README__TIMERS.html#pwm", null ],
@@ -192,7 +195,7 @@ var NAVTREE =
       [ "What was tested?", "md_README__TIMERS.html#what-was-tested-8", null ]
     ] ],
     [ "TWI / I2C", "md_README__TWI.html", [
-      [ "Settings", "md_README__TWI.html#settings-7", null ],
+      [ "Settings", "md_README__TWI.html#settings-8", null ],
       [ "Devices with registers", "md_README__TWI.html#devices-with-registers", null ],
       [ "Everything else", "md_README__TWI.html#everything-else", null ],
       [ "Errors", "md_README__TWI.html#errors", null ],
@@ -200,7 +203,7 @@ var NAVTREE =
       [ "What was tested?", "md_README__TWI.html#what-was-tested-9", null ]
     ] ],
     [ "Uart (serial interface)", "md_README__UART.html", [
-      [ "Settings", "md_README__UART.html#settings-8", null ],
+      [ "Settings", "md_README__UART.html#settings-9", null ],
       [ "With or without buffers", "md_README__UART.html#with-or-without-buffers", null ],
       [ "Sending", "md_README__UART.html#sending", null ],
       [ "Receiving", "md_README__UART.html#receiving", null ],
@@ -253,8 +256,8 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "adc_2_irqs_8cpp-example.html",
-"md_README__ADC.html#background-conversions",
-"structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2"
+"lcd_8h_source.html",
+"structalibvr_1_1modbus_1_1Config.html#a14c629b81e8bab385d84381e029e4545"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

@@ -208,7 +208,7 @@ Functions</h2></td></tr>
 <div class="line">  Led::toggle();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a>(INT0, toggleLed);</div>
-<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:226</div></div>
+<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:228</div></div>
 </div><!-- fragment --><p>It is possible to register more than one irq task for the same irq. They are executed in the order of their registration.</p>
 <p><code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code> must be added once, at the end of your main .cpp file. It generates the interrupt handlers for all irqs with at least one irq task. All irq tasks must be registered above it, in the same file or in a header file included by it. Otherwise linking fails with: <code>undefined reference to ALIBVR_IRQS_is_missing__add_it_...</code> or <code>undefined reference to ALIBVR_IRQ_TASK_in_line_..._must_be_above_...</code></p>
 <p>Irqs without any irq task are handled by avr-libc, which by default jumps to address 0. See <code>BADISR_vect</code> in the documentation of avr-libc if you want to change this.</p>
@@ -274,7 +274,7 @@ Functions</h2></td></tr>
 </div><!-- fragment -->
 <p>Generates all necessary interrupt handlers. </p>
 <p>Must be used once in a program, after all irq tasks have been registered. (I.e. at the end of your main .cpp file.) </p>
-<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#a4">adc_2_irqs.cpp</a>.</dd>
+<dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#a5">adc_2_irqs.cpp</a>.</dd>
 </dl>
 
 </div>

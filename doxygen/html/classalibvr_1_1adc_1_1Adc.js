@@ -1,14 +1,15 @@
 var classalibvr_1_1adc_1_1Adc =
 [
-    [ "adc_10bit", "classalibvr_1_1adc_1_1Adc.html#a8f3c6031fb6320e7f498fb98b9bc68e7", null ],
-    [ "adc_8bit", "classalibvr_1_1adc_1_1Adc.html#adaf8c12261af7f92b221f2d66aa98962", null ],
-    [ "busy_wait_adc_finished", "classalibvr_1_1adc_1_1Adc.html#afa2976b27d3e722d59729e663febd3e8", null ],
-    [ "get_adc_10bit_result", "classalibvr_1_1adc_1_1Adc.html#a25241b3e2c8d5ba0eedcb361e5da9f5d", null ],
-    [ "get_adc_8bit_result", "classalibvr_1_1adc_1_1Adc.html#aec119a426430d05429aae2cbcf62ed0e", null ],
-    [ "handle", "classalibvr_1_1adc_1_1Adc.html#a102c3c623ed592c987f15b1273444f29", null ],
-    [ "init", "classalibvr_1_1adc_1_1Adc.html#a6b044b4b30e577d9c273fea606404be7", null ],
-    [ "is_adc_finished", "classalibvr_1_1adc_1_1Adc.html#aa6c05d670a0f33f80c3004c804515ae6", null ],
-    [ "start_adc_10bit", "classalibvr_1_1adc_1_1Adc.html#a6ad7c78975ae3c676ca4b48d427322b6", null ],
-    [ "start_adc_8bit", "classalibvr_1_1adc_1_1Adc.html#a8cd5b79004f14040c1d26eaf14e7018b", null ],
-    [ "turn_off", "classalibvr_1_1adc_1_1Adc.html#a13d640a3290ab19462f78c7dcc8804db", null ]
+    [ "adc_10bit", "classalibvr_1_1adc_1_1Adc.html#aa1c4de49a5043f1bead9fc5b3999149c", null ],
+    [ "adc_8bit", "classalibvr_1_1adc_1_1Adc.html#a7e090d1efd254fb5e7cf0e34d7feecd7", null ],
+    [ "busy_wait_adc_finished", "classalibvr_1_1adc_1_1Adc.html#aa1db2f4c57591a1214b6d20a8812c34f", null ],
+    [ "get_adc_10bit_result", "classalibvr_1_1adc_1_1Adc.html#a0a574fdc93ddcacf7b9de050208ab5a4", null ],
+    [ "get_adc_8bit_result", "classalibvr_1_1adc_1_1Adc.html#a59f2f43c14a7322a2f3a915c33336659", null ],
+    [ "handle", "classalibvr_1_1adc_1_1Adc.html#a4bfc762538ccd6ad14f83b30029d9630", null ],
+    [ "init", "classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f", null ],
+    [ "init", "classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f", null ],
+    [ "is_adc_finished", "classalibvr_1_1adc_1_1Adc.html#a7e138fd67882906ee3fb73a48cdedd54", null ],
+    [ "start_adc_10bit", "classalibvr_1_1adc_1_1Adc.html#a15c5a08b2606380a5e86ac7dcae29a04", null ],
+    [ "start_adc_8bit", "classalibvr_1_1adc_1_1Adc.html#a8dabfd50654586608e44fd32c7771f77", null ],
+    [ "turn_off", "classalibvr_1_1adc_1_1Adc.html#a03192d9dd4857f4c44c565e948a768b7", null ]
 ];

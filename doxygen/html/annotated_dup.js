@@ -5,14 +5,17 @@ var annotated_dup =
         [ "Input", "namespacealibvr_1_1adc_1_1Input.html", [
           [ "Gnd", "structalibvr_1_1adc_1_1Input_1_1Gnd.html", null ],
           [ "Temperature", "structalibvr_1_1adc_1_1Input_1_1Temperature.html", null ],
-          [ "Unset", "structalibvr_1_1adc_1_1Input_1_1Unset.html", null ],
           [ "V1_1", "structalibvr_1_1adc_1_1Input_1_1V1__1.html", null ]
         ] ],
-        [ "Adc", "classalibvr_1_1adc_1_1Adc.html", "classalibvr_1_1adc_1_1Adc" ]
+        [ "Adc", "classalibvr_1_1adc_1_1Adc.html", "classalibvr_1_1adc_1_1Adc" ],
+        [ "AnyInput", "structalibvr_1_1adc_1_1AnyInput.html", null ],
+        [ "Config", "structalibvr_1_1adc_1_1Config.html", "structalibvr_1_1adc_1_1Config" ],
+        [ "Overrides", "structalibvr_1_1adc_1_1Overrides.html", null ]
       ] ],
       [ "buffer", null, [
+        [ "Config", "structalibvr_1_1buffer_1_1Config.html", "structalibvr_1_1buffer_1_1Config" ],
         [ "Markers", "structalibvr_1_1buffer_1_1Markers.html", null ],
-        [ "Markers< Marker::WithoutMarkers, slots >", "structalibvr_1_1buffer_1_1Markers_3_01Marker_1_1WithoutMarkers_00_01slots_01_4.html", null ]
+        [ "Markers< false, slots >", "structalibvr_1_1buffer_1_1Markers_3_01false_00_01slots_01_4.html", null ]
       ] ],
       [ "buttons", "namespacealibvr_1_1buttons.html", [
         [ "Button", "classalibvr_1_1buttons_1_1Button.html", null ],
@@ -31,9 +34,7 @@ var annotated_dup =
       ] ],
       [ "lcd", "namespacealibvr_1_1lcd.html", [
         [ "Config", "structalibvr_1_1lcd_1_1Config.html", null ],
-        [ "DataPins", "structalibvr_1_1lcd_1_1DataPins.html", null ],
-        [ "Lcd", "classalibvr_1_1lcd_1_1Lcd.html", null ],
-        [ "Lcd< config, DataPins< Data... >, Enable, RegisterSelect >", "classalibvr_1_1lcd_1_1Lcd_3_01config_00_01DataPins_3_01Data_8_8_8_01_4_00_01Enable_00_01RegisterSelect_01_4.html", "classalibvr_1_1lcd_1_1Lcd_3_01config_00_01DataPins_3_01Data_8_8_8_01_4_00_01Enable_00_01RegisterSelect_01_4" ]
+        [ "Lcd", "classalibvr_1_1lcd_1_1Lcd.html", "classalibvr_1_1lcd_1_1Lcd" ]
       ] ],
       [ "modbus", "namespacealibvr_1_1modbus.html", [
         [ "Config", "structalibvr_1_1modbus_1_1Config.html", "structalibvr_1_1modbus_1_1Config" ],
@@ -44,6 +45,7 @@ var annotated_dup =
         [ "External", "classalibvr_1_1pin__irqs_1_1External.html", "classalibvr_1_1pin__irqs_1_1External" ]
       ] ],
       [ "ports", "namespacealibvr_1_1ports.html", [
+        [ "AnyPin", "structalibvr_1_1ports_1_1AnyPin.html", null ],
         [ "Bit", "structalibvr_1_1ports_1_1Bit.html", null ],
         [ "Pin", "structalibvr_1_1ports_1_1Pin.html", "structalibvr_1_1ports_1_1Pin" ],
         [ "Pin< p, -1 >", "structalibvr_1_1ports_1_1Pin_3_01p_00_01-1_01_4.html", null ]
@@ -88,7 +90,7 @@ var annotated_dup =
         [ "ResetCause", "structalibvr_1_1watchdog_1_1ResetCause.html", null ]
       ] ],
       [ "Buffer", "classalibvr_1_1Buffer.html", "classalibvr_1_1Buffer" ],
-      [ "Buffer< 0, UseMarkers, OverwriteIfFull >", "classalibvr_1_1Buffer_3_010_00_01UseMarkers_00_01OverwriteIfFull_01_4.html", null ],
+      [ "Buffer< 0, config >", "classalibvr_1_1Buffer_3_010_00_01config_01_4.html", null ],
       [ "Static_Buffer", "classalibvr_1_1Static__Buffer.html", null ]
     ] ],
     [ "bits16_hilo_s", "structbits16__hilo__s.html", null ],

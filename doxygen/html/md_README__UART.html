@@ -96,7 +96,7 @@ $(document).ready(function(){initNavTree('md_README__UART.html',''); initResizab
 <div class="textblock"><p><a class="anchor" id="uart-serial-interface"></a> </p><div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">using namespace </span><a class="code hl_namespace" href="namespacealibvr_1_1uart.html">alibvr::uart</a>;</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">Uart</a>&lt;<a class="code hl_struct" href="structalibvr_1_1uart_1_1Config.html">Config</a>{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}&gt; Serial;</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">Uart</a>&lt;{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}&gt; Serial;</div>
 <div class="line"><a class="code hl_define" href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a>(Serial);</div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">int</span> main() {</div>
@@ -110,13 +110,12 @@ $(document).ready(function(){initNavTree('md_README__UART.html',''); initResizab
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
 <div class="ttc" id="anamespacealibvr_1_1uart_html"><div class="ttname"><a href="namespacealibvr_1_1uart.html">alibvr::uart</a></div><div class="ttdoc">Uart related code is in this namespace.</div><div class="ttdef"><b>Definition</b> uart.h:43</div></div>
-<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html">alibvr::uart::Config</a></div><div class="ttdef"><b>Definition</b> uart.h:61</div></div>
 <div class="ttc" id="auart_8h_html_a5f3dca9dec5cebfb7d02a952a8753325"><div class="ttname"><a href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a></div><div class="ttdeci">#define ALIBVR_UART(...)</div><div class="ttdoc">Registers the irq handlers of a Uart.</div><div class="ttdef"><b>Definition</b> uart.h:383</div></div>
-</div><!-- fragment --><p>The uart is a class with only static functions: <code>Uart&lt;Config{...}&gt;</code>. Pin 0 (<code>PIN_RXD</code>) is the input, pin 1 (<code>PIN_TXD</code>) the output.</p>
+</div><!-- fragment --><p>The uart is a class with only static functions: <code>Uart&lt;{...}&gt;</code>. Pin 0 (<code>PIN_RXD</code>) is the input, pin 1 (<code>PIN_TXD</code>) the output.</p>
 <p><code><a class="el" href="uart_8h.html" title="The serial interface (USART0) in asynchronous mode.">uart.h</a></code> doesn't start the system clock, and doesn't need it.</p>
-<h1><a class="anchor" id="settings-8"></a>
+<h1><a class="anchor" id="settings-9"></a>
 Settings</h1>
 <p>Only list those you want to change, in this order:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -140,6 +139,7 @@ Settings</h1>
 <div class="line">};</div>
 <div class="ttc" id="anamespacealibvr_1_1uart_html_a83697da70f29870aad3eeac746e99f3d"><div class="ttname"><a href="namespacealibvr_1_1uart.html#a83697da70f29870aad3eeac746e99f3d">alibvr::uart::Error</a></div><div class="ttdeci">Error</div><div class="ttdef"><b>Definition</b> uart.h:48</div></div>
 <div class="ttc" id="anamespacealibvr_1_1uart_html_adbbb5cac531bbb8acc57ff8154942c68"><div class="ttname"><a href="namespacealibvr_1_1uart.html#adbbb5cac531bbb8acc57ff8154942c68">alibvr::uart::Parity</a></div><div class="ttdeci">Parity</div><div class="ttdoc">The values are written to UPM0x.</div><div class="ttdef"><b>Definition</b> uart.h:46</div></div>
+<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html">alibvr::uart::Config</a></div><div class="ttdef"><b>Definition</b> uart.h:61</div></div>
 </div><!-- fragment --><p>The compiler calculates the registers for the baud rate. If the difference is more than 2.5% you get an error. At 8 MHz 38400 is a good choice, 57600 has an error of 2.1%, and 115200 is impossible (3.5%).</p>
 <h1><a class="anchor" id="with-or-without-buffers"></a>
 With or without buffers</h1>
@@ -168,7 +168,7 @@ Receiving</h1>
 <div class="line"> </div>
 <div class="line"><span class="keyword">volatile</span> uint8_t errors = 0;</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;<a class="code hl_struct" href="structalibvr_1_1uart_1_1Config.html">uart::Config</a>{</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;{</div>
 <div class="line">  .baud = 38400,</div>
 <div class="line">  .tx_buffer = 40,</div>
 <div class="line">  .parity = uart::Parity::Even,</div>
@@ -182,11 +182,10 @@ Receiving</h1>
 RS485</h1>
 <p>Transceivers for RS485 either send or receive. <code>tx_active_task</code> is executed with <code>true</code> before the first byte, and with <code>false</code> after the last stop bit. Between bytes the transmitter stays on:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;<a class="code hl_struct" href="structalibvr_1_1uart_1_1Config.html">uart::Config</a>{</div>
-<div class="line">  .<a class="code hl_variable" href="structalibvr_1_1uart_1_1Config.html#a92ff37f915158d14b62928e8a9f141d1">tx_buffer</a> = 32,</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;{</div>
+<div class="line">  .tx_buffer = 32,</div>
 <div class="line">  .tx_active_task = [](<span class="keywordtype">bool</span> on) { <a class="code hl_variable" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PIN_D2::PORT</a> = on; }  <span class="comment">// DE and /RE</span></div>
 <div class="line">}&gt; Rs485;</div>
-<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html_a92ff37f915158d14b62928e8a9f141d1"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html#a92ff37f915158d14b62928e8a9f141d1">alibvr::uart::Config::tx_buffer</a></div><div class="ttdeci">uint8_t tx_buffer</div><div class="ttdoc">The number of bytes which can wait until they are sent (0 - 255).</div><div class="ttdef"><b>Definition</b> uart.h:65</div></div>
 </div><!-- fragment --><p>For Modbus there is <a class="el" href="md_README__MODBUS.html">modbus.h</a>.</p>
 <h1><a class="anchor" id="without-a-copy"></a>
 Without a copy</h1>
@@ -195,8 +194,8 @@ Without a copy</h1>
 <div class="line">uint8_t frame[100];</div>
 <div class="line">uint8_t position = <span class="keyword">sizeof</span>(frame);</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;<a class="code hl_struct" href="structalibvr_1_1uart_1_1Config.html">uart::Config</a>{</div>
-<div class="line">  .<a class="code hl_variable" href="structalibvr_1_1uart_1_1Config.html#abe8d45bd08740341555518789f6fa5a6">tx_source</a> = []() -&gt; std::optional&lt;uint8_t&gt; {</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;{</div>
+<div class="line">  .tx_source = []() -&gt; std::optional&lt;uint8_t&gt; {</div>
 <div class="line">    <span class="keywordflow">if</span> (position == <span class="keyword">sizeof</span>(frame)) <span class="keywordflow">return</span> {};</div>
 <div class="line">    <span class="keywordflow">return</span> frame[position++];</div>
 <div class="line">  }</div>
@@ -206,7 +205,6 @@ Without a copy</h1>
 <div class="line">  position = 0;</div>
 <div class="line">  Sender::start_sending();</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html_abe8d45bd08740341555518789f6fa5a6"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html#abe8d45bd08740341555518789f6fa5a6">alibvr::uart::Config::tx_source</a></div><div class="ttdeci">std::optional&lt; uint8_t &gt;(* tx_source)()</div><div class="ttdoc">Instead of a tx_buffer: returns the next byte, or nothing if there isn't one. Executed in the irq han...</div><div class="ttdef"><b>Definition</b> uart.h:81</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="together-with-tasks"></a>
 Together with tasks</h1>
 <p>The uart continues to work while the avr is <a href="md_README__TASKS.html#sleeping">sleeping</a>. Every received byte wakes the avr, and all void tasks are executed: this is the right place for <code>read()</code>.</p>

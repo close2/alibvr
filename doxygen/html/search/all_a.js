@@ -1,8 +1,8 @@
 var searchData=
 [
   ['general_5fcall_0',['general_call',['../structalibvr_1_1twi_1_1SlaveConfig.html#a51bdfd3ca5c51c25e15a543ecbacb3f9',1,'alibvr::twi::SlaveConfig']]],
-  ['get_5fadc_5f10bit_5fresult_1',['get_adc_10bit_result',['../classalibvr_1_1adc_1_1Adc.html#a25241b3e2c8d5ba0eedcb361e5da9f5d',1,'alibvr::adc::Adc']]],
-  ['get_5fadc_5f8bit_5fresult_2',['get_adc_8bit_result',['../classalibvr_1_1adc_1_1Adc.html#aec119a426430d05429aae2cbcf62ed0e',1,'alibvr::adc::Adc']]],
+  ['get_5fadc_5f10bit_5fresult_1',['get_adc_10bit_result',['../classalibvr_1_1adc_1_1Adc.html#a0a574fdc93ddcacf7b9de050208ab5a4',1,'alibvr::adc::Adc']]],
+  ['get_5fadc_5f8bit_5fresult_2',['get_adc_8bit_result',['../classalibvr_1_1adc_1_1Adc.html#a59f2f43c14a7322a2f3a915c33336659',1,'alibvr::adc::Adc']]],
   ['get_5fbits_3',['get_bits',['../namespacealibvr_1_1ports.html#a67e4be56420bd9e55b738afa7c3e762b',1,'alibvr::ports']]],
   ['get_5fpins_4',['get_pins',['../namespacealibvr_1_1ports.html#a2c09bc7850f9f04dc3b7667a14a2ad74',1,'alibvr::ports']]],
   ['getdd_5',['getDD',['../structalibvr_1_1ports_1_1Pin.html#a02476750e28a57b6d06a15eb9991fda4',1,'alibvr::ports::Pin']]],

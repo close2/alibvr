@@ -8,5 +8,6 @@ var searchData=
   ['on_5freceive_5',['on_receive',['../structalibvr_1_1twi_1_1SlaveConfig.html#a75c0b9c797584b5b65104c65fca1e62f',1,'alibvr::twi::SlaveConfig']]],
   ['on_5frequest_6',['on_request',['../structalibvr_1_1twi_1_1SlaveConfig.html#a3ac71ca6660c594ae0438896f7968b3d',1,'alibvr::twi::SlaveConfig']]],
   ['on_5fstart_7',['on_start',['../structalibvr_1_1twi_1_1SlaveConfig.html#a2cada030fddfffb6aa400740a67b7ccb',1,'alibvr::twi::SlaveConfig']]],
-  ['on_5fstop_8',['on_stop',['../structalibvr_1_1twi_1_1SlaveConfig.html#ada0afe0cf926a1060bfd9f64e04cae78',1,'alibvr::twi::SlaveConfig']]]
+  ['on_5fstop_8',['on_stop',['../structalibvr_1_1twi_1_1SlaveConfig.html#ada0afe0cf926a1060bfd9f64e04cae78',1,'alibvr::twi::SlaveConfig']]],
+  ['overwrite_5fif_5ffull_9',['overwrite_if_full',['../structalibvr_1_1buffer_1_1Config.html#ac4d48caa57a4b6d42c4dbde899e86509',1,'alibvr::buffer::Config']]]
 ];

@@ -96,7 +96,7 @@ $(document).ready(function(){initNavTree('md_README__TIMERS.html',''); initResiz
 <div class="textblock"><p><a class="anchor" id="timers-and-pwm"></a> </p><div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">using namespace </span><a class="code hl_namespace" href="namespacealibvr_1_1timers.html">alibvr::timers</a>;</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;2, <a class="code hl_struct" href="structalibvr_1_1timers_1_1Config.html">Config</a>{</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;2, {</div>
 <div class="line">  .mode = Mode::FastPwm,</div>
 <div class="line">  .prescale = ClockSelect::Clock64,</div>
 <div class="line">  .output_a = Output::NonInverting  <span class="comment">// PIN_OC2A</span></div>
@@ -119,12 +119,11 @@ $(document).ready(function(){initNavTree('md_README__TIMERS.html',''); initResiz
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a></div><div class="ttdoc">A timer. Has only static functions.</div><div class="ttdef"><b>Definition</b> timers.h:222</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
 <div class="ttc" id="anamespacealibvr_1_1timers_html"><div class="ttname"><a href="namespacealibvr_1_1timers.html">alibvr::timers</a></div><div class="ttdoc">Timer and pwm related code is in this namespace.</div><div class="ttdef"><b>Definition</b> timers.h:46</div></div>
-<div class="ttc" id="astructalibvr_1_1timers_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1timers_1_1Config.html">alibvr::timers::Config</a></div><div class="ttdoc">All settings of a timer.</div><div class="ttdef"><b>Definition</b> timers.h:92</div></div>
 <div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
 <div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
-</div><!-- fragment --><p>A timer is a class with only static functions: <code>Timer&lt;number, Config{...}&gt;</code>. <code>init()</code> configures the timer and its pins, and starts it.</p>
+</div><!-- fragment --><p>A timer is a class with only static functions: <code>Timer&lt;number, {...}&gt;</code>. <code>init()</code> configures the timer and its pins, and starts it.</p>
 <p><code><a class="el" href="timers_8h.html" title="Timers and pwm.">timers.h</a></code> doesn't start the system clock, and doesn't need it.</p>
 <h1><a class="anchor" id="which-timer"></a>
 Which timer?</h1>
@@ -141,9 +140,9 @@ Which timer?</h1>
 <p><code>Timer0</code> is always used by the <a class="el" href="md_README__CLOCK.html">system clock</a>. The clock doesn't care if pins are switched on and off, so <code>Timer0</code> can still be used for pwm with the default settings. At 8 MHz the frequency is 488 Hz:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// Timer0 is shared with the system clock.  Only possible without any frequency.</span></div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;0, <a class="code hl_struct" href="structalibvr_1_1timers_1_1Config.html">Config</a>{.mode = Mode::FastPwm, .output_a = Output::NonInverting}&gt; Fan;</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;0, {.mode = Mode::FastPwm, .output_a = Output::NonInverting}&gt; Fan;</div>
 </div><!-- fragment --><p><code><a class="el" href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0" title="ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.">ALIBVR_SLEEP_IF_IDLE()</a></code> needs unit B of <code>Timer0</code>. Using both is an error. Unit A is still available. Pauses shorter than 256 units may then be up to 256 units too long, because the timer delays changes of unit B in this mode.</p>
-<h1><a class="anchor" id="settings-6"></a>
+<h1><a class="anchor" id="settings-7"></a>
 Settings</h1>
 <p>The names in <code>Config</code> are the names of the settings. Only list those you want to change, in this order:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -164,6 +163,7 @@ Settings</h1>
 <div class="line">};</div>
 <div class="ttc" id="anamespacealibvr_1_1timers_html_a9ddb5b3df3129557ee2606ee20868408"><div class="ttname"><a href="namespacealibvr_1_1timers.html#a9ddb5b3df3129557ee2606ee20868408">alibvr::timers::Output</a></div><div class="ttdeci">Output</div><div class="ttdoc">What happens with the pin of a unit. The values are written to the COMnx bits.</div><div class="ttdef"><b>Definition</b> timers.h:72</div></div>
 <div class="ttc" id="anamespacealibvr_1_1timers_html_a9df8711679348a0f8ac6efe4af18a6c2"><div class="ttname"><a href="namespacealibvr_1_1timers.html#a9df8711679348a0f8ac6efe4af18a6c2">alibvr::timers::Mode</a></div><div class="ttdeci">Mode</div><div class="ttdef"><b>Definition</b> timers.h:52</div></div>
+<div class="ttc" id="astructalibvr_1_1timers_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1timers_1_1Config.html">alibvr::timers::Config</a></div><div class="ttdoc">All settings of a timer.</div><div class="ttdef"><b>Definition</b> timers.h:92</div></div>
 </div><!-- fragment --><div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">enum class</span> <a class="code hl_enumeration" href="namespacealibvr_1_1timers.html#a9df8711679348a0f8ac6efe4af18a6c2">Mode</a> : uint8_t {</div>
 <div class="line">  Normal,</div>
@@ -197,7 +197,7 @@ Pwm</h1>
 <p><code>us_to_ticks</code> converts a time to a value for <code>set</code>. This controls two servos:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// Servos expect a pulse of 1 - 2 ms, 50 times per second.</span></div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;1, <a class="code hl_struct" href="structalibvr_1_1timers_1_1Config.html">Config</a>{</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;1, {</div>
 <div class="line">  .mode = Mode::FastPwm,</div>
 <div class="line">  .frequency = 50,</div>
 <div class="line">  .output_a = Output::NonInverting,  <span class="comment">// PIN_OC1A</span></div>
@@ -216,7 +216,7 @@ Regular tasks</h1>
 <div class="line"><span class="comment">// Executed exactly 1000 times per second.</span></div>
 <div class="line"><span class="keywordtype">void</span> every_ms() { <a class="code hl_function" href="structalibvr_1_1ports_1_1Pin.html#aee6cf34834770ce973323a2426de41a7">PIN_C1::toggle</a>(); }</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;2, <a class="code hl_struct" href="structalibvr_1_1timers_1_1Config.html">Config</a>{.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}&gt; Ticker;</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">Timer</a>&lt;2, {.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}&gt; Ticker;</div>
 <div class="line"><a class="code hl_define" href="timers_8h.html#a82634166225900d713afeed0ffd43d42">ALIBVR_TIMER</a>(Ticker);</div>
 <div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_aee6cf34834770ce973323a2426de41a7"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#aee6cf34834770ce973323a2426de41a7">alibvr::ports::Pin::toggle</a></div><div class="ttdeci">static void toggle()</div><div class="ttdoc">Equivalent to PIN = 1; which toggles the output if pin is in output mode or the internal pullup regis...</div><div class="ttdef"><b>Definition</b> ports.h:305</div></div>
 <div class="ttc" id="atimers_8h_html_a82634166225900d713afeed0ffd43d42"><div class="ttname"><a href="timers_8h.html#a82634166225900d713afeed0ffd43d42">ALIBVR_TIMER</a></div><div class="ttdeci">#define ALIBVR_TIMER(...)</div><div class="ttdoc">Registers the tasks of a Timer.</div><div class="ttdef"><b>Definition</b> timers.h:482</div></div>
@@ -228,7 +228,7 @@ Without an additional timer</h2>
 <p><code>Timer0</code> is needed by the <a class="el" href="md_README__CLOCK.html">system clock</a>, but its two units are still available. Such a task sets the time of its next execution itself:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keywordtype">void</span> flash();  <span class="comment">// The timer needs the function, and the function the timer.</span></div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">timers::Timer</a>&lt;0, <a class="code hl_struct" href="structalibvr_1_1timers_1_1Config.html">timers::Config</a>{.<a class="code hl_variable" href="structalibvr_1_1timers_1_1Config.html#a01e82f11f9e457f2183d9a911d08ee36">task_a</a> = flash}&gt; Mini;</div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1timers_1_1Timer.html">timers::Timer</a>&lt;0, {.task_a = flash}&gt; Mini;</div>
 <div class="line"><a class="code hl_define" href="timers_8h.html#a82634166225900d713afeed0ffd43d42">ALIBVR_TIMER</a>(Mini);</div>
 <div class="line"> </div>
 <div class="line"><span class="comment">// 200 us on, 1800 us off</span></div>
@@ -238,7 +238,6 @@ Without an additional timer</h2>
 <div class="line">  Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks&lt;200&gt;() : Mini::us_to_ticks&lt;1800&gt;()));</div>
 <div class="line">}</div>
 <div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
-<div class="ttc" id="astructalibvr_1_1timers_1_1Config_html_a01e82f11f9e457f2183d9a911d08ee36"><div class="ttname"><a href="structalibvr_1_1timers_1_1Config.html#a01e82f11f9e457f2183d9a911d08ee36">alibvr::timers::Config::task_a</a></div><div class="ttdeci">Task task_a</div><div class="ttdoc">Executed in the irq handler if the counter reaches the value of the unit. In mode Ctc task_a is execu...</div><div class="ttdef"><b>Definition</b> timers.h:107</div></div>
 </div><!-- fragment --><p>The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz. Unit B is used by <code>ALIBVR_SLEEP_IF_IDLE</code>.</p>
 <h1><a class="anchor" id="other-functions"></a>
 Other functions</h1>

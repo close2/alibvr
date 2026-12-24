@@ -36,5 +36,7 @@ var searchData=
   ['other_20functions_33',['Other functions',['../md_README__TIMERS.html#other-functions',1,'']]],
   ['output_34',['Output',['../namespacealibvr_1_1timers.html#a9ddb5b3df3129557ee2606ee20868408',1,'alibvr::timers']]],
   ['outputs_20a_35',['&lt;a href=&quot;https://github.com/close2/alibvr/blob/master/doc/code/src/example_tasks.cpp&quot; &gt;Periodically toggle outputs&lt;/a&gt;',['../index.html#periodically-toggle-outputshttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_taskscpp',1,'']]],
-  ['overrun_36',['Overrun',['../namespacealibvr_1_1uart.html#a83697da70f29870aad3eeac746e99f3da9fa996dc830f67a458e46cf1463d5cd3',1,'alibvr::uart']]]
+  ['overrides_36',['Overrides',['../structalibvr_1_1adc_1_1Overrides.html',1,'alibvr::adc']]],
+  ['overrun_37',['Overrun',['../namespacealibvr_1_1uart.html#a83697da70f29870aad3eeac746e99f3da9fa996dc830f67a458e46cf1463d5cd3',1,'alibvr::uart']]],
+  ['overwrite_5fif_5ffull_38',['overwrite_if_full',['../structalibvr_1_1buffer_1_1Config.html#ac4d48caa57a4b6d42c4dbde899e86509',1,'alibvr::buffer::Config']]]
 ];

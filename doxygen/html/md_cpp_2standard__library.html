@@ -192,7 +192,7 @@ std::span</h2>
 <p>In C a function which sends some bytes has two arguments: a pointer and a size. Every caller has to make sure that they belong together.</p>
 <p>A <code>std::span&lt;uint8_t&gt;</code> (C++20) is a pointer and a size. It is created automatically from arrays, and knows how big they are:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">typedef</span> spi::Device&lt;<a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C0</a>, spi::Config{.max_frequency = 4000000}&gt; Flash;</div>
+<div class="line"><span class="keyword">typedef</span> spi::Device&lt;<a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C0</a>, {.max_frequency = 4000000}&gt; Flash;</div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">void</span> read_flash(uint32_t address, std::span&lt;uint8_t&gt; destination) {</div>
 <div class="line">  <span class="keyword">const</span> <span class="keyword">auto</span> flash = Flash::select();</div>

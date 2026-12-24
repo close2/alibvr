@@ -2,8 +2,7 @@ var concepts =
 [
     [ "alibvr", null, [
       [ "adc", "namespacealibvr_1_1adc.html", [
-        [ "AdcInput", "conceptalibvr_1_1adc_1_1AdcInput.html", null ],
-        [ "AdcTask", "conceptalibvr_1_1adc_1_1AdcTask.html", null ]
+        [ "AdcInput", "conceptalibvr_1_1adc_1_1AdcInput.html", null ]
       ] ],
       [ "irqs", "namespacealibvr_1_1irqs.html", [
         [ "IrqTask", "conceptalibvr_1_1irqs_1_1IrqTask.html", null ]

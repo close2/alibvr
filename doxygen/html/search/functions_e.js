@@ -11,8 +11,8 @@ var searchData=
   ['setpullup_8',['setPullUp',['../structalibvr_1_1ports_1_1Pin.html#a3d2aac3fe6ae7a13d4fad607dd46514c',1,'alibvr::ports::Pin']]],
   ['settoinput_9',['setToInput',['../structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2',1,'alibvr::ports::Pin']]],
   ['start_10',['start',['../classalibvr_1_1timers_1_1Timer.html#a8f6127c0c63c46565d68a22512e10570',1,'alibvr::timers::Timer']]],
-  ['start_5fadc_5f10bit_11',['start_adc_10bit',['../classalibvr_1_1adc_1_1Adc.html#a6ad7c78975ae3c676ca4b48d427322b6',1,'alibvr::adc::Adc']]],
-  ['start_5fadc_5f8bit_12',['start_adc_8bit',['../classalibvr_1_1adc_1_1Adc.html#a8cd5b79004f14040c1d26eaf14e7018b',1,'alibvr::adc::Adc']]],
+  ['start_5fadc_5f10bit_11',['start_adc_10bit',['../classalibvr_1_1adc_1_1Adc.html#a15c5a08b2606380a5e86ac7dcae29a04',1,'alibvr::adc::Adc']]],
+  ['start_5fadc_5f8bit_12',['start_adc_8bit',['../classalibvr_1_1adc_1_1Adc.html#a8dabfd50654586608e44fd32c7771f77',1,'alibvr::adc::Adc']]],
   ['start_5fsending_13',['start_sending',['../classalibvr_1_1uart_1_1Uart.html#a465ec227eba4d8f974987181e44b96a6',1,'alibvr::uart::Uart']]],
   ['stop_14',['stop',['../classalibvr_1_1timers_1_1Timer.html#af24a6101b1ef9d6236ef5fcf48f9b511',1,'alibvr::timers::Timer']]]
 ];

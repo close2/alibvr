@@ -131,7 +131,7 @@ Inside of classes</h2>
 <div class="line"><span class="keyword">constexpr</span> uint8_t A::bit;  <span class="comment">// C++11: undefined reference to A::bit, if you forget it</span></div>
 </div><!-- fragment --><p>Other static members need the keyword. This is the complete memory management of <code>Static_Buffer</code>:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keyword">constinit</span> Buffer&lt;buffer_size, UseMarkers, OverwriteIfFull&gt; buffer;</div>
+<div class="line"><span class="keyword">static</span> <span class="keyword">inline</span> <span class="keyword">constinit</span> Buffer&lt;buffer_size, config&gt; buffer;</div>
 </div><!-- fragment --><h1><a class="anchor" id="nested-namespaces"></a>
 Nested namespaces</h1>
 <p>Since C++17 it is possible to write <code>namespace <a class="el" href="namespacealibvr_1_1clock.html" title="System clock related code is in this namespace.">alibvr::clock</a> {</code> instead of two nested namespaces.</p>

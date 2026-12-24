@@ -128,10 +128,10 @@ Asking for properties</h2>
 <div class="line">  Pin::PORT = 0;</div>
 <div class="line">}</div>
 </div><!-- fragment --><p><code>pulse&lt;int&gt;()</code> is an error which mentions <code>IsPin</code>.</p>
-<p>It is also possible to ask if something can be called. An adc task is either <code>nullptr</code>, or something which can be called with a result:</p>
+<p>It is also possible to ask if something can be called. The task of an irq is a function without arguments, or with the number of the irq:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">template</span> &lt;auto T&gt;</div>
-<div class="line"><span class="keyword">concept </span>AdcTask = std::is_null_pointer_v&lt;<span class="keyword">decltype</span>(T)&gt; || <span class="keyword">requires</span> (uint16_t result) { T(result); };</div>
+<div class="line"><span class="keyword">template</span> &lt;auto F&gt;</div>
+<div class="line"><span class="keyword">concept </span>IrqTask = <span class="keyword">requires</span> { F(); } || <span class="keyword">requires</span> (Irq irq) { F(irq); };</div>
 </div><!-- fragment --><h2><a class="anchor" id="functions-which-only-exist-sometimes"></a>
 Functions which only exist sometimes</h2>
 <p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_B1::DDR</a></code>, <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_B1::PORT</a></code> and <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN_B1::PIN</a></code> are the same class with a different template argument. Only <code>DDR</code> should accept a <code>DataDirection</code>.</p>
@@ -246,17 +246,12 @@ auto template arguments</h1>
 <p>A template argument can be a value. But C++11 wanted to know its type first:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> T, T value&gt; <span class="keyword">struct </span>X;  <span class="comment">// X&lt;void (*)(uint8_t), f&gt;</span></div>
-</div><!-- fragment --><p>Since C++17 you can write <code>auto</code>. This is used for the task of the <code>Adc</code>, which might be <code>nullptr</code>, a function or a lambda:</p>
+</div><!-- fragment --><p>Since C++17 you can write <code>auto</code>. This is used for tasks, which might have different arguments, and may be functions or lambdas:</p>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">template</span> &lt;Ref DefaultRef             = Ref::AVcc,</div>
-<div class="line">          <span class="keyword">typename</span> DefaultInput      = Input::Unset,</div>
-<div class="line">          Mode DefaultMode           = Mode::SingleConversion,</div>
-<div class="line">          <span class="keyword">auto</span> Task                  = <span class="keyword">nullptr</span>,</div>
-<div class="line">          GlobalIrq DefaultGlobalIrq = GlobalIrq::Auto&gt;</div>
-<div class="line">  <span class="keyword">requires</span> AdcTask&lt;Task&gt;</div>
-<div class="line"><span class="keyword">class </span>Adc {</div>
+<div class="line"><span class="keyword">template</span> &lt;auto F&gt;</div>
+<div class="line"><span class="keyword">concept </span>Task = ...</div>
 </div><!-- fragment --><p>As the task is part of the type, the compiler knows which function is called. There is no function pointer in RAM and small functions are inlined.</p>
-<p>If you need the type use <code>decltype(Task)</code>. This is how <code><a class="el" href="tasks_8h.html" title="This file provides an elegant way to register tasks and execute them in your main loop.">tasks.h</a></code> finds out which type of clock your task wants to have. The primary template is empty and the specialisation "extracts" the types:</p>
+<p>If you need the type use <code>decltype(F)</code>. This is how <code><a class="el" href="tasks_8h.html" title="This file provides an elegant way to register tasks and execute them in your main loop.">tasks.h</a></code> finds out which type of clock your task wants to have. The primary template is empty and the specialisation "extracts" the types:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">template</span> &lt;<span class="keyword">typename</span> F&gt;</div>
 <div class="line"><span class="keyword">struct </span>_TaskTypes;</div>
@@ -324,12 +319,15 @@ Structs as template arguments</h1>
 <div class="line">  Task task_overflow = <span class="keyword">nullptr</span>;</div>
 <div class="line">};</div>
 </div><!-- fragment --><div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">typedef</span> Timer&lt;1, Config{</div>
+<div class="line"><span class="keyword">typedef</span> Timer&lt;1, {</div>
 <div class="line">  .mode = Mode::FastPwm,</div>
 <div class="line">  .task_overflow = my_task</div>
 <div class="line">}&gt; Pwm;</div>
 </div><!-- fragment --><p>The names must be in the same order as in the struct.</p>
-<p><code>Config</code> never exists on the avr. Every member is a constant, which can be used in <code>static_assert</code> and <a href="md_cpp_2compile__time.html#if-constexpr"><code>if constexpr</code></a>. This is also true for the function pointer: <code>config.task_overflow()</code> is a normal function call, or is inlined.</p>
+<p>You may also write <code>Timer&lt;1, Config{...}&gt;</code>. Officially the name can only be left out since C++26, but gcc 14 and clang 19 accept it with <code>-std=c++20</code>. The name is useful if something is wrong. With <code>.mdoe = Mode::FastPwm</code>:</p>
+<div class="fragment"><div class="line">Timer&lt;1, {...}&gt;        error: could not convert &#39;{...}&#39; ... to &#39;alibvr::timers::Config&#39;</div>
+<div class="line">Timer&lt;1, Config{...}&gt;  error: &#39;alibvr::timers::Config&#39; has no non-static data member named &#39;mdoe&#39;</div>
+</div><!-- fragment --><p><code>Config</code> never exists on the avr. Every member is a constant, which can be used in <code>static_assert</code> and <a href="md_cpp_2compile__time.html#if-constexpr"><code>if constexpr</code></a>. This is also true for the function pointer: <code>config.task_overflow()</code> is a normal function call, or is inlined.</p>
 <p>It also makes it easy to calculate something with all settings. This is executed by the compiler, and returns two values:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">template</span> &lt;u<span class="keywordtype">int</span>8_t number&gt;</div>
@@ -349,7 +347,40 @@ Structs as template arguments</h1>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">return</span> {};</div>
 <div class="line">}</div>
-</div><!-- fragment --><h1><a class="anchor" id="strings-as-template-arguments"></a>
+</div><!-- fragment --><h2><a class="anchor" id="pins-as-members"></a>
+Pins as members</h2>
+<p>A pin is a type, and a struct can't have a type as member. But a value can contain everything we need to find the type again:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">struct </span>AnyPin {</div>
+<div class="line">  Port port = Port::B;</div>
+<div class="line">  int8_t bit = -1;  <span class="comment">// no pin</span></div>
+<div class="line"> </div>
+<div class="line">  <span class="keyword">constexpr</span> AnyPin() = <span class="keywordflow">default</span>;</div>
+<div class="line">  <span class="keyword">template</span> &lt;IsPin P&gt;</div>
+<div class="line">  <span class="keyword">constexpr</span> AnyPin(P) : port(P::port), bit(P::bit) {}</div>
+<div class="line">};</div>
+<div class="line"> </div>
+<div class="line"><span class="keyword">template</span> &lt;AnyPin pin&gt;</div>
+<div class="line"><span class="keyword">using </span><a class="code hl_typedef" href="namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493">PinOf</a> = Pin&lt;pin.port, pin.bit&gt;;</div>
+<div class="ttc" id="anamespacealibvr_1_1ports_html_a07f14016617e33dca13426ec91030493"><div class="ttname"><a href="namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493">alibvr::ports::PinOf</a></div><div class="ttdeci">Pin&lt; pin.port, pin.bit &gt; PinOf</div><div class="ttdoc">The type of an AnyPin. PinOf&lt;PIN_C4()&gt; is PIN_C4.</div><div class="ttdef"><b>Definition</b> ports.h:483</div></div>
+</div><!-- fragment --><p><code>PIN_C4()</code> is an object of the class <code>PIN_C4</code>. The second constructor converts every pin to an <code>AnyPin</code>. It isn't <code>explicit</code>, therefore the compiler does this on its own:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">typedef</span> lcd::Lcd&lt;{.d7 = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C3</a>(), ..., .enable = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C4</a>()}&gt; Display;</div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+</div><!-- fragment --><p>Inside of <code>Lcd</code>, <code>PinOf&lt;config.enable&gt;</code> is the type <code>PIN_C4</code>. Nothing of this exists on the avr: the programs have exactly the same bytes as with pins as template arguments.</p>
+<h2><a class="anchor" id="default-values-from-another-struct"></a>
+Default values from another struct</h2>
+<p><code>MyAdc::init&lt;{.ref = Ref::ARef}&gt;()</code> should only change the reference voltage. All other settings are those of <code>MyAdc</code>. How can <code>init</code> know which ones you have written? It doesn't have to. The default values of a member may be any constant, also a template argument:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">template</span> &lt;Config config&gt;</div>
+<div class="line"><span class="keyword">struct </span>Overrides {</div>
+<div class="line">  Ref ref = config.ref;</div>
+<div class="line">  AnyInput input = config.input;</div>
+<div class="line">  Mode mode = config.mode;</div>
+<div class="line">  GlobalIrq global_irq = config.global_irq;</div>
+<div class="line">};</div>
+</div><!-- fragment --><p><code>init</code> has the template argument <code>Overrides&lt;config&gt;</code>. Every <code>Adc</code> has its own struct, with its own default values.</p>
+<h1><a class="anchor" id="strings-as-template-arguments"></a>
 Strings as template arguments</h1>
 <p>A string literal still can't be a template argument. But a class can, and it may have a constructor which copies the string:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -419,7 +450,6 @@ Lambdas</h1>
 <div class="line">  Pin::DDR = DataDirection::Output;</div>
 <div class="line">};</div>
 <div class="line">low(<a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_SCL</a>());</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
 </div><!-- fragment --><p>A lambda which is called immediately is also useful to create a constant with more than one statement:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">constexpr</span> std::array&lt;uint8_t, 16&gt; squares PROGMEM = [] {</div>

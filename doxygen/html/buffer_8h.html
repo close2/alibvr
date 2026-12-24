@@ -91,8 +91,7 @@ $(document).ready(function(){initNavTree('buffer_8h.html',''); initResizable(); 
 
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a> &#124;
-<a href="#enum-members">Enumerations</a>  </div>
+<a href="#nested-classes">Classes</a>  </div>
   <div class="headertitle"><div class="title">buffer.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -108,31 +107,24 @@ $(document).ready(function(){initNavTree('buffer_8h.html',''); initResizable(); 
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="nested-classes" name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1buffer_1_1Markers.html">alibvr::buffer::Markers&lt; Marker, slots &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1buffer_1_1Config.html">alibvr::buffer::Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings of a <a class="el" href="classalibvr_1_1Buffer.html" title="A ring buffer for up to buffer_size bytes.">Buffer</a>.  <a href="structalibvr_1_1buffer_1_1Config.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1buffer_1_1Markers.html">alibvr::buffer::Markers&lt; used, slots &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">One bit for every byte in the buffer.  <a href="structalibvr_1_1buffer_1_1Markers.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1buffer_1_1Markers_3_01Marker_1_1WithoutMarkers_00_01slots_01_4.html">alibvr::buffer::Markers&lt; Marker::WithoutMarkers, slots &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Doesn't need any memory.  <a href="structalibvr_1_1buffer_1_1Markers_3_01Marker_1_1WithoutMarkers_00_01slots_01_4.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1buffer_1_1Markers_3_01false_00_01slots_01_4.html">alibvr::buffer::Markers&lt; false, slots &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Doesn't need any memory.  <a href="structalibvr_1_1buffer_1_1Markers_3_01false_00_01slots_01_4.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Buffer.html">alibvr::Buffer&lt; buffer_size, UseMarkers, OverwriteIfFull &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Buffer.html">alibvr::Buffer&lt; buffer_size, config &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A ring buffer for up to buffer_size bytes.  <a href="classalibvr_1_1Buffer.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Buffer_3_010_00_01UseMarkers_00_01OverwriteIfFull_01_4.html">alibvr::Buffer&lt; 0, UseMarkers, OverwriteIfFull &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A buffer without any memory, which is empty and full.  <a href="classalibvr_1_1Buffer_3_010_00_01UseMarkers_00_01OverwriteIfFull_01_4.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Buffer_3_010_00_01config_01_4.html">alibvr::Buffer&lt; 0, config &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A buffer without any memory, which is empty and full.  <a href="classalibvr_1_1Buffer_3_010_00_01config_01_4.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Static__Buffer.html">alibvr::Static_Buffer&lt; buffer_size, unique_id, UseMarkers, OverwriteIfFull &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1Static__Buffer.html">alibvr::Static_Buffer&lt; buffer_size, unique_id, config &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A <a class="el" href="classalibvr_1_1Buffer.html" title="A ring buffer for up to buffer_size bytes.">Buffer</a> with only static functions.  <a href="classalibvr_1_1Static__Buffer.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
-Enumerations</h2></td></tr>
-<tr class="memitem:a8e8b35ddd926c82b334d9ebd407accf8" id="r_a8e8b35ddd926c82b334d9ebd407accf8"><td class="memItemLeft" align="right" valign="top"><a id="a8e8b35ddd926c82b334d9ebd407accf8" name="a8e8b35ddd926c82b334d9ebd407accf8"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><b>Marker</b> { <br />
-&#160;&#160;<b>WithMarkers</b>
-, <br />
-&#160;&#160;<b>WithoutMarkers</b>
-<br />
- }</td></tr>
-<tr class="separator:a8e8b35ddd926c82b334d9ebd407accf8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Ring buffers for bytes, which may be used to exchange data between an irq handler and the main program. </p>

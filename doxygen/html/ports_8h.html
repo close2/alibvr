@@ -119,6 +119,9 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin_3_01p_00_01-1_01_4.html">alibvr::ports::Pin&lt; p, -1 &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Placeholder for a bit, which isn't connected to a pin.  <a href="structalibvr_1_1ports_1_1Pin_3_01p_00_01-1_01_4.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1AnyPin.html">alibvr::ports::AnyPin</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A pin as a value.  <a href="structalibvr_1_1ports_1_1AnyPin.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Bit.html">alibvr::ports::Bit&lt; P, value_bit &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Connects a pin with a bit of a value. See <a class="el" href="namespacealibvr_1_1ports.html#ab1569bfb5f46b06401113da59f797369" title="Assigns bits of value to pins.">set_bits()</a> and <a class="el" href="namespacealibvr_1_1ports.html#a67e4be56420bd9e55b738afa7c3e762b" title="Reads pins and returns them as bits in a value.">get_bits()</a>.  <a href="structalibvr_1_1ports_1_1Bit.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -443,6 +446,11 @@ typedef <a class="el" href="structalibvr_1_1ports_1_1Pin.html">PIN_DIP_12</a>&#1
 <tr class="memitem:a2aba7a80a341b441039611efbf742349" id="r_a2aba7a80a341b441039611efbf742349"><td class="memItemLeft" align="right" valign="top"><a id="a2aba7a80a341b441039611efbf742349" name="a2aba7a80a341b441039611efbf742349"></a>
 typedef <a class="el" href="structalibvr_1_1ports_1_1Pin.html">PIN_DIP_13</a>&#160;</td><td class="memItemRight" valign="bottom"><b>PIN_D7</b></td></tr>
 <tr class="separator:a2aba7a80a341b441039611efbf742349"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a07f14016617e33dca13426ec91030493" id="r_a07f14016617e33dca13426ec91030493"><td class="memTemplParams" colspan="2"><a id="a07f14016617e33dca13426ec91030493" name="a07f14016617e33dca13426ec91030493"></a>
+template&lt;<a class="el" href="structalibvr_1_1ports_1_1AnyPin.html">AnyPin</a> pin&gt; </td></tr>
+<tr class="memitem:a07f14016617e33dca13426ec91030493"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><b>alibvr::ports::PinOf</b> = <a class="el" href="structalibvr_1_1ports_1_1Pin.html">Pin</a>&lt; pin.port, pin.bit &gt;</td></tr>
+<tr class="memdesc:a07f14016617e33dca13426ec91030493"><td class="mdescLeft">&#160;</td><td class="mdescRight">The type of an <a class="el" href="structalibvr_1_1ports_1_1AnyPin.html" title="A pin as a value.">AnyPin</a>. <code>PinOf&lt;PIN_C4()&gt;</code> is PIN_C4. <br /></td></tr>
+<tr class="separator:a07f14016617e33dca13426ec91030493"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>

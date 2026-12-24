@@ -4,7 +4,9 @@ var index =
     [ "Goal of this library:", "index.html#goal-of-this-library", null ],
     [ "Documentation:", "index.html#documentation", null ],
     [ "Subsystems:", "index.html#subsystems", null ],
-    [ "How does it work?", "index.html#how-does-it-work", null ],
+    [ "How does it work?", "index.html#how-does-it-work", [
+      [ "Settings", "index.html#settings", null ]
+    ] ],
     [ "Converting old programs", "index.html#converting-old-programs", null ],
     [ "Tests", "index.html#tests", null ],
     [ "Examples:", "index.html#examples", [

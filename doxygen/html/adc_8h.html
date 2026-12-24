@@ -95,6 +95,7 @@ $(document).ready(function(){initNavTree('adc_8h.html',''); initResizable(); });
 <a href="#namespaces">Namespaces</a> &#124;
 <a href="#concepts">Concepts</a> &#124;
 <a href="#define-members">Macros</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#enum-members">Enumerations</a>  </div>
   <div class="headertitle"><div class="title">adc.h File Reference</div></div>
 </div><!--header-->
@@ -128,10 +129,16 @@ temperature [...]. The voltage sensitivity is approximately
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Input_1_1Gnd.html">alibvr::adc::Input::Gnd</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Ground.  <a href="structalibvr_1_1adc_1_1Input_1_1Gnd.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Input_1_1Unset.html">alibvr::adc::Input::Unset</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use <a class="el" href="structalibvr_1_1adc_1_1Input_1_1Unset.html" title="Use Unset during initialization if you intend to use different inputs. Using Unset doesn&#39;t prevent yo...">Unset</a> during initialization if you intend to use different inputs. Using <a class="el" href="structalibvr_1_1adc_1_1Input_1_1Unset.html" title="Use Unset during initialization if you intend to use different inputs. Using Unset doesn&#39;t prevent yo...">Unset</a> doesn't prevent you from using different inputs, but maybe makes your intentations clearer.  <a href="structalibvr_1_1adc_1_1Input_1_1Unset.html#details">More...</a><br /></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1AnyInput.html">alibvr::adc::AnyInput</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">An input as a value. Every AdcInput is converted automatically: <code>.input = PIN_ADC3()</code> or <code>.input = Input::Temperature()</code>.  <a href="structalibvr_1_1adc_1_1AnyInput.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc&lt; DefaultRef, DefaultInput, DefaultMode, Task, DefaultGlobalIrq &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Config.html">alibvr::adc::Config</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings of an <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Config.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Overrides.html">alibvr::adc::Overrides&lt; config &gt;</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The template argument of <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">Adc::init()</a>. Everything which isn't set has the value of the <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Overrides.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc&lt; config &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Static functions for initialization, adc controls and irqs.  <a href="classalibvr_1_1adc_1_1Adc.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -147,10 +154,7 @@ Namespaces</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="concepts" name="concepts"></a>
 Concepts</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">concept &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="conceptalibvr_1_1adc_1_1AdcInput.html">alibvr::adc::AdcInput</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">PIN_ADC0 - PIN_ADC5 and everything in namespace Input, except for Input::Unset. <br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">concept &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="conceptalibvr_1_1adc_1_1AdcTask.html">alibvr::adc::AdcTask</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What may be used as <code>Task</code> template argument of <code>Adc</code>: either <code>nullptr</code> or something which can be called with the result. Usually a function <code>void f(uint16_t result)</code>. <br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">PIN_ADC0 - PIN_ADC5 and everything in namespace Input. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
@@ -158,6 +162,13 @@ Macros</h2></td></tr>
 <tr class="memitem:ad64e3785a5b0e89a1fc42ee1a7ebe524" id="r_ad64e3785a5b0e89a1fc42ee1a7ebe524"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(...)&#160;&#160;&#160;<a class="el" href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a>(ADC, __VA_ARGS__::handle)</td></tr>
 <tr class="memdesc:ad64e3785a5b0e89a1fc42ee1a7ebe524"><td class="mdescLeft">&#160;</td><td class="mdescRight">Registers the irq handler of an Adc.  <br /></td></tr>
 <tr class="separator:ad64e3785a5b0e89a1fc42ee1a7ebe524"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ab16a07c42bf7609569a9842cb8cd29cf" id="r_ab16a07c42bf7609569a9842cb8cd29cf"><td class="memItemLeft" align="right" valign="top"><a id="ab16a07c42bf7609569a9842cb8cd29cf" name="ab16a07c42bf7609569a9842cb8cd29cf"></a>
+typedef void(*&#160;</td><td class="memItemRight" valign="bottom"><b>alibvr::adc::Task</b>) (uint16_t result)</td></tr>
+<tr class="memdesc:ab16a07c42bf7609569a9842cb8cd29cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executed in the irq handler, with the result of the conversion. <br /></td></tr>
+<tr class="separator:ab16a07c42bf7609569a9842cb8cd29cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -202,14 +213,22 @@ Enumerations</h2></td></tr>
 &#160;&#160;<a class="el" href="namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988baa4bac8cdf0a968472b519b3b295d0d48b">alibvr::adc::NoChange</a>
 <br />
  }</td></tr>
-<tr class="memdesc:abc8c5bc390ea1f25326d4f43297988ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">This enum is passed to the <code>init()</code> function and controls if global irqs should be turned on with <code>sei()</code>.  <a href="namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988ba">More...</a><br /></td></tr>
+<tr class="memdesc:abc8c5bc390ea1f25326d4f43297988ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Controls if <code>init()</code> turns on global irqs with <code>sei()</code>.  <a href="namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988ba">More...</a><br /></td></tr>
 <tr class="separator:abc8c5bc390ea1f25326d4f43297988ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2eb2a396ba6d97632179b25e30ecee75" id="r_a2eb2a396ba6d97632179b25e30ecee75"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacealibvr_1_1adc.html#a2eb2a396ba6d97632179b25e30ecee75">alibvr::adc::Wait</a> { <br />
+&#160;&#160;<a class="el" href="namespacealibvr_1_1adc.html#a2eb2a396ba6d97632179b25e30ecee75ad8a942ef2b04672adfafef0ad817a407">alibvr::adc::Busy</a>
+, <br />
+&#160;&#160;<a class="el" href="namespacealibvr_1_1adc.html#a2eb2a396ba6d97632179b25e30ecee75a243924bfd56a682be235638b53961e09">alibvr::adc::Sleep</a>
+<br />
+ }</td></tr>
+<tr class="memdesc:a2eb2a396ba6d97632179b25e30ecee75"><td class="mdescLeft">&#160;</td><td class="mdescRight">What adc_8bit() and adc_10bit() do during the conversion.  <a href="namespacealibvr_1_1adc.html#a2eb2a396ba6d97632179b25e30ecee75">More...</a><br /></td></tr>
+<tr class="separator:a2eb2a396ba6d97632179b25e30ecee75"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This subsystem simplifies performing analog to digital conversions. </p>
 <p>The adc subsystem is abstracted through the <code>Adc</code> class.</p>
-<p>Default settings (input, reference voltage and mode) may be set as template arguments of the <code>Adc</code> class.</p>
-<p>Calling the static method <code>init()</code> will set the subsystem. The <code>init()</code> method also provides template arguments, making it possible to override the default settings. Note that the order of those template arguments differ! </p>
+<p>The settings (input, reference voltage, mode,...) are the template argument of the <code>Adc</code> class. See Config.</p>
+<p>Calling the static method <code>init()</code> will set the subsystem. It is possible to override the settings of the class: <code>MyAdc::init&lt;PIN_ADC3&gt;()</code> or <code>MyAdc::init&lt;{.ref = Ref::ARef}&gt;()</code>. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="ad64e3785a5b0e89a1fc42ee1a7ebe524" name="ad64e3785a5b0e89a1fc42ee1a7ebe524"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad64e3785a5b0e89a1fc42ee1a7ebe524">&#9670;&#160;</a></span>ALIBVR_ADC</h2>
@@ -231,7 +250,7 @@ Enumerations</h2></td></tr>
 <p>Must be used outside of functions, classes and namespaces.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">...</td><td>The Adc. For instance <code>adc::Adc&lt;adc::Ref::V1_1, PIN_ADC0&gt;</code> or the name of a <code>typedef</code>. </td></tr>
+    <tr><td class="paramname">...</td><td>The Adc. For instance <code>adc::Adc&lt;{.input = PIN_ADC0()}&gt;</code> or the name of a <code>typedef</code>. </td></tr>
   </table>
   </dd>
 </dl>

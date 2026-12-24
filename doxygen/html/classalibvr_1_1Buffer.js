@@ -1,7 +1,7 @@
 var classalibvr_1_1Buffer =
 [
-    [ "clear", "classalibvr_1_1Buffer.html#ae8eb751b23b09edce889d8b69a6894b6", null ],
-    [ "pop", "classalibvr_1_1Buffer.html#a32eede9dfc4b2cd5a9536dc5e5ff6a05", null ],
-    [ "pop", "classalibvr_1_1Buffer.html#ae68c8f3586c7a8fcb7679535a7727f6e", null ],
-    [ "push", "classalibvr_1_1Buffer.html#a31a78c337c9f975eb03f179c1d58241f", null ]
+    [ "clear", "classalibvr_1_1Buffer.html#a2b46d1eede91ca914c79b67d3493cbc3", null ],
+    [ "pop", "classalibvr_1_1Buffer.html#a70741713534f619e30b63dbf7a85c1d9", null ],
+    [ "pop", "classalibvr_1_1Buffer.html#a288bf6f7ebf9bc57fa2d1bf1f0616eaa", null ],
+    [ "push", "classalibvr_1_1Buffer.html#a47798586887d40e166ba32773e769188", null ]
 ];

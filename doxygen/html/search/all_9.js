@@ -12,9 +12,10 @@ var searchData=
   ['forget_20anything_9',['Step 4: don&apos;t forget anything',['../md_cpp_2registration.html#step-4-dont-forget-anything',1,'']]],
   ['frame_10',['Frame',['../namespacealibvr_1_1uart.html#a83697da70f29870aad3eeac746e99f3da3bb3e8c8a24891ba0f7608bcc96f8b0a',1,'alibvr::uart']]],
   ['frequency_11',['frequency',['../structalibvr_1_1twi_1_1Config.html#a47d844361ef454c02847d97f33940ad6',1,'alibvr::twi::Config::frequency'],['../structalibvr_1_1timers_1_1Config.html#a1368bbfd233fe9deb1d8bc8fe675b792',1,'alibvr::timers::Config::frequency'],['../classalibvr_1_1spi_1_1Device.html#a894fa44b52fe677000a87592d4a9f35a',1,'alibvr::spi::Device::frequency'],['../md_README__TIMERS.html#frequency',1,'Frequency']]],
-  ['from_20ms_20or_20µs_12',['Conversion to and from ms or µs',['../md_README__CLOCK.html#conversion-to-and-from-ms-or-µs',1,'']]],
-  ['function_13',['Is there a function?',['../md_cpp_2templates.html#is-there-a-function',1,'']]],
-  ['function_20variable_20or_20array_14',['Function, variable or array?',['../md_cpp_2templates.html#function-variable-or-array',1,'']]],
-  ['functions_15',['functions',['../md_README__LCD.html#functions',1,'Functions'],['../md_README__TIMERS.html#other-functions',1,'Other functions']]],
-  ['functions_20which_20only_20exist_20sometimes_16',['Functions which only exist sometimes',['../md_cpp_2templates.html#functions-which-only-exist-sometimes',1,'']]]
+  ['from_20another_20struct_12',['Default values from another struct',['../md_cpp_2templates.html#default-values-from-another-struct',1,'']]],
+  ['from_20ms_20or_20µs_13',['Conversion to and from ms or µs',['../md_README__CLOCK.html#conversion-to-and-from-ms-or-µs',1,'']]],
+  ['function_14',['Is there a function?',['../md_cpp_2templates.html#is-there-a-function',1,'']]],
+  ['function_20variable_20or_20array_15',['Function, variable or array?',['../md_cpp_2templates.html#function-variable-or-array',1,'']]],
+  ['functions_16',['functions',['../md_README__LCD.html#functions',1,'Functions'],['../md_README__TIMERS.html#other-functions',1,'Other functions']]],
+  ['functions_20which_20only_20exist_20sometimes_17',['Functions which only exist sometimes',['../md_cpp_2templates.html#functions-which-only-exist-sometimes',1,'']]]
 ];

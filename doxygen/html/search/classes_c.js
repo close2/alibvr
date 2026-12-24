@@ -1,7 +1,5 @@
 var searchData=
 [
-  ['resetcause_0',['ResetCause',['../structalibvr_1_1watchdog_1_1ResetCause.html',1,'alibvr::watchdog']]],
-  ['rows_1',['Rows',['../structalibvr_1_1buttons_1_1Rows.html',1,'alibvr::buttons']]],
-  ['rx_2',['Rx',['../classalibvr_1_1pulse__uart_1_1Rx.html',1,'alibvr::pulse_uart']]],
-  ['rxconfig_3',['RxConfig',['../structalibvr_1_1pulse__uart_1_1RxConfig.html',1,'alibvr::pulse_uart']]]
+  ['pin_0',['Pin',['../structalibvr_1_1ports_1_1Pin.html',1,'alibvr::ports']]],
+  ['pin_3c_20p_2c_20_2d1_20_3e_1',['Pin&lt; p, -1 &gt;',['../structalibvr_1_1ports_1_1Pin_3_01p_00_01-1_01_4.html',1,'alibvr::ports']]]
 ];

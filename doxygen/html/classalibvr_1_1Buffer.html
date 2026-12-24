@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.9.8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>alibvr: alibvr::Buffer&lt; buffer_size, UseMarkers, OverwriteIfFull &gt; Class Template Reference</title>
+<title>alibvr: alibvr::Buffer&lt; buffer_size, config &gt; Class Template Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -93,7 +93,7 @@ $(document).ready(function(){initNavTree('classalibvr_1_1Buffer.html',''); initR
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="classalibvr_1_1Buffer-members.html">List of all members</a>  </div>
-  <div class="headertitle"><div class="title">alibvr::Buffer&lt; buffer_size, UseMarkers, OverwriteIfFull &gt; Class Template Reference</div></div>
+  <div class="headertitle"><div class="title">alibvr::Buffer&lt; buffer_size, config &gt; Class Template Reference</div></div>
 </div><!--header-->
 <div class="contents">
 
@@ -104,41 +104,40 @@ $(document).ready(function(){initNavTree('classalibvr_1_1Buffer.html',''); initR
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a31a78c337c9f975eb03f179c1d58241f" id="r_a31a78c337c9f975eb03f179c1d58241f"><td class="memItemLeft" align="right" valign="top"><a id="a31a78c337c9f975eb03f179c1d58241f" name="a31a78c337c9f975eb03f179c1d58241f"></a>
+<tr class="memitem:a47798586887d40e166ba32773e769188" id="r_a47798586887d40e166ba32773e769188"><td class="memItemLeft" align="right" valign="top"><a id="a47798586887d40e166ba32773e769188" name="a47798586887d40e166ba32773e769188"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>push</b> (uint8_t c, bool mark=false)</td></tr>
-<tr class="memdesc:a31a78c337c9f975eb03f179c1d58241f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns false if the byte was ignored, because the buffer is full. <br /></td></tr>
-<tr class="separator:a31a78c337c9f975eb03f179c1d58241f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae68c8f3586c7a8fcb7679535a7727f6e" id="r_ae68c8f3586c7a8fcb7679535a7727f6e"><td class="memItemLeft" align="right" valign="top"><a id="ae68c8f3586c7a8fcb7679535a7727f6e" name="ae68c8f3586c7a8fcb7679535a7727f6e"></a>
+<tr class="memdesc:a47798586887d40e166ba32773e769188"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns false if the byte was ignored, because the buffer is full. <br /></td></tr>
+<tr class="separator:a47798586887d40e166ba32773e769188"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a288bf6f7ebf9bc57fa2d1bf1f0616eaa" id="r_a288bf6f7ebf9bc57fa2d1bf1f0616eaa"><td class="memItemLeft" align="right" valign="top"><a id="a288bf6f7ebf9bc57fa2d1bf1f0616eaa" name="a288bf6f7ebf9bc57fa2d1bf1f0616eaa"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>pop</b> (bool &amp;marked)</td></tr>
-<tr class="memdesc:ae68c8f3586c7a8fcb7679535a7727f6e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns 0 if the buffer is empty. <br /></td></tr>
-<tr class="separator:ae68c8f3586c7a8fcb7679535a7727f6e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a32eede9dfc4b2cd5a9536dc5e5ff6a05" id="r_a32eede9dfc4b2cd5a9536dc5e5ff6a05"><td class="memItemLeft" align="right" valign="top"><a id="a32eede9dfc4b2cd5a9536dc5e5ff6a05" name="a32eede9dfc4b2cd5a9536dc5e5ff6a05"></a>
+<tr class="memdesc:a288bf6f7ebf9bc57fa2d1bf1f0616eaa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns 0 if the buffer is empty. <br /></td></tr>
+<tr class="separator:a288bf6f7ebf9bc57fa2d1bf1f0616eaa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a70741713534f619e30b63dbf7a85c1d9" id="r_a70741713534f619e30b63dbf7a85c1d9"><td class="memItemLeft" align="right" valign="top"><a id="a70741713534f619e30b63dbf7a85c1d9" name="a70741713534f619e30b63dbf7a85c1d9"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>pop</b> ()</td></tr>
-<tr class="memdesc:a32eede9dfc4b2cd5a9536dc5e5ff6a05"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns 0 if the buffer is empty. <br /></td></tr>
-<tr class="separator:a32eede9dfc4b2cd5a9536dc5e5ff6a05"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9da5cde36abf6cb317290ccbceb2f0b8" id="r_a9da5cde36abf6cb317290ccbceb2f0b8"><td class="memItemLeft" align="right" valign="top"><a id="a9da5cde36abf6cb317290ccbceb2f0b8" name="a9da5cde36abf6cb317290ccbceb2f0b8"></a>
+<tr class="memdesc:a70741713534f619e30b63dbf7a85c1d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns 0 if the buffer is empty. <br /></td></tr>
+<tr class="separator:a70741713534f619e30b63dbf7a85c1d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acc2c5959515ee1df6e7ad673594d0f87" id="r_acc2c5959515ee1df6e7ad673594d0f87"><td class="memItemLeft" align="right" valign="top"><a id="acc2c5959515ee1df6e7ad673594d0f87" name="acc2c5959515ee1df6e7ad673594d0f87"></a>
 uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>length</b> () const</td></tr>
-<tr class="separator:a9da5cde36abf6cb317290ccbceb2f0b8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a62ba0deb30c1e93ec91405944b2858bf" id="r_a62ba0deb30c1e93ec91405944b2858bf"><td class="memItemLeft" align="right" valign="top"><a id="a62ba0deb30c1e93ec91405944b2858bf" name="a62ba0deb30c1e93ec91405944b2858bf"></a>
+<tr class="separator:acc2c5959515ee1df6e7ad673594d0f87"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32034f272dc1b51dca4d1ca39b8f6c09" id="r_a32034f272dc1b51dca4d1ca39b8f6c09"><td class="memItemLeft" align="right" valign="top"><a id="a32034f272dc1b51dca4d1ca39b8f6c09" name="a32034f272dc1b51dca4d1ca39b8f6c09"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_empty</b> () const</td></tr>
-<tr class="separator:a62ba0deb30c1e93ec91405944b2858bf"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af7b8dc71f9655aeba29f87c5bd645533" id="r_af7b8dc71f9655aeba29f87c5bd645533"><td class="memItemLeft" align="right" valign="top"><a id="af7b8dc71f9655aeba29f87c5bd645533" name="af7b8dc71f9655aeba29f87c5bd645533"></a>
+<tr class="separator:a32034f272dc1b51dca4d1ca39b8f6c09"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d2bade1bad9ded70bf4572f21908703" id="r_a4d2bade1bad9ded70bf4572f21908703"><td class="memItemLeft" align="right" valign="top"><a id="a4d2bade1bad9ded70bf4572f21908703" name="a4d2bade1bad9ded70bf4572f21908703"></a>
 bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_full</b> () const</td></tr>
-<tr class="separator:af7b8dc71f9655aeba29f87c5bd645533"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae8eb751b23b09edce889d8b69a6894b6" id="r_ae8eb751b23b09edce889d8b69a6894b6"><td class="memItemLeft" align="right" valign="top"><a id="ae8eb751b23b09edce889d8b69a6894b6" name="ae8eb751b23b09edce889d8b69a6894b6"></a>
+<tr class="separator:a4d2bade1bad9ded70bf4572f21908703"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2b46d1eede91ca914c79b67d3493cbc3" id="r_a2b46d1eede91ca914c79b67d3493cbc3"><td class="memItemLeft" align="right" valign="top"><a id="a2b46d1eede91ca914c79b67d3493cbc3" name="a2b46d1eede91ca914c79b67d3493cbc3"></a>
 void&#160;</td><td class="memItemRight" valign="bottom"><b>clear</b> ()</td></tr>
-<tr class="memdesc:ae8eb751b23b09edce889d8b69a6894b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes everything. Has the same restrictions as <a class="el" href="classalibvr_1_1Buffer.html#a32eede9dfc4b2cd5a9536dc5e5ff6a05" title="Returns 0 if the buffer is empty.">pop()</a>. <br /></td></tr>
-<tr class="separator:ae8eb751b23b09edce889d8b69a6894b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memdesc:a2b46d1eede91ca914c79b67d3493cbc3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Removes everything. Has the same restrictions as <a class="el" href="classalibvr_1_1Buffer.html#a70741713534f619e30b63dbf7a85c1d9" title="Returns 0 if the buffer is empty.">pop()</a>. <br /></td></tr>
+<tr class="separator:a2b46d1eede91ca914c79b67d3493cbc3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><div class="compoundTemplParams">template&lt;uint8_t buffer_size, buffer::Marker UseMarkers = buffer::Marker::WithoutMarkers, bool OverwriteIfFull = false&gt;<br />
-class alibvr::Buffer&lt; buffer_size, UseMarkers, OverwriteIfFull &gt;</div><p>A ring buffer for up to buffer_size bytes. </p>
-<p>head is only modified by <a class="el" href="classalibvr_1_1Buffer.html#a31a78c337c9f975eb03f179c1d58241f" title="Returns false if the byte was ignored, because the buffer is full.">push()</a> and tail is only modified by <a class="el" href="classalibvr_1_1Buffer.html#a32eede9dfc4b2cd5a9536dc5e5ff6a05" title="Returns 0 if the buffer is empty.">pop()</a>. To be able to distinguish a full from an empty buffer without another variable, one byte of the internal memory is always unused.</p>
+<div class="textblock"><div class="compoundTemplParams">template&lt;uint8_t buffer_size, <a class="el" href="structalibvr_1_1buffer_1_1Config.html">buffer::Config</a> config = {}&gt;<br />
+class alibvr::Buffer&lt; buffer_size, config &gt;</div><p>A ring buffer for up to buffer_size bytes. </p>
+<p>head is only modified by <a class="el" href="classalibvr_1_1Buffer.html#a47798586887d40e166ba32773e769188" title="Returns false if the byte was ignored, because the buffer is full.">push()</a> and tail is only modified by <a class="el" href="classalibvr_1_1Buffer.html#a70741713534f619e30b63dbf7a85c1d9" title="Returns 0 if the buffer is empty.">pop()</a>. To be able to distinguish a full from an empty buffer without another variable, one byte of the internal memory is always unused.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">buffer_size</td><td>The maximum number of bytes in the buffer (0 - 255). </td></tr>
-    <tr><td class="paramname">UseMarkers</td><td>If WithMarkers every byte has an additional bit. </td></tr>
-    <tr><td class="paramname">OverwriteIfFull</td><td>If true, <a class="el" href="classalibvr_1_1Buffer.html#a31a78c337c9f975eb03f179c1d58241f" title="Returns false if the byte was ignored, because the buffer is full.">push()</a> removes the oldest byte if the buffer is full. Otherwise <a class="el" href="classalibvr_1_1Buffer.html#a31a78c337c9f975eb03f179c1d58241f" title="Returns false if the byte was ignored, because the buffer is full.">push()</a> ignores the new byte. </td></tr>
+    <tr><td class="paramname">config</td><td>The settings. For instance <code><a class="el" href="classalibvr_1_1Buffer.html" title="A ring buffer for up to buffer_size bytes.">Buffer</a>&lt;16, {.overwrite_if_full = true}&gt;</code>. </td></tr>
   </table>
   </dd>
 </dl>
