@@ -69,6 +69,10 @@ struct Config {
 All 6 pins must be set.
 
 
+If your display has a small board with only 4 pins (I2C) on its back, use this
+[recipe](README_I2C_RECIPES.md#lcd-with-backpack).
+
+
 ## Functions
 
 * `print(...)` accepts the same arguments as [`Uart::print`](README_UART.md#sending).

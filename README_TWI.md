@@ -55,6 +55,8 @@ The highest possible frequency is F_CPU / 16: an avr with 1 MHz can't reach
 
 ## Devices with registers
 
+[Recipes for I2C chips](README_I2C_RECIPES.md) contains examples for many chips.
+
 This is nearly every sensor.  `Device<Bus, address>` has the functions:
 
 * `read_register<type>(number)` returns a `std::optional`: either the value, or

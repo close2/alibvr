@@ -61,37 +61,59 @@ are _far_ more detailed.
 
 # Subsystems:
 
-[Ports](README_PORTS.md)
+The parts of the avr:
 
-[Analog to digital conversion](README_ADC.md)
+* [Ports](README_PORTS.md)
+* [Pin irqs](README_PIN_IRQS.md)
+* [System clock](README_CLOCK.md)
+* [Tasks](README_TASKS.md)
+* [Timers and pwm](README_TIMERS.md)
+* [Input capture](README_INPUT_CAPTURE.md): measures frequencies and pulses
+* [Analog to digital conversion](README_ADC.md)
+* [Analog comparator](README_ANALOG_COMPARATOR.md)
+* [Uart (serial interface)](README_UART.md)
+* [SPI](README_SPI.md)
+* [TWI / I2C](README_TWI.md)
+* [Eeprom](README_EEPROM.md)
+* [Watchdog and power down](README_WATCHDOG.md)
 
-[System clock](README_CLOCK.md)
+Input:
 
-[Tasks](README_TASKS.md)
+* [Buttons and keypads](README_BUTTONS.md)
+* [Rotary encoders](README_ENCODER.md)
+* [Infrared remote controls (NEC)](README_INFRARED.md), also as sender
 
-[Timers and pwm](README_TIMERS.md)
+Sensors:
 
-[Uart (serial interface)](README_UART.md)
+* [DS18B20 (temperature) and 1-Wire](README_DS18B20.md)
+* [DHT22, DHT11 (temperature and humidity)](README_DHT.md)
+* [BME280 (temperature, pressure and humidity)](README_BME280.md)
+* [HC-SR04 (distance)](README_SONAR.md)
 
-[SPI](README_SPI.md)
+Displays and leds:
 
-[TWI / I2C](README_TWI.md)
+* [LCD](README_LCD.md)
+* [SSD1306 (oled)](README_SSD1306.md)
+* [MAX7219 (7-segment digits and led matrices)](README_MAX7219.md)
+* [WS2812 (RGB leds, NeoPixel)](README_WS2812.md)
 
-[Buttons and keypads](README_BUTTONS.md)
+Motors:
 
-[Pin irqs](README_PIN_IRQS.md)
+* [Servos](README_SERVO.md)
+* [Stepper motors](README_STEPPER.md)
 
-[LCD](README_LCD.md)
+Radio and bus:
 
-[Servos](README_SERVO.md)
+* [nRF24L01+ (2.4 GHz)](README_NRF24.md)
+* [Pulse uart (433 MHz)](README_PULSE_UART.md)
+* [Modbus](README_MODBUS.md)
 
-[Modbus](README_MODBUS.md)
+Other chips:
 
-[Pulse uart (433 MHz)](README_PULSE_UART.md)
-
-[Eeprom](README_EEPROM.md)
-
-[Watchdog and power down](README_WATCHDOG.md)
+* [74HC595 (more outputs)](README_SHIFT_REGISTER.md)
+* [DS3231 (clock with battery)](README_DS3231.md)
+* [Recipes for I2C chips](README_I2C_RECIPES.md): PCF8574, MCP23017, LM75, 24C02, BH1750,
+  ADS1115, MCP4725, INA219, MPU6050
 
 
 # How does it work?

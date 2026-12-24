@@ -43,6 +43,16 @@ A timer is a class with only static functions: `Timer<number, {...}>`.
 | 1 | 65535 | `PIN_OC1A` (9) | `PIN_OC1B` (10) | |
 | 2 | 255 | `PIN_OC2A` (11) | `PIN_OC2B` (3) | |
 
+Some subsystems need a complete timer.  Using it twice is an error:
+
+| Subsystem | Timer |
+| --------- | ----- |
+| [System clock](README_CLOCK.md) | 0 |
+| [Servos](README_SERVO.md) | 1 |
+| [Input capture](README_INPUT_CAPTURE.md) | 1 |
+| [Stepper motors](README_STEPPER.md) | 2, or 1 with `.timer = 1` |
+| [Infrared sender](README_INFRARED.md) | 2 (the receiver doesn't need any) |
+
 `Timer0` is always used by the [system clock](README_CLOCK.md).  The clock
 doesn't care if pins are switched on and off, so `Timer0` can still be used for
 pwm with the default settings.  At 8 MHz the frequency is 488 Hz:

@@ -53,7 +53,8 @@ enum class Edge : uint8_t {
 
 ## Change
 
-Any number of pins.  The irq handler has to find out what has changed:
+Any number of pins.  The irq handler has to find out what has changed.  (This is only an
+example.  [encoder.h](README_ENCODER.md) is better for rotary encoders.)
 
 <!-- snippet: doc/code/src/pin_irq_examples.cpp pin_irq_change -->
 ```C++

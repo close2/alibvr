@@ -50,6 +50,9 @@ In addition to input pins (see `PIN_ADC*` `typedef`s in
 [README_PORTS.md](README_PORTS.md) `Input::Temperature`, `Input::V1_1`
 and `Input::Gnd` are allowed inputs.
 
+The [analog comparator](README_ANALOG_COMPARATOR.md) turns the adc off, if it uses one of
+the `PIN_ADC*`.
+
 If you want to choose the input later, don't set it, and use
 `init<PIN_ADC3>()`.
 

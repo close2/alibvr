@@ -34,6 +34,9 @@
 // - Spi always needs 100 us per byte, and twi 9 us.
 // - Twi as slave is incomplete.
 // - Clearing the display doesn't move the cursor.
+// - A pin which is disconnected from pwm keeps its last level, instead of returning to PORT.
+// - The noise canceler of the input capture doesn't exist.
+// - sbrc, sbrs and cpse in front of `adiw r24, 12` - 15 also skip the next instruction.
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
