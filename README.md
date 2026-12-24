@@ -1,11 +1,11 @@
 # INCOMPLETE
 
 Ports access, system clock, tasks (including sleep), irqs, adc, timers with pwm,
-uart and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
+uart, spi, twi, buttons and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
 
 The API is still not fixed.
 
-Everything in [src/experimental](src/experimental) (spi, twi, buttons,...) is
+Everything in [src/experimental](src/experimental) (modbus, lcd, servo,...) is
 unfinished and currently doesn't compile.  See the
 [README](src/experimental/README.md) there.
 
@@ -74,6 +74,14 @@ are _far_ more detailed.
 [Timers and pwm](README_TIMERS.md)
 
 [Uart (serial interface)](README_UART.md)
+
+[SPI](README_SPI.md)
+
+[TWI / I2C](README_TWI.md)
+
+[Buttons and keypads](README_BUTTONS.md)
+
+[Pin irqs](README_PIN_IRQS.md)
 
 
 # How does it work?
@@ -165,12 +173,47 @@ if ((stopTimer - startTimer) < fastReaction) {
 }
 ```
 
-## [Execute a function when a button is pressed](doc/code/src/example_irq.cpp)
+## [React to a button](doc/code/src/example_button.cpp)
 ```C++
-void toggleLed() {
-  Led::toggle();
+using namespace alibvr;
+using namespace alibvr::buttons;
+
+typedef PIN_DIP_28 Led;
+
+// The button connects the pin with GND.
+typedef Button<PIN_DIP_4, Config{
+  .on_click = [] { Led::toggle(); },
+  .on_long_press = [] { Led::PORT = 0; }
+}> OnOff;
+ALIBVR_BUTTONS(OnOff);
+
+int main() {
+  Led::DDR = ports::DataDirection::Output;
+  OnOff::init();
+  for (;;) ALIBVR_EXEC_TASKS();
 }
-ALIBVR_IRQ_TASK(INT0, toggleLed);
+ALIBVR_IRQS();
+```
+
+## [Count pulses in an irq handler](doc/code/src/example_pin_irq.cpp)
+```C++
+using namespace alibvr;
+using namespace alibvr::pin_irqs;
+
+volatile uint16_t pulses = 0;
+void count() { pulses = pulses + 1; }
+
+typedef External<PIN_INT0, Edge::Rising, count> Counter;
+ALIBVR_PIN_IRQ(Counter);
+
+int main() {
+  PIN_INT0::setToInput(ports::PullUp::Off);
+  Counter::enable();
+  for (;;) {
+    // ...
+  }
+}
+ALIBVR_IRQS();
 ```
 
 ## [Periodically toggle outputs](doc/code/src/example_tasks.cpp)
@@ -270,4 +313,49 @@ int main() {
   }
 }
 ALIBVR_IRQS();
+```
+
+## [Read a temperature sensor](doc/code/src/example_twi.cpp)
+```C++
+using namespace alibvr;
+
+typedef twi::Master<> Bus;  // 100 kHz
+typedef twi::Device<Bus, 0x48> Lm75;  // A temperature sensor
+typedef uart::Uart<uart::Config{}> Serial;
+
+int main() {
+  Bus::init();
+  Serial::init();
+  for (;;) {
+    // Register 0 has two bytes.  The first one contains whole degrees.
+    if (const auto temperature = Lm75::read_register<int16_t>(0)) {
+      Serial::print(*temperature / 256, " C\r\n");
+    } else {
+      Serial::print("no sensor\r\n");
+    }
+  }
+}
+```
+
+## [Use an external analog to digital converter](doc/code/src/example_spi.cpp)
+```C++
+using namespace alibvr;
+using namespace alibvr::spi;
+
+// An analog to digital converter with 12 bits (MCP3208)
+typedef Device<PIN_C0, Config{.max_frequency = 1000000, .mode = 0}> Adc;
+
+uint16_t read_adc(uint8_t channel) {
+  const auto adc = Adc::select();
+  adc.transfer(0b110 | channel >> 2);
+  const uint8_t high = adc.transfer(channel << 6);
+  const uint8_t low = adc.transfer();
+  return (high & 0xF) << 8 | low;
+}  // Not selected any more.
+
+int main() {
+  PIN_C1::DDR = ports::DataDirection::Output;
+  Adc::init();
+  for (;;) PIN_C1::PORT = read_adc(0) > 2047;
+}
 ```

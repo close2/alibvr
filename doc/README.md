@@ -1,11 +1,11 @@
 # INCOMPLETE
 
 Ports access, system clock, tasks (including sleep), irqs, adc, timers with pwm,
-uart and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
+uart, spi, twi, buttons and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
 
 The API is still not fixed.
 
-Everything in [src/experimental](src/experimental) (spi, twi, buttons,...) is
+Everything in [src/experimental](src/experimental) (modbus, lcd, servo,...) is
 unfinished and currently doesn't compile.  See the
 [README](src/experimental/README.md) there.
 
@@ -75,6 +75,14 @@ are _far_ more detailed.
 
 [Uart (serial interface)](README_UART.md)
 
+[SPI](README_SPI.md)
+
+[TWI / I2C](README_TWI.md)
+
+[Buttons and keypads](README_BUTTONS.md)
+
+[Pin irqs](README_PIN_IRQS.md)
+
 
 # How does it work?
 
@@ -139,9 +147,14 @@ The following code snippets are extracted from `example*.cpp` files in
 +++CLOCK_REACT+++
 ```
 
-## [Execute a function when a button is pressed](doc/code/src/example_irq.cpp)
+## [React to a button](doc/code/src/example_button.cpp)
 ```C++
-+++IRQ_TASK+++
++++BUTTON_EX+++
+```
+
+## [Count pulses in an irq handler](doc/code/src/example_pin_irq.cpp)
+```C++
++++PIN_IRQ_EX+++
 ```
 
 ## [Periodically toggle outputs](doc/code/src/example_tasks.cpp)
@@ -162,4 +175,14 @@ The following code snippets are extracted from `example*.cpp` files in
 ## [Send and receive text](doc/code/src/example_uart.cpp)
 ```C++
 +++UART_EX+++
+```
+
+## [Read a temperature sensor](doc/code/src/example_twi.cpp)
+```C++
++++TWI_EX+++
+```
+
+## [Use an external analog to digital converter](doc/code/src/example_spi.cpp)
+```C++
++++SPI_EX+++
 ```

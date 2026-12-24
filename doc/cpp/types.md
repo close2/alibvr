@@ -29,6 +29,32 @@ returns a different time whenever you use it.  Write `now<uint16_t>()` in this
 case.
 
 
+## Objects which clean up
+
+An spi device must be selected before, and deselected after every transfer.  The
+second part is easily forgotten, especially if there is a `return` in the middle
+of a function.
+
+A destructor is executed whenever a variable goes out of scope, no matter how.
+`select()` returns an object which selects the device when it is created, and
+deselects it when it is destroyed:
+
+```C++
++++CPP_SELECTION+++
+```
+
+This idea (called RAII) is as old as C++.  What is new:
+
+* The object must not be copied: the device would be deselected twice.  Until
+  C++14 a function couldn't `return` such an object without a move constructor.
+  Since C++17 the object is directly created in the variable of the caller.  There
+  is nothing to copy or to move.  ("Guaranteed copy elision")
+* `[[nodiscard]]`: `Flash::select();` without a variable would immediately
+  deselect the device.  This is now a warning.
+
+The object has no members and is optimized away.  Only `cbi` and `sbi` are left.
+
+
 ## enum class
 
 Not new (C++11), but important for this library:  a macro is only a number, but
@@ -62,6 +88,20 @@ struct { uint8_t counter; uint8_t overflows[sizeof(T) - 1]; } bytes;
 ...
 const T units = std::bit_cast<T>(bytes);
 ```
+
+
+### std::endian
+
+If `std::bit_cast` creates an array of bytes, the order depends on the cpu.  avr-gcc
+is little endian: the least significant byte is the first one.  Most sensors do
+it the other way round.  C++20 has names for both, which are used as template
+argument of `twi::Device`:
+
+```C++
+typedef twi::Device<Bus, 0x48, std::endian::little> Sensor;
+```
+
+`std::endian::native` is the order of the cpu.
 
 
 ## std::atomic

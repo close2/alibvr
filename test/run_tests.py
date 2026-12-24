@@ -105,8 +105,10 @@ def main():
                     report(name, False, err)
                     continue
                 if not simulator.exists():
-                    subprocess.run(['gcc', '-O2', '-Wall', '-Wextra', str(ROOT / 'test/simulator.c'),
-                                    '-o', str(simulator), '-lsimavr'], check=True)
+                    subprocess.run(['gcc', '-O2', '-Wall', '-Wextra',
+                                    '-isystem', '/usr/include/simavr',  # for the parts
+                                    str(ROOT / 'test/simulator.c'), '-o', str(simulator),
+                                    '-lsimavrparts', '-lsimavr'], check=True)
                 lines = simulate(simulator, elf, f_cpu)
                 bad = [l for l in lines if l.startswith('FAIL')]
                 finished = 'END' in lines

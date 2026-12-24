@@ -50,6 +50,9 @@ If you only have ten minutes read about [`if constexpr`](compile_time.md#if-cons
 | [`std::bit_cast`](types.md#stdbit_cast) | C++20 | `union`s and pointer casts | `clock.h`: `now` |
 | [`std::atomic`](types.md#stdatomic) | C++11 | the correct order of lines and hope | `buffer.h` |
 | [`std::optional`](standard_library.md#stdoptional) | C++17 | magic values like 0xFF | `uart.h`: `read` |
+| [`std::span`](standard_library.md#stdspan) | C++20 | a pointer and a size | `spi.h`, `twi.h` |
+| [`std::endian`](types.md#stdendian) | C++20 | a `bool` | `twi.h`: `Device` |
+| [Returning objects without copying](types.md#objects-which-clean-up) | C++17 | "please don't forget to call `end()`" | `spi.h`: `select` |
 | [`[[no_unique_address]]`](types.md#no_unique_address) | C++20 | arrays with size 0 | `buffer.h`: `markers` |
 | [`[[nodiscard]]`, `[[deprecated]]`,...](types.md#other-attributes) | C++14 / 17 | `__attribute__` | `clock.h` |
 

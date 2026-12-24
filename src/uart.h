@@ -123,7 +123,7 @@ namespace alibvr::uart {
                   "or increase max_baud_error.");
 
     static constexpr bool tx_irq = config.tx_buffer > 0;
-    static constexpr bool rx_irq = config.rx_buffer > 0 || config.rx_task != nullptr;
+    static constexpr bool rx_irq = config.rx_buffer > 0 || internal::is_set<config.rx_task>;
 
     struct Tx;
     struct Rx;
@@ -134,7 +134,7 @@ namespace alibvr::uart {
     static inline constinit bool has_sent = false;
 
     static void error(Error e) {
-      if constexpr (config.error_task != nullptr) config.error_task(e);
+      if constexpr (internal::is_set<config.error_task>) config.error_task(e);
       else (void) e;
     }
 
@@ -289,7 +289,7 @@ namespace alibvr::uart {
       if constexpr (rx_irq) {
         if (irq == alibvr::irqs::Irq::IRQ_USART_RX) {
           if (const auto c = receive()) {
-            if constexpr (config.rx_task != nullptr) config.rx_task(*c);
+            if constexpr (internal::is_set<config.rx_task>) config.rx_task(*c);
             if constexpr (config.rx_buffer > 0) {
               if (!rx_buffer::push(*c)) error(Error::BufferFull);
             }

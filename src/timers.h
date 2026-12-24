@@ -265,7 +265,7 @@ namespace alibvr::timers {
     static_assert(number != 0 ||
                   (config.frequency == 0 && calculated.top == 0xFF && prescale == ClockSelect::Clock64 &&
                    (config.mode == Mode::Normal || config.mode == Mode::FastPwm) &&
-                   config.task_overflow == nullptr),
+                   !internal::is_set<config.task_overflow>),
                   "Timer0 is used by the system clock.  Only Mode::Normal and Mode::FastPwm "
                   "without frequency, prescale, top and task_overflow are possible.");
 
@@ -372,7 +372,7 @@ namespace alibvr::timers {
       if constexpr (number == 0) {
         // The clock is already running.
         Hw::tccrb() |= clock_select();
-        if constexpr (config.output_b != Output::Disconnected || config.task_b != nullptr) {
+        if constexpr (config.output_b != Output::Disconnected || internal::is_set<config.task_b>) {
           alibvr::irqs::_reserve_timer0_b<false>();
         }
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE) Hw::timsk() |= timsk_bits();
@@ -397,9 +397,9 @@ namespace alibvr::timers {
         B::Pin::DDR = alibvr::ports::DataDirection::Output;
       }
 
-      if constexpr (config.task_a != nullptr) alibvr::irqs::require_irq_task<Hw::irq_a>();
-      if constexpr (config.task_b != nullptr) alibvr::irqs::require_irq_task<Hw::irq_b>();
-      if constexpr (config.task_overflow != nullptr) alibvr::irqs::require_irq_task<Hw::irq_overflow>();
+      if constexpr (internal::is_set<config.task_a>) alibvr::irqs::require_irq_task<Hw::irq_a>();
+      if constexpr (internal::is_set<config.task_b>) alibvr::irqs::require_irq_task<Hw::irq_b>();
+      if constexpr (internal::is_set<config.task_overflow>) alibvr::irqs::require_irq_task<Hw::irq_overflow>();
 #     if !defined ALIBVR_NO_GLOBAL_IRQ
         if constexpr (has_task) sei();
 #     endif
@@ -445,25 +445,25 @@ namespace alibvr::timers {
     /// @brief The irqs for which this timer has a task.
     static constexpr alibvr::irqs::Irqs irqs = [] {
       alibvr::irqs::Irqs result;
-      if (config.task_a != nullptr) result.add(Hw::irq_a);
-      if (config.task_b != nullptr) result.add(Hw::irq_b);
-      if (config.task_overflow != nullptr) result.add(Hw::irq_overflow);
+      if (internal::is_set<config.task_a>) result.add(Hw::irq_a);
+      if (internal::is_set<config.task_b>) result.add(Hw::irq_b);
+      if (internal::is_set<config.task_overflow>) result.add(Hw::irq_overflow);
       return result;
     }();
     static constexpr bool has_task = irqs.bits != 0;
 
     /// @brief The irq handler, which is registered by ALIBVR_TIMER.
     static void handle(alibvr::irqs::Irq irq) {
-      if constexpr (config.task_a != nullptr) if (irq == Hw::irq_a) config.task_a();
-      if constexpr (config.task_b != nullptr) if (irq == Hw::irq_b) config.task_b();
-      if constexpr (config.task_overflow != nullptr) if (irq == Hw::irq_overflow) config.task_overflow();
+      if constexpr (internal::is_set<config.task_a>) if (irq == Hw::irq_a) config.task_a();
+      if constexpr (internal::is_set<config.task_b>) if (irq == Hw::irq_b) config.task_b();
+      if constexpr (internal::is_set<config.task_overflow>) if (irq == Hw::irq_overflow) config.task_overflow();
     }
 
   private:
     static consteval uint8_t timsk_bits() {
-      return (config.task_a != nullptr ? _BV(OCIE1A) : 0) |
-             (config.task_b != nullptr ? _BV(OCIE1B) : 0) |
-             (config.task_overflow != nullptr ? _BV(TOIE1) : 0);
+      return (internal::is_set<config.task_a> ? _BV(OCIE1A) : 0) |
+             (internal::is_set<config.task_b> ? _BV(OCIE1B) : 0) |
+             (internal::is_set<config.task_overflow> ? _BV(TOIE1) : 0);
     }
   };
 

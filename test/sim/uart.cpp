@@ -22,6 +22,9 @@ static_assert(_baud_rate(9600).ubrr == 12 && _baud_rate(9600).double_speed);
 constexpr uint32_t baud = F_CPU / 16 / 26;  // 38400 with 16 MHz
 constexpr uint16_t any_error = 1000;
 
+template <typename> void template_task(uint8_t) {}
+static_assert(Uart<Config{.rx_task = template_task<int>, .max_baud_error = any_error}>::needs_irq);
+
 volatile uint8_t task_bytes, task_sum, buffer_full;
 void on_byte(uint8_t c) { task_bytes = task_bytes + 1; task_sum = task_sum + c; }
 void on_error(Error e) { if (e == Error::BufferFull) buffer_full = buffer_full + 1; }

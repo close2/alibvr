@@ -65,7 +65,7 @@ either `nullptr`, or something which can be called with a result:
 
 ```C++
 template <auto T>
-concept AdcTask = (T == nullptr) || requires (uint16_t result) { T(result); };
+concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
 ```
 
 
@@ -294,6 +294,26 @@ concept Task = requires { typename _TaskTypes<decltype(+F)>::clock_t; };
 pointer.  Without it every lambda would have a different type.
 
 
+### Is there a function?
+
+Many settings are functions, and `nullptr` means that there is none.  The obvious
+test is `if constexpr (config.on_press != nullptr)`.  Surprisingly this is an error
+if the function is an instance of a function template:
+
+```
+error: '(change_brightness<8> != 0)' is not a constant expression
+```
+
+On an avr address 0 exists.  At this point gcc doesn't know the address, and refuses
+to promise that it isn't 0.  Comparing types is always possible.  alibvr creates one
+type for the function and one for `nullptr`:
+
+```C++
+template <auto f>
+inline constexpr bool is_set = !std::same_as<Constant<f>, Constant<decltype(f)(nullptr)>>;
+```
+
+
 ## Structs as template arguments
 
 The old timers had 8 template arguments:
@@ -447,6 +467,17 @@ ALIBVR_TASK([](uint16_t) -> uint16_t {
 It is exactly as big as a normal function (412 bytes flash and 11 bytes RAM for
 a program with one task).  This is only possible without a capture, i.e. with
 an empty `[]`.  A captured variable would have to be stored somewhere.
+
+If the type of an argument is needed, C++20 allows template arguments in front of the
+normal ones:
+
+```C++
+constexpr auto low = []<typename Pin>(Pin) {
+  Pin::PORT = 0;
+  Pin::DDR = DataDirection::Output;
+};
+low(PIN_SCL());
+```
 
 A lambda which is called immediately is also useful to create a constant with
 more than one statement:

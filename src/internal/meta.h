@@ -28,6 +28,19 @@ namespace alibvr::internal {
   concept Tick = std::same_as<T, uint8_t> || std::same_as<T, uint16_t> ||
                  std::same_as<T, uint32_t> || std::same_as<T, uint64_t>;
   /*¤*/
+
+  template <auto value>
+  struct Constant {};
+
+  /// @brief Is the function pointer f not a nullptr?
+  ///
+  /// `f != nullptr` isn't a constant expression if f is an instance of a
+  /// function template: on an avr a function could be stored at address 0.
+  /// (See -fdelete-null-pointer-checks.)
+  // «CPP_IS_SET[^  ,]»
+  template <auto f>
+  inline constexpr bool is_set = !std::same_as<Constant<f>, Constant<decltype(f)(nullptr)>>;
+  /*¤*/
 }
 
 // «CPP_HERE»

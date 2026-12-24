@@ -179,7 +179,7 @@ namespace alibvr::adc {
    **/
   // «CPP_ADC_TASK[^  ,]»
   template <auto T>
-  concept AdcTask = (T == nullptr) || requires (uint16_t result) { T(result); };
+  concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
   /*¤*/
   
   /**
@@ -241,7 +241,7 @@ namespace alibvr::adc {
     requires AdcTask<Task>
   class Adc {
   private:
-    static constexpr bool has_task = !std::is_same_v<decltype(Task), decltype(nullptr)>;
+    static constexpr bool has_task = !std::is_null_pointer_v<decltype(Task)>;
     
     static consteval uint8_t _calc_prescaler() {
       // is F_CPU divided by n (prescaler) below 200kHz? then prescaler is ok

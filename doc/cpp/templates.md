@@ -242,6 +242,25 @@ the specialisation "extracts" the types:
 pointer.  Without it every lambda would have a different type.
 
 
+### Is there a function?
+
+Many settings are functions, and `nullptr` means that there is none.  The obvious
+test is `if constexpr (config.on_press != nullptr)`.  Surprisingly this is an error
+if the function is an instance of a function template:
+
+```
+error: '(change_brightness<8> != 0)' is not a constant expression
+```
+
+On an avr address 0 exists.  At this point gcc doesn't know the address, and refuses
+to promise that it isn't 0.  Comparing types is always possible.  alibvr creates one
+type for the function and one for `nullptr`:
+
+```C++
++++CPP_IS_SET+++
+```
+
+
 ## Structs as template arguments
 
 The old timers had 8 template arguments:
@@ -342,6 +361,17 @@ That's why a task doesn't need a name any longer:
 It is exactly as big as a normal function (412 bytes flash and 11 bytes RAM for
 a program with one task).  This is only possible without a capture, i.e. with
 an empty `[]`.  A captured variable would have to be stored somewhere.
+
+If the type of an argument is needed, C++20 allows template arguments in front of the
+normal ones:
+
+```C++
+constexpr auto low = []<typename Pin>(Pin) {
+  Pin::PORT = 0;
+  Pin::DDR = DataDirection::Output;
+};
+low(PIN_SCL());
+```
 
 A lambda which is called immediately is also useful to create a constant with
 more than one statement:

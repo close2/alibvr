@@ -26,9 +26,10 @@ If you forget it you will get an `#error` with this explanation.
 | `<utility>` | [`std::index_sequence`](templates.md#index_sequence) |
 | `<limits>` | `std::numeric_limits<T>::max()` |
 | `<numeric>` | [`std::gcd`](compile_time.md#constexpr) |
-| `<bit>` | [`std::bit_cast`](types.md#stdbit_cast) |
+| `<bit>` | [`std::bit_cast`](types.md#stdbit_cast), [`std::endian`](types.md#stdendian) |
 | `<atomic>` | [`std::atomic<uint8_t>`](types.md#stdatomic) |
 | `<optional>` | [`std::optional<uint8_t>`](#stdoptional) |
+| `<span>`, `<array>` | [`std::span<const uint8_t>`](#stdspan) |
 
 Nothing of this creates any code on its own.  The examples have exactly the same
 size with those headers as with handwritten replacements.
@@ -81,6 +82,28 @@ the hardware:
 ```
 
 `return c;` creates an optional with a value, `return {};` an empty one.
+
+### std::span
+
+In C a function which sends some bytes has two arguments: a pointer and a size.
+Every caller has to make sure that they belong together.
+
+A `std::span<uint8_t>` (C++20) is a pointer and a size.  It is created
+automatically from arrays, and knows how big they are:
+
+```C++
++++SPI_BYTES+++
+```
+
+* `std::span<const uint8_t>` if the function only reads, `std::span<uint8_t>` if
+  it writes into the array.
+* `for (uint8_t& c : span)`, `span[i]` and `span.size()` work as expected.
+  Indices are not checked.
+* `{pointer, size}` creates one by hand.
+* A span doesn't own the bytes.  Like a pointer it must not be used after the array
+  is gone.
+
+It is passed in registers, and exactly as big as two arguments.
 
 ### std::chrono
 
