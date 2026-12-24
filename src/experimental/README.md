@@ -8,12 +8,12 @@ drivers compiles, except for `modbus.h`.
 | ----- | ----- |
 | `modbus.h` | Compiles.  Protocol logic fixed and tested (`test/sim/modbus.cpp`).  Data and connection still need the old lists. |
 | `serial_modbus.h` | Connects `modbus.h` with a uart.  Needs `uart.h`. |
-| `uart.h`, `uart2.h`, `transmission.h` | Two different attempts.  `buffer.h` can already be used for them. |
+| `uart.h`, `transmission.h` | `buffer.h` can already be used for them. |
 | `pulse_uart.h` | Needs `transmission.h` and the new irq and task registration. |
 | `timer0.h`, `timer1.h`, `timer2.h` | PWM and timers.  Note that `Timer0` is used by `clock.h`. |
 | `servo.h` | Needs `internal/timer.h`. |
 | `buttons.h` | Needs the new irq registration (`ALIBVR_IRQ_TASK(PCINT0, ...)`). |
-| `spi.h`, `spi2.h` | Two different attempts. |
+| `spi.h` | Needs the new irq registration and `transmission.h`. |
 | `twi.h` | A copy of `spi.h`, which has only partially been changed to TWI. |
 | `lcd.h` | Uses `set_8_bits` with registers, which has been replaced by `set_pins` and `set_bits`. |
 | `mini_task_a.h`, `mini_task_b.h` | Experiments. |
