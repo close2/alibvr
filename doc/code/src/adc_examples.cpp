@@ -6,14 +6,14 @@
 
 using namespace alibvr::adc;
 
-// «ADC_TASK1»
+// [adc_task1]
 void f(uint16_t result) {
   PIN_B4::PORT = result > 0x0F;
 }
 
 typedef Adc<Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f> AdcWTask;
 ALIBVR_ADC(AdcWTask);
-/*¤*/
+// [adc_task1]
 
 
 
@@ -27,11 +27,11 @@ ALIBVR_ADC(MyAdc);
 typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f2> MyAdc2;
 ALIBVR_ADC(MyAdc2);
 
-// «ADC_NOISE_RED1»
+// [adc_noise_red1]
 // use the default nullptr (do_nothing) irq-task
 typedef Adc<Ref::V1_1> NoiseRedAdc;
 ALIBVR_ADC(NoiseRedAdc);
-/*¤*/
+// [adc_noise_red1]
 
 
 int main() {
@@ -40,26 +40,26 @@ int main() {
   
   uint8_t adc3;
   uint8_t adc4;
-  // «ADC_2_INPUTS1[^  ,]»
+  // [adc_2_inputs1]
   typedef Adc<Ref::V1_1, Input::Unset> Adc1_1;
   Adc1_1::init<PIN_ADC3>();
   adc3 = Adc1_1::adc_8bit();
   Adc1_1::init<PIN_ADC4>();
   adc4 = Adc1_1::adc_8bit();
-  /*¤*/
+  // [adc_2_inputs1]
   // Use variables to avoid warnings.
   if (adc3 == adc4) PIN_B4::PORT = 1;
   
-  // «ADC_2_INPUTS2[^  ,]»
+  // [adc_2_inputs2]
   typedef Adc<Ref::V1_1, PIN_ADC3> AdcAdc3;
   typedef Adc<Ref::V1_1, PIN_ADC4> AdcAdc4;
   AdcAdc3::init();
   adc3 = AdcAdc3::adc_8bit();
   AdcAdc4::init();
   adc4 = AdcAdc4::adc_8bit();
-  /*¤*/
+  // [adc_2_inputs2]
   
-  // «ADC_SHARED[^  ,]»
+  // [adc_shared]
   AdcAdc3::init();
   AdcAdc4::init();
   // !!! THIS WON'T WORK !!!
@@ -67,46 +67,48 @@ int main() {
   // AdcAdc4::init() switched the adc subsystem to input PIN_ADC4.
   adc3 = AdcAdc3::adc_8bit();
   adc4 = AdcAdc4::adc_8bit();
-  /*¤*/
+  // [adc_shared]
   
   
-  // «ADC_SYNC[^  ,]»
+  // [adc_sync]
   MyAdc::init<PIN_ADC0>();
   uint8_t adc1 = MyAdc::adc_8bit();
   
   MyAdc2::init<PIN_ADC1>();
   uint16_t adc2 = MyAdc2::adc_10bit();
-  /*¤*/
+  // [adc_sync]
   
-  // «ADC_NOISE_RED2[^  ,]»
+  // [adc_noise_red2]
+  // in main():
   NoiseRedAdc::init<PIN_ADC3>();
   uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<true>();
-  /*¤*/
+  // [adc_noise_red2]
   
   // Use variables to avoid warnings.
   if (adc1 == adc2) PIN_ADC3::DDR = 1;
   if (adcNoiseRed == 0x0F) PIN_ADC3::PORT = 1;
   
-  // «ADC_BACKGROUND[^  ,]»
+  // [adc_background]
   MyAdc::init<PIN_ADC0>();
   MyAdc::start_adc_8bit();
   while (!MyAdc::is_adc_finished()) { /* do some other stuff */ }
   adc1 = MyAdc::get_adc_8bit_result();
-  /*¤*/
+  // [adc_background]
   
   // Use variables to avoid warnings.
   if (adc1 == adc2) PIN_ADC3::DDR = 1;
   
-  // «ADC_TASK2[^  ,]»
+  // [adc_task2]
+  // in main():
   AdcWTask::init();
   sei();
   AdcWTask::start_adc_8bit();
-  /*¤*/
+  // [adc_task2]
   
   for(;;);
 }
 
 
-// «REGISTER_IRQS»
+// [register_irqs]
 ALIBVR_IRQS();
-/*¤*/
+// [register_irqs]

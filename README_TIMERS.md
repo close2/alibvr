@@ -1,5 +1,6 @@
 # Timers and PWM
 
+<!-- snippet: doc/code/src/example_pwm.cpp timer_ex_pwm -->
 ```C++
 using namespace alibvr::timers;
 
@@ -26,6 +27,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 A timer is a class with only static functions: `Timer<number, Config{...}>`.
 `init()` configures the timer and its pins, and starts it.
@@ -45,10 +47,12 @@ A timer is a class with only static functions: `Timer<number, Config{...}>`.
 doesn't care if pins are switched on and off, so `Timer0` can still be used for
 pwm with the default settings.  At 8 MHz the frequency is 488 Hz:
 
+<!-- snippet: doc/code/src/timer_examples.cpp timer_clock_pwm -->
 ```C++
 // Timer0 is shared with the system clock.  Only possible without any frequency.
 typedef Timer<0, Config{.mode = Mode::FastPwm, .output_a = Output::NonInverting}> Fan;
 ```
+<!-- end snippet -->
 
 `ALIBVR_SLEEP_IF_IDLE()` needs unit B of `Timer0`.  Using both is an error.
 Unit A is still available.  Pauses shorter than 256 units may then be up to 256
@@ -60,6 +64,7 @@ units too long, because the timer delays changes of unit B in this mode.
 The names in `Config` are the names of the settings.  Only list those you want to
 change, in this order:
 
+<!-- snippet: src/timers.h timer_config -->
 ```C++
 struct Config {
   Mode mode = Mode::Normal;
@@ -82,7 +87,9 @@ struct Config {
   Task task_overflow = nullptr;
 };
 ```
+<!-- end snippet -->
 
+<!-- snippet: src/timers.h timer_modes -->
 ```C++
 enum class Mode : uint8_t {
   /// @brief Counts from 0 to the maximum, and starts again.
@@ -100,7 +107,9 @@ enum class Mode : uint8_t {
   PhaseAndFrequencyCorrectPwm
 };
 ```
+<!-- end snippet -->
 
+<!-- snippet: src/timers.h timer_outputs -->
 ```C++
 enum class Output : uint8_t {
   Disconnected = 0,
@@ -113,6 +122,7 @@ enum class Output : uint8_t {
   Inverting = 3      // set(max) is always off
 };
 ```
+<!-- end snippet -->
 
 Impossible combinations don't compile, and the error message explains the
 reason.
@@ -146,6 +156,7 @@ gives the pin back to `PORT`, and later `MyTimer::A::connect()`.
 
 `us_to_ticks` converts a time to a value for `set`.  This controls two servos:
 
+<!-- snippet: doc/code/src/timer_examples.cpp timer_servo -->
 ```C++
 // Servos expect a pulse of 1 - 2 ms, 50 times per second.
 typedef Timer<1, Config{
@@ -160,6 +171,7 @@ void center_servos() {
   Servos::B::set(Servos::us_to_ticks<1500>());
 }
 ```
+<!-- end snippet -->
 
 If you have more, use [servo.h](README_SERVO.md).
 
@@ -168,6 +180,7 @@ If you have more, use [servo.h](README_SERVO.md).
 
 If `ALIBVR_TASK` isn't precise enough, let a timer execute your function:
 
+<!-- snippet: doc/code/src/timer_examples.cpp timer_task -->
 ```C++
 // Executed exactly 1000 times per second.
 void every_ms() { PIN_C1::toggle(); }
@@ -175,6 +188,7 @@ void every_ms() { PIN_C1::toggle(); }
 typedef Timer<2, Config{.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}> Ticker;
 ALIBVR_TIMER(Ticker);
 ```
+<!-- end snippet -->
 
 The timer must be registered with `ALIBVR_TIMER`, and the interrupt handlers have
 to be generated after your main (`ALIBVR_IRQS();`).  If you forget it, linking
@@ -193,6 +207,7 @@ modes.
 `Timer0` is needed by the [system clock](README_CLOCK.md), but its two units are
 still available.  Such a task sets the time of its next execution itself:
 
+<!-- snippet: doc/code/src/timer_mini_task.cpp timer_mini_task -->
 ```C++
 void flash();  // The timer needs the function, and the function the timer.
 typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
@@ -205,6 +220,7 @@ void flash() {
   Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks<200>() : Mini::us_to_ticks<1800>()));
 }
 ```
+<!-- end snippet -->
 
 The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used by
 `ALIBVR_SLEEP_IF_IDLE`.

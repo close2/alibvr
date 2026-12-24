@@ -2,7 +2,7 @@
 
 #include "eeprom.h"
 
-// «EEPROM_EX»
+// [eeprom_ex]
 using namespace alibvr;
 
 struct Settings {
@@ -16,4 +16,4 @@ int main() {
   settings.brightness += 10;
   Stored::save(settings);
 }
-/*¤*/
+// [eeprom_ex]

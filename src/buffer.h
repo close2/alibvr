@@ -66,14 +66,14 @@ class Buffer {
 private:
   static constexpr uint16_t slots = uint16_t(buffer_size) + 1;
 
-  // «CPP_ATOMIC[^  ,]»
+  // [cpp_atomic]
   std::atomic<uint8_t> head{0};  // the next byte is written here
   std::atomic<uint8_t> tail{0};  // the oldest byte
   uint8_t data[slots] = {};
-  /*¤*/
-  // «CPP_NO_UNIQUE_ADDRESS[^  ,]»
+  // [cpp_atomic]
+  // [cpp_no_unique_address]
   [[no_unique_address]] buffer::Markers<UseMarkers, slots> markers = {};
-  /*¤*/
+  // [cpp_no_unique_address]
 
   static constexpr uint8_t next(uint8_t i) {
     return i == slots - 1 ? 0 : i + 1;
@@ -110,13 +110,13 @@ public:
         return false;
       }
     }
-    // «CPP_RELEASE[^    ,]»
+    // [cpp_release]
     data[h] = c;
     markers.set(h, mark);
     // Everything written before this store is visible to an irq handler
     // which can see the new value.
     head.store(new_head, std::memory_order_release);
-    /*¤*/
+    // [cpp_release]
     return true;
   }
 
@@ -180,9 +180,9 @@ template <uint8_t buffer_size,
           bool OverwriteIfFull = false>
 class Static_Buffer {
 private:
-  // «CPP_CONSTINIT[^  ,]»
+  // [cpp_constinit]
   static inline constinit Buffer<buffer_size, UseMarkers, OverwriteIfFull> buffer;
-  /*¤*/
+  // [cpp_constinit]
 
 public:
   static bool push(uint8_t c, bool marked = false) { return buffer.push(c, marked); }

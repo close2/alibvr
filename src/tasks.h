@@ -45,9 +45,7 @@
  * and your function is long and takes 200ms you should return
  * ms_to_units<1000>() and not ms_to_units<800>()!
  * 
- * ```
-+++ONE_SEC_TASK[^, * ]+++
- * ```
+ * @snippet{trimleft} task_examples.cpp one_sec_task
  * 
  * If the task is not executed in time (because other tasks take too long)
  * it is executed as soon as possible.
@@ -74,7 +72,7 @@ namespace alibvr::tasks {
   
   /// @brief Extracts the types of a task.  T is `return type`, C the type of
   /// the clock value.
-  // «CPP_TASK_TYPES[^  ,]»
+  // [cpp_task_types]
   template <typename F>
   struct _TaskTypes;
   
@@ -89,16 +87,16 @@ namespace alibvr::tasks {
   /// `void f(T)` or `T f(T)` where T is `uint8_t`,... `uint64_t`.
   template <auto F>
   concept Task = requires { typename _TaskTypes<decltype(+F)>::clock_t; };
-  /*¤*/
+  // [cpp_task_types]
   
   /// @brief One registration.  ALIBVR_TASK specializes this template.
-  // «CPP_SLOT[^  ,]»
+  // [cpp_slot]
   template <typename Here, unsigned N>
   struct _Slot {
     static constexpr bool used = false;
     static constexpr bool sleep_if_idle = false;
   };
-  /*¤*/
+  // [cpp_slot]
   
   /// @brief When the task was started and how long it wants to pause.
   /// Every Slot has its own variables.
@@ -126,7 +124,7 @@ namespace alibvr::tasks {
   }
   
   /// @brief Executes one task if it is due.
-  // «CPP_EXEC[^  ,]»
+  // [cpp_exec]
   template <typename Slot>
   inline void _exec() {
     if constexpr (Slot::used) {
@@ -150,7 +148,7 @@ namespace alibvr::tasks {
       }
     }
   }
-  /*¤*/
+  // [cpp_exec]
   
   /// @brief The number of units until the task is due.  255 if it is longer,
   /// or if Slot doesn't contain a task which returns a pause.
@@ -203,7 +201,6 @@ namespace alibvr::tasks {
     
     // Has the time already passed while we have been calculating?
     const bool is_due = static_cast<uint8_t>(TCNT0 - before) >= units;
-    // «CPP_SLEEP[^    ,]»
     if (!is_due && !alibvr::irqs::_has_occurred()) {
       SMCR = _BV(SE);  // Mode idle: only the cpu is stopped.
       // The instruction after sei() is always executed before any irq.  An
@@ -213,10 +210,9 @@ namespace alibvr::tasks {
       SMCR = 0;
     }
     sei();
-    /*¤*/
   }
   
-  // «CPP_EXEC_ALL[^  ,]»
+  // [cpp_exec_all]
   template <typename Here, unsigned... N>
   inline void _exec_all(std::index_sequence<N...>) {
     if constexpr ((_Slot<Here, N>::sleep_if_idle || ...)) {
@@ -227,7 +223,7 @@ namespace alibvr::tasks {
       (_exec<_Slot<Here, N>>(), ...);
     }
   }
-  /*¤*/
+  // [cpp_exec_all]
 }
 
 /**
@@ -235,14 +231,12 @@ namespace alibvr::tasks {
  * 
  * Must be used outside of functions, classes and namespaces.
  * 
- * ```
-+++ONE_SEC_TASK[^, * ]+++
- * ```
+ * @snippet{trimleft} task_examples.cpp one_sec_task
  * 
  * @param ... The task.  Every function which fulfills the concept
  *   tasks::Task.  Lambdas are possible as well.
  **/
-// «CPP_ALIBVR_TASK»
+// [cpp_alibvr_task]
 #define ALIBVR_TASK(...) _ALIBVR_TASK(__COUNTER__, __LINE__, __VA_ARGS__)
 
 // `##` uses its arguments as they are written.  Without this additional step
@@ -259,7 +253,7 @@ namespace alibvr::tasks {
     static constexpr unsigned line = l; \
     static constexpr auto task = __VA_ARGS__; \
   }
-/*¤*/
+// [cpp_alibvr_task]
 
 /**
  * @brief ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.
@@ -309,7 +303,7 @@ namespace alibvr::tasks {
  * 
  * This has to be a macro, because `__COUNTER__` must be evaluated here.
  **/
-// «CPP_EXEC_TASKS»
+// [cpp_exec_tasks]
 #define ALIBVR_EXEC_TASKS() \
   alibvr::tasks::_exec_all<alibvr::internal::here>(std::make_index_sequence<__COUNTER__>())
-/*¤*/
+// [cpp_exec_tasks]

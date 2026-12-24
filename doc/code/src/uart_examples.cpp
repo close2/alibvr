@@ -6,7 +6,7 @@
 
 using namespace alibvr;
 
-// «UART_TASK»
+// [uart_task]
 // Turns an led on or off, as soon as '1' or '0' is received.
 void on_byte(uint8_t c) {
   if (c == '1') PIN_C1::PORT = 1;
@@ -23,11 +23,11 @@ typedef uart::Uart<uart::Config{
   .error_task = [](uart::Error) { errors = errors + 1; }
 }> Serial;
 ALIBVR_UART(Serial);
-/*¤*/
+// [uart_task]
 
 typedef adc::Adc<adc::Ref::AVcc, PIN_ADC0> Adc;
 
-// «UART_SLEEP»
+// [uart_sleep]
 // The avr sleeps while the bytes are sent.
 ALIBVR_SLEEP_IF_IDLE();
 
@@ -36,16 +36,16 @@ uint32_t report(uint32_t) {
   return clock::ms_to_units<1000>();
 }
 ALIBVR_TASK(report);
-/*¤*/
+// [uart_sleep]
 
-// «UART_RS485»
+// [uart_rs485]
 typedef uart::Uart<uart::Config{
   .tx_buffer = 32,
   .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
 }> Rs485;
-/*¤*/
+// [uart_rs485]
 
-// «UART_SOURCE»
+// [uart_source]
 uint8_t frame[100];
 uint8_t position = sizeof(frame);
 
@@ -60,13 +60,13 @@ void send_frame() {
   position = 0;
   Sender::start_sending();
 }
-/*¤*/
+// [uart_source]
 
 void print_examples() {
   const uint16_t mv = 4870;
-  // «UART_PRINT[^  ,]»
+  // [uart_print]
   Serial::print("Voltage: "_flash, mv, " mV, 0x"_flash, text::Hex(mv), '\n');
-  /*¤*/
+  // [uart_print]
 }
 
 int main() {

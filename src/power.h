@@ -17,9 +17,7 @@
  *
  * @brief Power down: the avr needs less than 1 µA (6 µA with the watchdog).
  *
- * ```
-+++POWER_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_power.cpp power_ex
  *
  * Everything is stopped, including the system clock, all timers and the uart.
  * Only those irqs wake the avr: pin changes, external irqs with Edge::Low, the
@@ -48,7 +46,6 @@ namespace alibvr::power {
    * occurs just before the avr goes to sleep.  Global irqs are enabled
    * afterwards.
    **/
-  // «POWER_DOWN_UNTIL[^  ,]»
   inline void power_down_until(auto is_finished) {
     const uint8_t adc = ADCSRA;
     ADCSRA = 0;  // The adc would need 100 times more power than everything else.
@@ -67,7 +64,6 @@ namespace alibvr::power {
     ADCSRA = adc;
     sei();
   }
-  /*¤*/
 
   /**
    * @brief Sleeps for some time.  Other irqs don't end the pause.

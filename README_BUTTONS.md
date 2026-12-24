@@ -1,5 +1,6 @@
 # Buttons and keypads
 
+<!-- snippet: doc/code/src/example_button.cpp button_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::buttons;
@@ -20,6 +21,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 The contacts of a button bounce: pressing it once creates many short pulses.
 All pins are therefore read every 5 ms, and a button must have the same state for
@@ -35,6 +37,7 @@ an irq handler: you may do whatever you want, and don't need `volatile`.
 
 Only list those you want to change, in this order:
 
+<!-- snippet: src/buttons.h button_config -->
 ```C++
 enum class Connection : uint8_t {
   /// @brief Between pin and GND.  The internal pull up is used.
@@ -64,6 +67,7 @@ struct Config {
   uint16_t repeat_ms = 0;
 };
 ```
+<!-- end snippet -->
 
 `is_pressed()` returns the current state (without bouncing).
 
@@ -73,6 +77,7 @@ executed.
 
 You may use the same function for more than one setting:
 
+<!-- snippet: doc/code/src/button_examples.cpp button_repeat -->
 ```C++
 // Keep the button pressed to change the brightness quickly.
 typedef timers::Timer<2, timers::Config{
@@ -94,12 +99,14 @@ inline constexpr buttons::Config config{
 typedef buttons::Button<PIN_D4, config<8>> Up;
 typedef buttons::Button<PIN_D5, config<-8>> Down;
 ```
+<!-- end snippet -->
 
 
 ## Keypads
 
 If there are many buttons, connect them as a matrix.  12 buttons need 7 pins:
 
+<!-- snippet: doc/code/src/button_examples.cpp button_matrix -->
 ```C++
 typedef uart::Uart<uart::Config{}> Serial;
 
@@ -114,12 +121,14 @@ typedef buttons::Matrix<
   buttons::Columns<PIN_C0, PIN_C1, PIN_C2>
 > Keypad;
 ```
+<!-- end snippet -->
 
 The rows are switched to GND one after the other, the internal pull ups of the
 columns are used.  No other parts are necessary.  But without a diode for every
 button only two buttons can be pressed at the same time: with three a fourth one
 might appear.
 
+<!-- snippet: src/buttons.h matrix_config -->
 ```C++
 struct MatrixConfig {
   /// @brief Executed if a button is pressed or released.
@@ -129,15 +138,18 @@ struct MatrixConfig {
   uint8_t settle_us = 5;
 };
 ```
+<!-- end snippet -->
 
 
 ## Registration
 
 All buttons and matrices are registered together, above `ALIBVR_EXEC_TASKS`:
 
+<!-- snippet: doc/code/src/button_examples.cpp button_register -->
 ```C++
 ALIBVR_BUTTONS(Up, Down, Keypad);
 ```
+<!-- end snippet -->
 
 If you call `init()` of a button which isn't registered, linking fails with
 `undefined reference to ALIBVR_BUTTONS_is_missing_for_port_2_bit_4` (port 0

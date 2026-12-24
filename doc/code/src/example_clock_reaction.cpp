@@ -22,7 +22,7 @@ int main(void) {
   _delay_ms(100);
   
 
-  // «CLOCK_REACT[^  ,]»
+  // [clock_react]
   const uint16_t fastReaction = ms_to_units<100>();
   uint16_t startTimer = Clock;
   Led::PORT = 1;
@@ -31,7 +31,7 @@ int main(void) {
   if ((stopTimer - startTimer) < fastReaction) {
     FastLed::PORT = 1;
   }
-  /*¤*/
+  // [clock_react]
   
   for(;;);
 }

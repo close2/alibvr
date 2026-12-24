@@ -86,9 +86,9 @@ namespace alibvr::clock {
    * 
    * Only access this variable with irqs disabled.
    **/
-  // «CPP_INLINE_VARIABLE[^  ,]»
+  // [cpp_inline_variable]
   inline constinit uint8_t _overflows[7] = {};
-  /*¤*/
+  // [cpp_inline_variable]
   
   /**
    * @brief Initializes `Timer0`.  Executed before `main`.
@@ -137,7 +137,7 @@ namespace alibvr::clock {
    * Also works if irqs are disabled or inside irq handlers, as long as
    * irqs aren't disabled for longer than one `Timer0` overflow.
    **/
-  // «CPP_NOW[^  ,]»
+  // [cpp_now]
   template <Tick T>
   [[nodiscard]] inline T now() {
     if constexpr (sizeof(T) == 1) {
@@ -157,7 +157,7 @@ namespace alibvr::clock {
       return overflow_pending ? units + 256 : units;
     }
   }
-  /*¤*/
+  // [cpp_now]
   
   /**
    * @brief Type of the variable Clock.
@@ -165,20 +165,20 @@ namespace alibvr::clock {
    * This class is empty and only provides a cast operator to all types
    * supported by now().
    **/
-  // «CPP_CLOCK[^  ,]»
+  // [cpp_clock]
   struct _Clock {
     template <Tick T>
     operator T() const { return now<T>(); }
   };
   
   inline constexpr _Clock Clock{};
-  /*¤*/
+  // [cpp_clock]
   
   /**
    * @brief This is the Timer0 Overflow handler, which increments the
    * system clock.
    **/
-  // «CPP_CLOCK_IRQ[^  ,]»
+  // [cpp_clock_irq]
   template <unsigned... I>
   inline void _increment(std::index_sequence<I...>) {
     // Increment the first byte.  Only if it becomes 0, continue with the
@@ -189,7 +189,7 @@ namespace alibvr::clock {
   inline void _overflow_irq_task() {
     _increment(std::make_index_sequence<sizeof(_overflows)>());
   }
-  /*¤*/
+  // [cpp_clock_irq]
 }
 
 ALIBVR_IRQ_TASK(TIMER0_OVF, alibvr::clock::_overflow_irq_task);
@@ -205,7 +205,7 @@ namespace alibvr::clock {
    * The fraction is reduced at compile time.  If possible the slow 64bit
    * division is avoided.
    **/
-  // «CPP_SCALE[^  ,]»
+  // [cpp_scale]
   template <uint64_t numerator, uint64_t denominator, Tick T>
   constexpr uint32_t _scale(T value) {
     constexpr uint64_t divisor = std::gcd(numerator, denominator);
@@ -219,7 +219,7 @@ namespace alibvr::clock {
       return value * n / d;
     }
   }
-  /*¤*/
+  // [cpp_scale]
   
   /**
    * @brief Convert ms to "units".
@@ -234,12 +234,12 @@ namespace alibvr::clock {
    * @tparam time The time duration in ms, which should be converted.
    * @tparam prescale The prescale for `Timer0`.
    **/
-  // «CPP_MS_TO_UNITS[^  ,]»
+  // [cpp_ms_to_units]
   template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
   consteval uint32_t ms_to_units() {
     return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
   }
-  /*¤*/
+  // [cpp_ms_to_units]
   
   /**
    * @brief Convert µs to "units".  See ms_to_units().
@@ -385,7 +385,6 @@ namespace alibvr::clock {
   /**
    * @brief Calculate if target system clock has been reached.
    * 
-   * «CLOCK_REACHED_DOC[^   . ,]»
    * In order for this function to work correctly the type of
    * target_clock (which is a template argument) must be big enough:
    * 
@@ -428,7 +427,6 @@ namespace alibvr::clock {
    * type uint8_t would result in `300 % 256`, which is 44.
    * 
    * The 64bit version is optimized and ignores previous_clock.
-   * ¤
    * 
    * @tparam T The type size used for clock comparisons.
    * @param clock The system clock value we should compare target to.
@@ -468,7 +466,8 @@ namespace alibvr::clock {
    * E.g. if T is uint8_t the current system clock minus 128 is used
    * as previous clock.
    * 
-+++CLOCK_REACHED_DOC[^,   * ]+++
+   * The type of target_clock must be big enough.  See
+   * clock_reached(T clock, T previous_clock, T target_clock) for details.
    * 
    * @tparam T The type size used for clock comparisons.
    * @param target_clock The target system clock value.

@@ -16,9 +16,7 @@
  *
  * @brief Variables, which are still there after the power was turned off.
  *
- * ```
-+++EEPROM_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_eeprom.cpp eeprom_ex
  *
  * A checksum is stored together with the value.  load() therefore knows if the
  * eeprom is empty, was used by another program, or if the power was turned off in

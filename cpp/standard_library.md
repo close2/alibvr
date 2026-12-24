@@ -62,19 +62,23 @@ This is the size of complete programs which do nearly nothing else.
 
 Is the best way to say "there might be no result":
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_optional -->
 ```C++
 std::optional<uint8_t> read_uart() {
   if (UCSR0A & _BV(RXC0)) return UDR0;
   return std::nullopt;
 }
 ```
+<!-- end snippet -->
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_optional_use -->
 ```C++
 if (auto byte = read_uart()) {
   OCR1AL = pgm_read_byte(&squares[*byte % 16]);
   pulse<PIN_B1>();
 }
 ```
+<!-- end snippet -->
 
 You can't forget to check if there is a value by accident, as you could with a
 magic number like 0xFF.  And it is even smaller than a `bool` and a reference,
@@ -83,6 +87,7 @@ because both bytes are returned in registers.
 `Uart::read()` uses it, and this internal function which reads a byte from
 the hardware:
 
+<!-- snippet: src/uart.h cpp_optional_uart -->
 ```C++
 static std::optional<uint8_t> receive() {
   // The order is important:  reading UDR0 changes UCSR0A.
@@ -100,6 +105,7 @@ static std::optional<uint8_t> receive() {
   return c;
 }
 ```
+<!-- end snippet -->
 
 `return c;` creates an optional with a value, `return {};` an empty one.
 
@@ -111,6 +117,7 @@ Every caller has to make sure that they belong together.
 A `std::span<uint8_t>` (C++20) is a pointer and a size.  It is created
 automatically from arrays, and knows how big they are:
 
+<!-- snippet: doc/code/src/spi_examples.cpp spi_bytes -->
 ```C++
 typedef spi::Device<PIN_C0, spi::Config{.max_frequency = 4000000}> Flash;
 
@@ -121,6 +128,7 @@ void read_flash(uint32_t address, std::span<uint8_t> destination) {
   flash.read(destination);
 }
 ```
+<!-- end snippet -->
 
 * `std::span<const uint8_t>` if the function only reads, `std::span<uint8_t>` if
   it writes into the array.
@@ -137,12 +145,14 @@ It is passed in registers, and exactly as big as two arguments.
 Durations with different units, which are converted by the compiler.  This is a
 type for the units of the system clock at 8 MHz:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_chrono -->
 ```C++
 using namespace std::chrono_literals;
 typedef std::chrono::duration<uint16_t, std::ratio<64, F_CPU>> Units;
 static_assert(std::chrono::duration_cast<Units>(100ms).count() ==
               clock::ms_to_units<100>());
 ```
+<!-- end snippet -->
 
 It's free for constants.  alibvr doesn't use it, because tasks would have
 to return such types instead of simple numbers.
@@ -161,9 +171,11 @@ std::min(PINB, uint8_t(100));  // error: no matching function
 
 Read the register first:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_volatile -->
 ```C++
 OCR1BL = std::min(uint8_t(PINB), uint8_t(100));
 ```
+<!-- end snippet -->
 
 ### Constants are stored in RAM
 
@@ -174,6 +186,7 @@ longer, because all indices are constants.)
 
 Tables must be marked with `PROGMEM`, and read with `pgm_read_byte`:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_table -->
 ```C++
 constexpr std::array<uint8_t, 16> squares PROGMEM = [] {
   std::array<uint8_t, 16> table{};
@@ -181,6 +194,7 @@ constexpr std::array<uint8_t, 16> squares PROGMEM = [] {
   return table;
 }();
 ```
+<!-- end snippet -->
 
 ### Undefined references
 

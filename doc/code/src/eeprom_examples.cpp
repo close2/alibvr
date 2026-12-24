@@ -4,7 +4,7 @@
 
 using namespace alibvr;
 
-// «EEPROM_MORE»
+// [eeprom_more]
 struct Settings {
   uint8_t brightness;
   uint16_t delay_ms;
@@ -15,7 +15,7 @@ typedef eeprom::Variable<uint32_t, Stored::end> OperatingHours;
 void one_hour_has_passed() {
   OperatingHours::save(OperatingHours::load().value_or(0) + 1);
 }
-/*¤*/
+// [eeprom_more]
 
 int main() {
   Stored::save({.brightness = 3, .delay_ms = 100});

@@ -3,7 +3,7 @@
 #include "lcd.h"
 #include "tasks.h"
 
-// «LCD_EX»
+// [lcd_ex]
 using namespace alibvr;
 
 typedef lcd::Lcd<
@@ -27,4 +27,4 @@ int main() {
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();
-/*¤*/
+// [lcd_ex]

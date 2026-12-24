@@ -13,7 +13,7 @@ void initPorts() {
   Button::DDR = alibvr::ports::DataDirection::Input;
 }
 
-// «TASK_EX»
+// [task_ex]
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
   return alibvr::clock::ms_to_units<300>();
@@ -37,5 +37,5 @@ int main(void) {
   }
 }
 ALIBVR_IRQS();
-/*¤*/
+// [task_ex]
 

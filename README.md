@@ -135,8 +135,15 @@ this case).
 `test/run_tests.py` compiles all examples and runs the tests in a simulator.
 It needs avr-gcc, avr-libc, gcc, libsimavr (Debian: `libsimavr-dev`) and python 3.
 
-`tools/build_docs.py` copies the code snippets into this documentation.  Don't
-edit this file, but the one in the directory `doc`.
+The code in this documentation is copied from files which are compiled by the
+tests.  The start and the end of a snippet are marked with the same line, for
+instance `// [uart_ex]`.  In the documentation the snippet is inserted between
+two comments:
+
+    <!-- snippet: doc/code/src/example_uart.cpp uart_ex -->
+    <!-- end snippet -->
+
+Run `tools/build_docs.py` after changing the code of a snippet.
 
 # Examples:
 
@@ -144,14 +151,17 @@ The following code snippets are extracted from `example*.cpp` files in
 [doc/code/src](doc/code/src).
 
 ## [Turn on an led](doc/code/src/example_led.cpp)
+<!-- snippet: doc/code/src/example_led.cpp led_ex -->
 ```C++
 typedef PIN_C2 Led;
 
 Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
 Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
 ```
+<!-- end snippet -->
 
 ## [Turn on an led if analog input is below a treshhold](doc/code/src/example_adc.cpp)
+<!-- snippet: doc/code/src/example_adc.cpp adc_ex -->
 ```C++
 typedef PIN_C2 Led;
 typedef PIN_ADC0 AnalogIn;
@@ -171,8 +181,10 @@ int main(void) {
   MyAdc::init();
   MyAdc::start_adc_8bit();
 ```
+<!-- end snippet -->
 
 ## [Use the system clock to measure your reaction speed](doc/code/src/example_clock_reaction.cpp)
+<!-- snippet: doc/code/src/example_clock_reaction.cpp clock_react -->
 ```C++
 const uint16_t fastReaction = ms_to_units<100>();
 uint16_t startTimer = Clock;
@@ -183,8 +195,10 @@ if ((stopTimer - startTimer) < fastReaction) {
   FastLed::PORT = 1;
 }
 ```
+<!-- end snippet -->
 
 ## [React to a button](doc/code/src/example_button.cpp)
+<!-- snippet: doc/code/src/example_button.cpp button_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::buttons;
@@ -205,8 +219,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Count pulses in an irq handler](doc/code/src/example_pin_irq.cpp)
+<!-- snippet: doc/code/src/example_pin_irq.cpp pin_irq_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::pin_irqs;
@@ -226,8 +242,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Periodically toggle outputs](doc/code/src/example_tasks.cpp)
+<!-- snippet: doc/code/src/example_tasks.cpp task_ex -->
 ```C++
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
@@ -253,8 +271,10 @@ int main(void) {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Sleep if there is nothing to do](doc/code/src/example_sleep.cpp)
+<!-- snippet: doc/code/src/example_sleep.cpp sleep_ex -->
 ```C++
 ALIBVR_SLEEP_IF_IDLE();
 
@@ -278,8 +298,10 @@ void on_button(uint8_t) {
 }
 ALIBVR_TASK(on_button);
 ```
+<!-- end snippet -->
 
 ## [Change the brightness of an led](doc/code/src/example_pwm.cpp)
+<!-- snippet: doc/code/src/example_pwm.cpp timer_ex_pwm -->
 ```C++
 using namespace alibvr::timers;
 
@@ -306,8 +328,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Send and receive text](doc/code/src/example_uart.cpp)
+<!-- snippet: doc/code/src/example_uart.cpp uart_ex -->
 ```C++
 using namespace alibvr::uart;
 
@@ -325,8 +349,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Read a temperature sensor](doc/code/src/example_twi.cpp)
+<!-- snippet: doc/code/src/example_twi.cpp twi_ex -->
 ```C++
 using namespace alibvr;
 
@@ -347,8 +373,10 @@ int main() {
   }
 }
 ```
+<!-- end snippet -->
 
 ## [Use an external analog to digital converter](doc/code/src/example_spi.cpp)
+<!-- snippet: doc/code/src/example_spi.cpp spi_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::spi;
@@ -370,8 +398,10 @@ int main() {
   for (;;) PIN_C1::PORT = read_adc(0) > 2047;
 }
 ```
+<!-- end snippet -->
 
 ## [Show text on a display](doc/code/src/example_lcd.cpp)
+<!-- snippet: doc/code/src/example_lcd.cpp lcd_ex -->
 ```C++
 using namespace alibvr;
 
@@ -397,8 +427,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Move servos](doc/code/src/example_servo.cpp)
+<!-- snippet: doc/code/src/example_servo.cpp servo_ex -->
 ```C++
 using namespace alibvr;
 
@@ -420,8 +452,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Let a modbus master control the avr](doc/code/src/example_modbus.cpp)
+<!-- snippet: doc/code/src/example_modbus.cpp modbus_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::modbus;
@@ -443,8 +477,10 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## [Remember settings](doc/code/src/example_eeprom.cpp)
+<!-- snippet: doc/code/src/example_eeprom.cpp eeprom_ex -->
 ```C++
 using namespace alibvr;
 
@@ -460,8 +496,10 @@ int main() {
   Stored::save(settings);
 }
 ```
+<!-- end snippet -->
 
 ## [Use a battery for years](doc/code/src/example_power.cpp)
+<!-- snippet: doc/code/src/example_power.cpp power_ex -->
 ```C++
 using namespace alibvr;
 
@@ -479,3 +517,4 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->

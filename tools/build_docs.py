@@ -1,87 +1,111 @@
 #!/usr/bin/env python3
-"""Injects code snippets into the documentation.
+"""Copies code snippets into README*.md and cpp/*.md.
 
-  tools/build_docs.py            create README*.md and cpp/*.md from doc/
-  tools/build_docs.py --check    only verify that those files are up to date
+  tools/build_docs.py            update the snippets
+  tools/build_docs.py --check    only verify that the snippets are up to date
   tools/build_docs.py --doxygen  additionally run doxygen (into gh-pages/doxygen)
 
 All code in the documentation is copied from files which are compiled by the
-tests.  A snippet in a source file looks like this:
+tests.  The start and the end of a snippet are marked with the same line (this
+is the syntax of doxygen):
 
-    // «NAME»
+    // [name]
     the code
-    /*¤*/
+    // [name]
 
-and is inserted into a documentation file (or a comment in src/) with
-+++NAME+++.  Both may be followed by [from,to].  `from` is a regular
-expression, which is replaced with `to` once in every line.  Often used to
-remove («NAME[^  ,]») or to add (+++NAME[^, * ]+++) indentation.
+In a markdown file everything between those comments is replaced:
+
+    <!-- snippet: doc/code/src/example_uart.cpp name -->
+    <!-- end snippet -->
+
+Several names are joined with a line `// ...`.  Indentation is removed.
+
+Comments in src/ use doxygen (files in doc/code/src don't need a directory):
+
+    @snippet{trimleft} example_uart.cpp name
 """
 import re
 import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'doc'
 BUILD = DOC / 'build'
 GITHUB = 'https://github.com/close2/alibvr/blob/master'
-CODE = [*(ROOT / 'src').glob('*.h'), *(ROOT / 'src/internal').glob('*.h'),
-        *(DOC / 'code/src').glob('*.cpp')]
+EXAMPLES = DOC / 'code/src'
+HEADERS = sorted((ROOT / 'src').rglob('*.h'))
+PAGES = sorted([*ROOT.glob('README*.md'), *ROOT.glob('cpp/*.md')])
 
-REPLACEMENT = r'(?:\[(?P<from>[^,\]]*),(?P<to>[^\]]*)\])?'
-START = re.compile(r'«(?P<name>\w+)' + REPLACEMENT + r'»(?: ?\*/)?')
-END = re.compile(r'(?:/\*|\* |// )?¤(?:\*/)?')
-INJECT = re.compile(r'\+\+\+(?P<name>\w+)' + REPLACEMENT + r'\+\+\+')
-
-
-def replace_lines(text, match):
-    if match['from'] is None:
-        return text
-    return '\n'.join(re.sub(match['from'], lambda _: match['to'], line, count=1)
-                     for line in text.split('\n'))
+MARKER = re.compile(r'[ \t]*// \[(\w+)\][ \t]*')
+IN_PAGE = re.compile(r'^<!-- snippet: (?P<file>\S+) (?P<names>[\w ]+) -->\n'
+                     r'(?P<old>.*?)^<!-- end snippet -->$', re.M | re.S)
+IN_HEADER = re.compile(r'@snippet\S* (\S+) (\w+)')
 
 
-def extract_snippets(files):
-    snippets = {}
-    for file in sorted(files):
-        text = file.read_text()
-        for start in START.finditer(text):
-            name = start['name']
-            end = END.search(text, start.end())
-            following = START.search(text, start.end())
-            if not end or (following and following.start() < end.start()):
-                sys.exit(f'{file}: snippet {name} has no end (¤)')
-            if name in snippets:
-                sys.exit(f'{file}: snippet {name} exists more than once')
-            code = text[start.end():end.start()].removeprefix('\n').rstrip()
-            snippets[name] = replace_lines(code, start)
+def extract_snippets(file):
+    """Returns the snippets of a file: {name: code}."""
+    snippets, open_snippets = {}, {}
+    for line in file.read_text().splitlines():
+        marker = MARKER.fullmatch(line)
+        if not marker:
+            for lines in open_snippets.values():
+                lines.append(line)
+        elif marker[1] in open_snippets:
+            code = textwrap.dedent('\n'.join(open_snippets.pop(marker[1])))
+            snippets[marker[1]] = '\n'.join(map(str.rstrip, code.split('\n'))).strip('\n')
+        elif marker[1] in snippets:
+            sys.exit(f'{file}: snippet {marker[1]} exists more than once')
+        else:
+            open_snippets[marker[1]] = []
+    if open_snippets:
+        sys.exit(f'{file}: no end of snippet {", ".join(open_snippets)}')
     return snippets
 
 
-def inject(file, snippets):
-    def snippet(match):
-        if match['name'] not in snippets:
-            sys.exit(f'{file}: unknown snippet {match["name"]}')
-        # Snippets may be indented, which adds whitespace to empty lines.
-        code = replace_lines(snippets[match['name']], match)
-        return '\n'.join(line.rstrip() for line in code.split('\n'))
-    return INJECT.sub(snippet, file.read_text())
+class Snippets:
+    """All snippets.  Remembers which ones are used."""
+    def __init__(self):
+        self.code = {(file, name): code
+                     for file in [*HEADERS, *sorted(EXAMPLES.glob('*.cpp'))]
+                     for name, code in extract_snippets(file).items()}
+        self.unused = set(self.code)
+
+    def get(self, user, file, name):
+        if (file, name) not in self.code:
+            sys.exit(f'{user}: unknown snippet {file} {name}')
+        self.unused.discard((file, name))
+        return self.code[file, name]
+
+    def update(self, page):
+        """Returns the text of the page with the current snippets."""
+        def replace(match):
+            if '\n<!-- snippet:' in '\n' + match['old']:
+                sys.exit(f'{page}: no end of snippet {match["names"]}')
+            code = '\n// ...\n'.join(self.get(page, ROOT / match['file'], name)
+                                     for name in match['names'].split())
+            return (f'<!-- snippet: {match["file"]} {match["names"]} -->\n'
+                    f'```C++\n{code}\n```\n<!-- end snippet -->')
+        text = page.read_text()
+        if len(IN_PAGE.findall(text)) != len(re.findall('^<!-- (?:end )?snippet', text, re.M)) / 2:
+            sys.exit(f'{page}: broken snippet comments')
+        return IN_PAGE.sub(replace, text)
+
+    def check_header(self, header):
+        for file, name in IN_HEADER.findall(header.read_text()):
+            self.get(header, EXAMPLES / file, name)
 
 
-def run_doxygen(snippets):
-    """Doxygen runs on a copy, in which the snippets are injected."""
+def run_doxygen():
+    """Doxygen runs on a copy, in which the links are adapted."""
     shutil.rmtree(BUILD, ignore_errors=True)
-    for file in (f for f in CODE if f.is_relative_to(ROOT / 'src')):
-        text = START.sub('', inject(file, snippets))
-        text = re.sub(r'^[ \t/*]*\n(?<=//\n)', '', END.sub('', text), flags=re.M)
-        copy = BUILD / file.relative_to(ROOT)
-        copy.parent.mkdir(parents=True, exist_ok=True)
-        copy.write_text(text)
+    shutil.copytree(ROOT / 'src', BUILD / 'src')
     # The READMEs are the first pages.  Links to source code lead to GitHub.
-    for file in [*ROOT.glob('README*.md'), *ROOT.glob('cpp/*.md')]:
+    for file in PAGES:
         text = re.sub(r'\]\((?:\.\./)?((?:doc|project_template|src|test)/)', rf']({GITHUB}/\1', file.read_text())
+        text = re.sub(r'^<!-- (?:end )?snippet.*-->\n', '', text, flags=re.M)
         # Doxygen can't distinguish two files with the name README.md.
         copy = BUILD / file.relative_to(ROOT)
         text = text.replace('](cpp/README.md', '](cpp/overview.md')
@@ -118,23 +142,24 @@ def main():
     if set(args) - {'--check', '--doxygen'}:
         sys.exit(__doc__)
 
-    snippets = extract_snippets(CODE)
+    snippets = Snippets()
     outdated = []
-    for template in sorted([*DOC.glob('README*.md'), *DOC.glob('cpp/*.md')]):
-        text = inject(template, snippets)
-        target = ROOT / template.relative_to(DOC)
-        if target.exists() and target.read_text() == text:
-            continue
-        outdated.append(str(target.relative_to(ROOT)))
-        if '--check' not in args:
-            target.parent.mkdir(exist_ok=True)
-            target.write_text(text)
+    for page in PAGES:
+        text = snippets.update(page)
+        if page.read_text() != text:
+            outdated.append(str(page.relative_to(ROOT)))
+            if '--check' not in args:
+                page.write_text(text)
+    for header in HEADERS:
+        snippets.check_header(header)
+    for file, name in sorted(snippets.unused):
+        print(f'unused snippet: {file.relative_to(ROOT)} {name}')
 
     if '--check' in args and outdated:
         sys.exit(f'Outdated: {", ".join(outdated)}\nRun tools/build_docs.py')
     print('changed: ' + (', '.join(outdated) or 'nothing'))
     if '--doxygen' in args:
-        sys.exit(run_doxygen(snippets))
+        sys.exit(run_doxygen())
 
 
 if __name__ == '__main__':

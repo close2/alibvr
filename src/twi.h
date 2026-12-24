@@ -19,9 +19,7 @@
  *
  * @brief TWI (two wire interface), which is better known as I2C.
  *
- * ```
-+++TWI_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_twi.cpp twi_ex
  *
  * The master functions wait until everything has been transferred.  They never
  * wait forever.
@@ -39,7 +37,7 @@
  **/
 namespace alibvr::twi {
 
-  // «TWI_RESULT[^  ,]»
+  // [twi_result]
   enum class [[nodiscard]] Result : uint8_t {
     Ok,
     /// @brief Nobody has responded to the address.
@@ -51,10 +49,10 @@ namespace alibvr::twi {
     /// @brief A device blocks the bus, or the pull up resistors are missing.
     Timeout
   };
-  /*¤*/
+  // [twi_result]
 
   /// @brief The settings of the bus.
-  // «TWI_CONFIG[^  ,]»
+  // [twi_config]
   struct Config {
     /// @brief In Hz.  Usually 100000 or 400000.  The real frequency is never
     /// higher.
@@ -68,7 +66,7 @@ namespace alibvr::twi {
     /// down the master.
     uint16_t timeout_us = 5000;
   };
-  /*¤*/
+  // [twi_config]
 
   struct _BitRate {
     uint8_t twbr;
@@ -297,7 +295,7 @@ namespace alibvr::twi {
 
   /// @brief The settings of a Slave.  All functions are executed in the irq
   /// handler.  The master has to wait until they are finished.
-  // «TWI_SLAVE_CONFIG[^  ,]»
+  // [twi_slave_config]
   struct SlaveConfig {
     uint8_t address = 0;
     /// @brief Also react if the master sends something to everybody (address 0).
@@ -314,7 +312,7 @@ namespace alibvr::twi {
     /// @brief The master has finished.
     void (*on_stop)() = nullptr;
   };
-  /*¤*/
+  // [twi_slave_config]
 
   /**
    * @brief The avr is a device, which is controlled by another master.  Has

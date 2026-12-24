@@ -7,6 +7,7 @@ The return value of a task specifies the requested pause until the
 task should be called again.
 
 Create tasks and register them.
+<!-- snippet: doc/code/src/task_examples.cpp simple_task -->
 ```C++
 uint8_t toggleLed2(uint8_t) {
   Led2::toggle();
@@ -14,20 +15,25 @@ uint8_t toggleLed2(uint8_t) {
 }
 ALIBVR_TASK(toggleLed2);
 ```
+<!-- end snippet -->
 
 Probably in your main periodically execute all tasks which are due
 by calling `ALIBVR_EXEC_TASKS()`:
+<!-- snippet: doc/code/src/task_examples.cpp main_loop -->
 ```C++
 for(;;) {
   ALIBVR_EXEC_TASKS();
 }
 ```
+<!-- end snippet -->
 
 As the task subsystem uses the system clock, we need to generate the
 interrupt handlers after our main:
+<!-- snippet: doc/code/src/task_examples.cpp task_register_irqs -->
 ```C++
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 ## Tasks
 
@@ -53,6 +59,7 @@ This means if you want your task/function to execute every second
 and your function is long and takes 200ms you should return
 ms_to_units<1000>() and not ms_to_units<800>()!
 
+<!-- snippet: doc/code/src/task_examples.cpp one_sec_task -->
 ```C++
 uint32_t toggleLed(uint32_t) {
   Led::toggle();
@@ -60,6 +67,7 @@ uint32_t toggleLed(uint32_t) {
 }
 ALIBVR_TASK(toggleLed);
 ```
+<!-- end snippet -->
 
 A tasks which always returns 0 will never be ignored by ALIBVR_EXEC_TASKS and
 called every time.  (Similar to void tasks.)  It will also prevent the
@@ -67,12 +75,14 @@ tasks subsystem to put the avr to sleep.
 
 Short tasks may also be lambdas:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_lambda_task -->
 ```C++
 ALIBVR_TASK([](uint16_t) -> uint16_t {
   Led::toggle();
   return clock::ms_to_units<300>();
 });
 ```
+<!-- end snippet -->
 
 
 ## Sleeping
@@ -80,6 +90,7 @@ ALIBVR_TASK([](uint16_t) -> uint16_t {
 Add `ALIBVR_SLEEP_IF_IDLE();` and `ALIBVR_EXEC_TASKS()` puts the avr to sleep
 if no task is due:
 
+<!-- snippet: doc/code/src/example_sleep.cpp sleep_ex -->
 ```C++
 ALIBVR_SLEEP_IF_IDLE();
 
@@ -103,6 +114,7 @@ void on_button(uint8_t) {
 }
 ALIBVR_TASK(on_button);
 ```
+<!-- end snippet -->
 
 * Tasks which return a pause are still executed in time.
 * Every irq wakes the avr, and all void tasks are executed.  Even if the irq

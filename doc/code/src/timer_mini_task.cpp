@@ -5,7 +5,7 @@
 
 using namespace alibvr;
 
-// «TIMER_MINI_TASK»
+// [timer_mini_task]
 void flash();  // The timer needs the function, and the function the timer.
 typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
 ALIBVR_TIMER(Mini);
@@ -16,7 +16,7 @@ void flash() {
   PIN_C1::PORT = on;
   Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks<200>() : Mini::us_to_ticks<1800>()));
 }
-/*¤*/
+// [timer_mini_task]
 
 int main() {
   PIN_C1::DDR = ports::DataDirection::Output;

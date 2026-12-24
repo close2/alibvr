@@ -5,6 +5,7 @@
 
 Restarts the avr if your program hangs:
 
+<!-- snippet: doc/code/src/example_watchdog.cpp watchdog_ex -->
 ```C++
 using namespace alibvr;
 
@@ -22,6 +23,7 @@ int main() {
   }
 }
 ```
+<!-- end snippet -->
 
 * `enable(timeout)` starts the watchdog.
 * `reset()` must be called before the time is over.
@@ -29,12 +31,15 @@ int main() {
 * `restart()` restarts the avr immediately.
 * `reset_cause()` tells you why the avr was started.
 
+<!-- snippet: src/watchdog.h watchdog_timeout -->
 ```C++
 enum class Timeout : uint8_t {
   Ms16, Ms32, Ms64, Ms125, Ms250, Ms500, S1, S2, S4, S8
 };
 ```
+<!-- end snippet -->
 
+<!-- snippet: src/watchdog.h reset_cause -->
 ```C++
 struct ResetCause {
   bool power_on;
@@ -43,6 +48,7 @@ struct ResetCause {
   bool watchdog;
 };
 ```
+<!-- end snippet -->
 
 After a restart by the watchdog it is _still running_, with a timeout of 16 ms.  If your
 program needs longer until the first `reset()`, the avr is restarted forever.  Including
@@ -57,6 +63,7 @@ information.
 `ALIBVR_SLEEP_IF_IDLE` ([README_TASKS](README_TASKS.md#sleeping)) only stops the cpu.  In
 power down everything is stopped, and the avr needs less than 1 µA:
 
+<!-- snippet: doc/code/src/example_power.cpp power_ex -->
 ```C++
 using namespace alibvr;
 
@@ -74,12 +81,14 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 `power_down_for(timeout)` uses the watchdog to wake up.  You need `ALIBVR_IRQS();`,
 because it is used with an irq.
 
 `power_down_until(function)` waits for something else:
 
+<!-- snippet: doc/code/src/power_examples.cpp power_button -->
 ```C++
 volatile bool button_pressed = false;
 typedef pin_irqs::Change<[] { button_pressed = true; }, PIN_D4> WakeUp;
@@ -93,6 +102,7 @@ void sleep_until_button_is_pressed() {
   WakeUp::disable();
 }
 ```
+<!-- end snippet -->
 
 The function is tested after every irq.  This is the only correct way: if you test a
 variable first and sleep afterwards, the irq might occur exactly in between, and the avr

@@ -3,7 +3,7 @@
 #include "ports.h"
 #include "power.h"
 
-// «POWER_EX»
+// [power_ex]
 using namespace alibvr;
 
 typedef PIN_C1 Led;
@@ -19,4 +19,4 @@ int main() {
   }
 }
 ALIBVR_IRQS();
-/*¤*/
+// [power_ex]

@@ -36,7 +36,6 @@ The pin layout is compatible to arduino / arduino lite.
 Prefix names in the following graph with `PIN_` to get
 provided `typedef`s.  Example: `B5` → `PIN_B5`, `8` → `PIN_8`
 
-
 ```
                                  ┏━u━┓
                      C6    DIP_1 ┃   ┃ DIP_28   19   C5   ADC5   SCL
@@ -62,6 +61,7 @@ and don't provide `typedef`s.
 
 ## Setting or reading single DDR, PORT or PIN bits:
 
+<!-- snippet: doc/code/src/ports_simple1.cpp ports_ddr_port_pin -->
 ```C++
 typedef PIN_C2 Pin_In;   // Give PIN_C2 a meaningful name.
 
@@ -74,10 +74,12 @@ Pin_In::setToInput(alibvr::ports::PullUp::HighZ);  // Sets DDR and then PORT (pu
 
 bool i = Pin_In::PIN;    // Read a value.
 ```
+<!-- end snippet -->
 
 
 ## Assigning / Reading multiple DDR, PORT or PIN bits in an optimized way:
 
+<!-- snippet: doc/code/src/ports_1.cpp ports_assignment -->
 ```C++
 // Set the DDR bit on different pins.  The last pin is bit 0:
 //   assign bit        6       5       4           3       2       1       0
@@ -111,6 +113,7 @@ uint8_t x2 = get_bits<IOReg::DDRx,
 // Toggle PIN_D3 and PIN_D1.  PIN_B1 and PIN_D2 are not modified.
 set_pins<IOReg::PINx, PIN_B1, PIN_D3, PIN_D2, PIN_D1>(0b0101);
 ```
+<!-- end snippet -->
 
 
 Up to 8 pins are possible, on any port.  Pins with the same distance between
@@ -149,12 +152,14 @@ enum class IOReg {
 
 Turn on an Led on pin C2.
 
+<!-- snippet: doc/code/src/example_led.cpp led_ex -->
 ```C++
 typedef PIN_C2 Led;
 
 Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
 Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
 ```
+<!-- end snippet -->
 
 Note that the compiler is able to optimize the `Led::xxx` assignments
 into simple `sbi` calls.

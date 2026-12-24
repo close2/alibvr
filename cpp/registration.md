@@ -4,6 +4,7 @@
 
 You write
 
+<!-- snippet: doc/code/src/task_examples.cpp simple_task -->
 ```C++
 uint8_t toggleLed2(uint8_t) {
   Led2::toggle();
@@ -11,6 +12,7 @@ uint8_t toggleLed2(uint8_t) {
 }
 ALIBVR_TASK(toggleLed2);
 ```
+<!-- end snippet -->
 
 and `ALIBVR_EXEC_TASKS()` executes it.  There is no list where you have to add
 `toggleLed2`.  There is also no list in RAM, no function pointer and no code
@@ -44,6 +46,7 @@ time with 1, then 2,...  The preprocessor counts for us.
 
 There is a template which says: "slot number N is empty".
 
+<!-- snippet: src/tasks.h cpp_slot -->
 ```C++
 template <typename Here, unsigned N>
 struct _Slot {
@@ -51,11 +54,13 @@ struct _Slot {
   static constexpr bool sleep_if_idle = false;
 };
 ```
+<!-- end snippet -->
 
 A template may have a different implementation for certain arguments.  This is
 called specialisation.  `ALIBVR_TASK` doesn't add anything to a list.  It only
 says that _one_ slot isn't empty:
 
+<!-- snippet: src/tasks.h cpp_alibvr_task -->
 ```C++
 #define ALIBVR_TASK(...) _ALIBVR_TASK(__COUNTER__, __LINE__, __VA_ARGS__)
 
@@ -74,6 +79,7 @@ says that _one_ slot isn't empty:
     static constexpr auto task = __VA_ARGS__; \
   }
 ```
+<!-- end snippet -->
 
 So `ALIBVR_TASK(toggleLed2);` in line 42 becomes:
 
@@ -99,10 +105,12 @@ struct alibvr::tasks::_Slot<alibvr::internal::here, 5> {
 
 ## Step 2: look into all slots
 
+<!-- snippet: src/tasks.h cpp_exec_tasks -->
 ```C++
 #define ALIBVR_EXEC_TASKS() \
   alibvr::tasks::_exec_all<alibvr::internal::here>(std::make_index_sequence<__COUNTER__>())
 ```
+<!-- end snippet -->
 
 `__COUNTER__` is now higher than the number of every task before this line.  It
 is not the number of tasks!  Irqs use the same counter, and so might other
@@ -111,6 +119,7 @@ libraries.  This doesn't matter, because empty slots are allowed.
 `make_index_sequence<8>` creates the numbers 0 to 7, and a
 [fold expression](templates.md#fold-expressions) calls `_exec` for every slot:
 
+<!-- snippet: src/tasks.h cpp_exec -->
 ```C++
 template <typename Slot>
 inline void _exec() {
@@ -136,6 +145,7 @@ inline void _exec() {
   }
 }
 ```
+<!-- end snippet -->
 
 * Empty slots: [`if constexpr`](compile_time.md#if-constexpr) removes everything.
 * `task` is a constant.  This is a normal function call, and small functions are
@@ -152,6 +162,7 @@ Slots may also contain settings.  `ALIBVR_SLEEP_IF_IDLE();` defines a slot witho
 a task, but with `sleep_if_idle = true`.  If there is no such slot, the code for
 sleeping doesn't exist:
 
+<!-- snippet: src/tasks.h cpp_exec_all -->
 ```C++
 template <typename Here, unsigned... N>
 inline void _exec_all(std::index_sequence<N...>) {
@@ -164,6 +175,7 @@ inline void _exec_all(std::index_sequence<N...>) {
   }
 }
 ```
+<!-- end snippet -->
 
 
 ## Step 3: interrupt handlers
@@ -178,6 +190,7 @@ empty.  You couldn't write your own `ISR` any longer.
 
 The solution is to let the assembler give the function a second name:
 
+<!-- snippet: src/irqs.h cpp_vector -->
 ```C++
 template <Irq irq, typename... Slots>
 struct _Vector {
@@ -195,6 +208,7 @@ struct _Vector {
   }
 };
 ```
+<!-- end snippet -->
 
 `.set __vector_1, handler` means: `__vector_1` is the same address as `handler`.
 `%c0` and `%x1` are placeholders for the number of the irq and the name of the
@@ -246,12 +260,14 @@ Vector 21 is the adc.  The numbers are in `irqs::Irq`.
 This is all it takes to use a symbol.  It is stored in a section of the object
 file, which is not copied to the avr:
 
+<!-- snippet: src/internal/meta.h cpp_link_check -->
 ```C++
 #define _ALIBVR_LINK_CHECK(name) \
   asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
       ".word " #name "\n\t" \
       ".popsection")
 ```
+<!-- end snippet -->
 
 `ALIBVR_TASK` and `ALIBVR_IRQ_TASK` do the same.  Their symbol contains the line and the number of the
 slot, and is defined by the function which executes this slot.  If

@@ -6,7 +6,7 @@ using namespace alibvr;
 
 typedef lcd::Lcd<lcd::Config{}, lcd::DataPins<PIN_D7, PIN_D6, PIN_D5, PIN_D4>, PIN_B0, PIN_B1> Display;
 
-// «LCD_CHARACTER»
+// [lcd_character]
 void show_temperature(int8_t celsius) {
   static constexpr uint8_t thermometer[8] = {
     0b00100,
@@ -22,7 +22,7 @@ void show_temperature(int8_t celsius) {
   Display::move_to(0, 0);
   Display::print(char(1), ' ', celsius, "\xDF" "C"_flash);  // DF is the degree sign
 }
-/*¤*/
+// [lcd_character]
 
 int main() {
   Display::init();

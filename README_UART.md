@@ -1,5 +1,6 @@
 # Uart (serial interface)
 
+<!-- snippet: doc/code/src/example_uart.cpp uart_ex -->
 ```C++
 using namespace alibvr::uart;
 
@@ -17,6 +18,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 The uart is a class with only static functions: `Uart<Config{...}>`.  Pin 0
 (`PIN_RXD`) is the input, pin 1 (`PIN_TXD`) the output.
@@ -28,6 +30,7 @@ The uart is a class with only static functions: `Uart<Config{...}>`.  Pin 0
 
 Only list those you want to change, in this order:
 
+<!-- snippet: src/uart.h uart_config -->
 ```C++
 struct Config {
   uint32_t baud = 9600;
@@ -60,6 +63,7 @@ struct Config {
   uint16_t max_baud_error = 25;
 };
 ```
+<!-- end snippet -->
 
 The compiler calculates the registers for the baud rate.  If the difference is
 more than 2.5% you get an error.  At 8 MHz 38400 is a good choice, 57600 has an
@@ -84,9 +88,11 @@ If you forget it, linking fails.
 
 `write(byte)` sends one byte.  `print(...)` sends text:
 
+<!-- snippet: doc/code/src/uart_examples.cpp uart_print -->
 ```C++
 Serial::print("Voltage: "_flash, mv, " mV, 0x"_flash, text::Hex(mv), '\n');
 ```
+<!-- end snippet -->
 
 Possible arguments are characters, strings, all integers, and `text::Hex(number)`.
 A `uint8_t` is printed as number.
@@ -106,6 +112,7 @@ waits.  `wait_and_read()` does.
 
 Or let the irq handler execute your function for every byte:
 
+<!-- snippet: doc/code/src/uart_examples.cpp uart_task -->
 ```C++
 // Turns an led on or off, as soon as '1' or '0' is received.
 void on_byte(uint8_t c) {
@@ -124,6 +131,7 @@ typedef uart::Uart<uart::Config{
 }> Serial;
 ALIBVR_UART(Serial);
 ```
+<!-- end snippet -->
 
 Bytes with a wrong parity bit or without a stop bit are ignored.  `error_task`
 tells you about it, and about bytes which were lost because your program was
@@ -136,12 +144,14 @@ Transceivers for RS485 either send or receive.  `tx_active_task` is executed wit
 `true` before the first byte, and with `false` after the last stop bit.  Between
 bytes the transmitter stays on:
 
+<!-- snippet: doc/code/src/uart_examples.cpp uart_rs485 -->
 ```C++
 typedef uart::Uart<uart::Config{
   .tx_buffer = 32,
   .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
 }> Rs485;
 ```
+<!-- end snippet -->
 
 For Modbus there is [modbus.h](README_MODBUS.md).
 
@@ -153,6 +163,7 @@ of RAM.  Use `tx_source` instead: this function returns the next byte, or nothin
 the end.  It is executed in the irq handler after you have called
 `start_sending()`:
 
+<!-- snippet: doc/code/src/uart_examples.cpp uart_source -->
 ```C++
 uint8_t frame[100];
 uint8_t position = sizeof(frame);
@@ -169,6 +180,7 @@ void send_frame() {
   Sender::start_sending();
 }
 ```
+<!-- end snippet -->
 
 
 ## Together with tasks
@@ -179,6 +191,7 @@ right place for `read()`.
 
 This task sends a line every second:
 
+<!-- snippet: doc/code/src/uart_examples.cpp uart_sleep -->
 ```C++
 // The avr sleeps while the bytes are sent.
 ALIBVR_SLEEP_IF_IDLE();
@@ -189,6 +202,7 @@ uint32_t report(uint32_t) {
 }
 ALIBVR_TASK(report);
 ```
+<!-- end snippet -->
 
 
 ## Rules

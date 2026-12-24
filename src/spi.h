@@ -19,9 +19,7 @@
  *
  * @brief SPI (serial peripheral interface) as master and as slave.
  *
- * ```
-+++SPI_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_spi.cpp spi_ex
  *
  * The master waits until a byte has been transferred.  Doing this in an irq
  * handler isn't faster: with the fastest settings a byte only needs 16 cycles,
@@ -39,7 +37,7 @@
 namespace alibvr::spi {
 
   /// @brief The settings of a device, which is connected to the avr.
-  // «SPI_CONFIG[^  ,]»
+  // [spi_config]
   struct Config {
     /// @brief In Hz.  The fastest possible frequency, which isn't higher, is
     /// used: F_CPU / 2, / 4,... / 128.
@@ -54,7 +52,7 @@ namespace alibvr::spi {
 
     bool lsb_first = false;
   };
-  /*¤*/
+  // [spi_config]
 
   /// @brief The part of SPCR, which is the same for master and slave.
   consteval uint8_t _spcr(uint8_t mode, bool lsb_first) {
@@ -103,7 +101,7 @@ namespace alibvr::spi {
      *
      * Returned by select().
      **/
-    // «CPP_SELECTION[^    ,]»
+    // [cpp_selection]
     class Selection {
       friend class Device;
       Selection() { SelectPin::PORT = 0; }
@@ -112,7 +110,7 @@ namespace alibvr::spi {
       ~Selection() { SelectPin::PORT = 1; }
       Selection(const Selection&) = delete;
       Selection& operator=(const Selection&) = delete;
-      /*¤*/
+    // [cpp_selection]
 
       /// @brief Sends a byte and returns the one, which is received at the
       /// same time.
@@ -167,7 +165,7 @@ namespace alibvr::spi {
 
 
   /// @brief The settings of a Slave.  Use either on_byte or the buffers.
-  // «SPI_SLAVE_CONFIG[^  ,]»
+  // [spi_slave_config]
   struct SlaveConfig {
     uint8_t mode = 0;
     bool lsb_first = false;
@@ -182,7 +180,7 @@ namespace alibvr::spi {
     /// @brief Sent if there is nothing else to send.
     uint8_t idle = 0xFF;
   };
-  /*¤*/
+  // [spi_slave_config]
 
   /**
    * @brief The avr is controlled by another master.  Has only static functions.

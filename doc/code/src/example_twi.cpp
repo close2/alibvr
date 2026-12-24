@@ -3,7 +3,7 @@
 #include "twi.h"
 #include "uart.h"
 
-// «TWI_EX»
+// [twi_ex]
 using namespace alibvr;
 
 typedef twi::Master<> Bus;  // 100 kHz
@@ -22,4 +22,4 @@ int main() {
     }
   }
 }
-/*¤*/
+// [twi_ex]

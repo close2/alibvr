@@ -2,7 +2,7 @@
 
 #include "pin_irqs.h"
 
-// «PIN_IRQ_EX»
+// [pin_irq_ex]
 using namespace alibvr;
 using namespace alibvr::pin_irqs;
 
@@ -20,4 +20,4 @@ int main() {
   }
 }
 ALIBVR_IRQS();
-/*¤*/
+// [pin_irq_ex]

@@ -10,19 +10,19 @@ typedef timers::Timer<2, timers::Config{
   .output_b = timers::Output::NonInverting
 }> Pwm;
 
-// «MODBUS_FUNCTION»
+// [modbus_function]
 uint16_t get_brightness() { return Pwm::B::get(); }
 bool set_brightness(uint16_t value) {
   if (value > 255) return false;  // The master gets an error (illegal data value).
   Pwm::B::set(value);
   return true;
 }
-/*¤*/
+// [modbus_function]
 
 bool alarms[12];
 int16_t temperature;
 
-// «MODBUS_RS485»
+// [modbus_rs485]
 typedef modbus::Slave<
   modbus::Config{
     .address = 7,
@@ -36,7 +36,7 @@ typedef modbus::Slave<
   modbus::DiscreteInput<0, &alarms>  // 0 - 11
 > Modbus;
 ALIBVR_MODBUS(Modbus);
-/*¤*/
+// [modbus_rs485]
 
 ALIBVR_SLEEP_IF_IDLE();
 

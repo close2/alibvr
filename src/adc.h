@@ -69,7 +69,7 @@ namespace alibvr::adc {
    * 
    * See irqs for a more detailed description of all irqs.
    **/
-  //«ADC_MODES[^  ,]»
+  // [adc_modes]
   enum class Mode {
     SingleConversion   = 0xFF,
     FreeRunning        = 0b000,
@@ -81,15 +81,15 @@ namespace alibvr::adc {
     TriggerTimer1OvF   = 0b110,
     TriggerTimer1Capt  = 0b111
   };
-  /*¤*/
+  // [adc_modes]
   
-  //«ADC_REFS[^  ,]»
+  // [adc_refs]
   enum class Ref {
     ARef = 0b00,
     AVcc = 0b01,
     V1_1 = 0b11
   };
-  /*¤*/
+  // [adc_refs]
   
   /**
    * @brief In addition to the ADC-pins the adc subsystem can also use
@@ -161,7 +161,6 @@ namespace alibvr::adc {
   
   /// @brief PIN_ADC0 - PIN_ADC5 and everything in namespace Input, except
   /// for Input::Unset.
-  // «CPP_ADC_INPUT[^  ,]»
   template <typename T>
   concept AdcInput = requires {
     requires T::port == alibvr::ports::Port::C;
@@ -170,17 +169,16 @@ namespace alibvr::adc {
              T::bit == Input::V1_1::bit ||
              T::bit == Input::Gnd::bit;
   };
-  /*¤*/
 
   /**
    * @brief What may be used as `Task` template argument of `Adc`: either
    * `nullptr` or something which can be called with the result.  Usually a
    * function `void f(uint16_t result)`.
    **/
-  // «CPP_ADC_TASK[^  ,]»
+  // [cpp_adc_task]
   template <auto T>
   concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
-  /*¤*/
+  // [cpp_adc_task]
   
   /**
    * @brief This enum is passed to the `init()` function and controls
@@ -231,8 +229,7 @@ namespace alibvr::adc {
    * @tparam DefaultGlobalIrq specifies if and when global irqs should
    *         be turned on in `init()`.  See GlobalIrq.
    *
-   *      
-+++ADC_IRQ_REG[^,   *     ]+++
+   * @snippet{trimleft} adc_irq.cpp adc_irq_reg
    **/
   template <Ref DefaultRef             = Ref::AVcc,
             typename DefaultInput      = Input::Unset,

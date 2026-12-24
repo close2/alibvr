@@ -8,6 +8,7 @@
 `Clock` looks like a variable, but it has no value.  It is an empty object which
 can be converted to `uint8_t`, `uint16_t`,...:
 
+<!-- snippet: src/clock.h cpp_clock -->
 ```C++
 struct _Clock {
   template <Tick T>
@@ -16,6 +17,7 @@ struct _Clock {
 
 inline constexpr _Clock Clock{};
 ```
+<!-- end snippet -->
 
 The type of _your_ variable decides what happens:
 
@@ -44,6 +46,7 @@ A destructor is executed whenever a variable goes out of scope, no matter how.
 `select()` returns an object which selects the device when it is created, and
 deselects it when it is destroyed:
 
+<!-- snippet: src/spi.h cpp_selection -->
 ```C++
 class Selection {
   friend class Device;
@@ -54,6 +57,7 @@ public:
   Selection(const Selection&) = delete;
   Selection& operator=(const Selection&) = delete;
 ```
+<!-- end snippet -->
 
 This idea (called RAII) is as old as C++.  What is new:
 
@@ -131,6 +135,7 @@ the same time.  There are two different problems:
 reordered with other `volatile` accesses, but all others may still be moved.
 This is a problem here:
 
+<!-- snippet: src/buffer.h cpp_release -->
 ```C++
 data[h] = c;
 markers.set(h, mark);
@@ -138,6 +143,7 @@ markers.set(h, mark);
 // which can see the new value.
 head.store(new_head, std::memory_order_release);
 ```
+<!-- end snippet -->
 
 If `head` was stored before `data[h]`, an irq handler could read a byte which
 isn't there yet.  The two important words are:
@@ -153,11 +159,13 @@ The avr has only one core, so this doesn't need special instructions.  It is
 only a rule for the compiler.  Loading a `std::atomic<uint8_t>` is exactly one
 `lds`, and storing it is one `sts`.
 
+<!-- snippet: src/buffer.h cpp_atomic -->
 ```C++
 std::atomic<uint8_t> head{0};  // the next byte is written here
 std::atomic<uint8_t> tail{0};  // the oldest byte
 uint8_t data[slots] = {};
 ```
+<!-- end snippet -->
 
 **Only use `load()` and `store()` with 8 bit types.**  Everything else
 (`counter++`, or a `std::atomic<uint16_t>`) becomes a call to a function which has
@@ -185,9 +193,11 @@ allows it).  The clean solution is an empty class.  But an empty class has a
 size of 1, because every object needs its own address.  Since C++20 you can
 tell the compiler that you don't care about the address:
 
+<!-- snippet: src/buffer.h cpp_no_unique_address -->
 ```C++
 [[no_unique_address]] buffer::Markers<UseMarkers, slots> markers = {};
 ```
+<!-- end snippet -->
 
 `Markers` has a specialisation without any data.  With it `Buffer<8>` has 11
 bytes:  8 bytes plus one free place, `head` and `tail`.  This is verified by a

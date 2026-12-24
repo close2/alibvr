@@ -2,7 +2,7 @@
 
 #include "uart.h"
 
-// «UART_EX»
+// [uart_ex]
 using namespace alibvr::uart;
 
 typedef Uart<Config{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
@@ -18,4 +18,4 @@ int main() {
   }
 }
 ALIBVR_IRQS();
-/*¤*/
+// [uart_ex]

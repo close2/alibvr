@@ -22,12 +22,12 @@
 /// @brief Everything in here may change at any time.
 namespace alibvr::internal {
 
-  // «CPP_TICK_CONCEPT[^  ,]»
+  // [cpp_tick_concept]
   /// @brief The types which may be used for clock values.
   template <typename T>
   concept Tick = std::same_as<T, uint8_t> || std::same_as<T, uint16_t> ||
                  std::same_as<T, uint32_t> || std::same_as<T, uint64_t>;
-  /*¤*/
+  // [cpp_tick_concept]
 
   template <auto value>
   struct Constant {};
@@ -37,13 +37,13 @@ namespace alibvr::internal {
   /// `f != nullptr` isn't a constant expression if f is an instance of a
   /// function template: on an avr a function could be stored at address 0.
   /// (See -fdelete-null-pointer-checks.)
-  // «CPP_IS_SET[^  ,]»
+  // [cpp_is_set]
   template <auto f>
   inline constexpr bool is_set = !std::same_as<Constant<f>, Constant<decltype(f)(nullptr)>>;
-  /*¤*/
+  // [cpp_is_set]
 }
 
-// «CPP_HERE»
+// [cpp_here]
 namespace alibvr::internal {
   namespace {
     /// @brief A different type in every .cpp file.
@@ -54,7 +54,7 @@ namespace alibvr::internal {
     struct here;
   }
 }
-/*¤*/
+// [cpp_here]
 
 /**
  * @brief Linking fails if nothing defines the symbol `name`.
@@ -62,9 +62,9 @@ namespace alibvr::internal {
  * The reference is stored in a section which isn't copied to the avr.
  * ("R" = retain:  otherwise -Wl,--gc-sections would remove the check.)
  **/
-// «CPP_LINK_CHECK»
+// [cpp_link_check]
 #define _ALIBVR_LINK_CHECK(name) \
   asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
       ".word " #name "\n\t" \
       ".popsection")
-/*¤*/
+// [cpp_link_check]

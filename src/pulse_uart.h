@@ -21,9 +21,7 @@
  * @brief Sends bytes with pulses of different length.  For cheap 433 MHz
  * transmitters and receivers.
  *
- * ```
-+++PULSE_UART_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_pulse_uart.cpp pulse_uart_ex
  *
  * A normal uart doesn't work with those modules: they only transmit changes, and
  * distort the length of pulses.  Here only the time between two rising edges is
@@ -54,17 +52,17 @@
 namespace alibvr::pulse_uart {
 
   /// @brief The settings of the transmitter.
-  // «PULSE_UART_TX_CONFIG[^  ,]»
+  // [pulse_uart_tx_config]
   struct TxConfig {
     /// @brief The duration of a 0.  Must be the same for both sides.
     uint16_t zero_us = 1000;
     /// @brief The output is low while nothing is sent.
     bool inverted = false;
   };
-  /*¤*/
+  // [pulse_uart_tx_config]
 
   /// @brief The settings of the receiver.  Needs either rx_buffer or rx_task.
-  // «PULSE_UART_RX_CONFIG[^  ,]»
+  // [pulse_uart_rx_config]
   struct RxConfig {
     uint16_t zero_us = 1000;
     bool inverted = false;
@@ -74,7 +72,7 @@ namespace alibvr::pulse_uart {
     /// @brief Executed in the irq handler for every received byte.
     void (*rx_task)(uint8_t) = nullptr;
   };
-  /*¤*/
+  // [pulse_uart_rx_config]
 
   /// @brief zero_us in units of the clock.
   template <uint16_t zero_us>

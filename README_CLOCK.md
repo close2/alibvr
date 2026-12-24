@@ -19,15 +19,18 @@ The constant `alibvr::clock::Clock` can be converted to `uint8_t`,
 The returned values are the clkIO ticks divided by 64 since the avr has
 been started and are named "units" in `alibvr`.
 
+<!-- snippet: doc/code/src/clock_examples.cpp clock_basic -->
 ```C++
 uint16_t previous = Clock;
 while(!duration_passed(previous, ms_to_units<5000>()));
 ```
+<!-- end snippet -->
 
 
 ### Conversion to and from ms or µs
 
 Functions to convert "units" to and from ms or µs are provided:
+<!-- snippet: doc/code/src/clock_examples.cpp clock_conversion -->
 ```C++
 // If the type is too small the compiler will warn us.
 const uint16_t durationInUnits = ms_to_units<300>();
@@ -52,6 +55,7 @@ uint32_t userMsToUnits = ms_to_units(userMs); // userMs might come from rs232
 uint32_t userUsToUnits = us_to_units(userUs); // userUs might come from rs232
 #pragma GCC diagnostic pop
 ```
+<!-- end snippet -->
 
 Versions accepting variable input are deprecated as they usually need
 divisions.  As the avr doesn't provide hardware division the compiled
@@ -68,6 +72,7 @@ The template versions are always calculated during compile time.  (They are
 
 To find out if a time duration has passed two functions are provided:
 
+<!-- snippet: doc/code/src/clock_examples.cpp clock_duration -->
 ```C++
 previous = Clock;
 while(!duration_passed(previous, ms_to_units<5000>()));
@@ -88,6 +93,7 @@ for (;;) {
   }
 }
 ```
+<!-- end snippet -->
 
 The simpler version will always use the current system clock.  By
 getting the system clock once and passing it to the more complex
@@ -125,10 +131,12 @@ At 8 MHz and if `target_clock` is:
 If for instance you want to wait 1.8 seconds at 1 MHz an `uint16_t`
 works fine: `uint16_t target = now<uint16_t>() + ms_to_units<1800>();`.
 
+<!-- snippet: doc/code/src/clock_examples.cpp clock_reached1 -->
 ```C++
 uint16_t target_clock = now<uint16_t>() + ms_to_units<1000>();
 while (!clock_reached(target_clock)) {}
 ```
+<!-- end snippet -->
 
 The more complete version of `clock_reached` expects two additional
 values:
@@ -155,8 +163,10 @@ At 8 MHz and if `target_clock` is:
 * `uint32_t`: ~9.5 hours
 * `uint64_t`: ~4'654'596 years
 
+<!-- snippet: doc/code/src/clock_examples.cpp clock_reached2 -->
 ```C++
 uint16_t previous_clock = Clock;
 uint16_t next_clock = previous_clock + ms_to_units<3000>();
 while (!clock_reached(now<uint16_t>(), previous_clock, next_clock)) {}
 ```
+<!-- end snippet -->

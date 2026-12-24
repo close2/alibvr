@@ -6,7 +6,7 @@
 
 using namespace alibvr;
 
-// «BUTTON_REPEAT»
+// [button_repeat]
 // Keep the button pressed to change the brightness quickly.
 typedef timers::Timer<2, timers::Config{
   .mode = timers::Mode::FastPwm,
@@ -26,9 +26,9 @@ inline constexpr buttons::Config config{
 
 typedef buttons::Button<PIN_D4, config<8>> Up;
 typedef buttons::Button<PIN_D5, config<-8>> Down;
-/*¤*/
+// [button_repeat]
 
-// «BUTTON_MATRIX»
+// [button_matrix]
 typedef uart::Uart<uart::Config{}> Serial;
 
 void on_key(uint8_t row, uint8_t column, bool is_pressed) {
@@ -41,11 +41,11 @@ typedef buttons::Matrix<
   buttons::Rows<PIN_B0, PIN_B1, PIN_B2, PIN_B3>,
   buttons::Columns<PIN_C0, PIN_C1, PIN_C2>
 > Keypad;
-/*¤*/
+// [button_matrix]
 
-// «BUTTON_REGISTER»
+// [button_register]
 ALIBVR_BUTTONS(Up, Down, Keypad);
-/*¤*/
+// [button_register]
 
 int main() {
   Pwm::init();

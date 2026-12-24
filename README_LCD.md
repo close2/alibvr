@@ -3,6 +3,7 @@
 For text displays with an HD44780 or a compatible controller, which is nearly every
 display with 16 pins.
 
+<!-- snippet: doc/code/src/example_lcd.cpp lcd_ex -->
 ```C++
 using namespace alibvr;
 
@@ -28,6 +29,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 | Display | Connected with |
 | ------- | -------------- |
@@ -42,12 +44,14 @@ program becomes a little bit smaller.
 
 ## Settings
 
+<!-- snippet: src/lcd.h lcd_config -->
 ```C++
 struct Config {
   uint8_t columns = 16;
   uint8_t rows = 2;
 };
 ```
+<!-- end snippet -->
 
 
 ## Functions
@@ -60,6 +64,7 @@ struct Config {
 * `turn_on(show_cursor, blink)` and `turn_off()`
 * `define_character(code, rows)` creates one of 8 characters:
 
+<!-- snippet: doc/code/src/lcd_examples.cpp lcd_character -->
 ```C++
 void show_temperature(int8_t celsius) {
   static constexpr uint8_t thermometer[8] = {
@@ -77,6 +82,7 @@ void show_temperature(int8_t celsius) {
   Display::print(char(1), ' ', celsius, "\xDF" "C"_flash);  // DF is the degree sign
 }
 ```
+<!-- end snippet -->
 
 All functions wait until the display is ready: about 50 µs for every character, 2 ms
 for `clear()`, and 60 ms for `init()`.  To avoid flickering, overwrite text instead of

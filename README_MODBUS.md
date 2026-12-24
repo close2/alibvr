@@ -2,6 +2,7 @@
 
 A slave (server) for the serial interface.
 
+<!-- snippet: doc/code/src/example_modbus.cpp modbus_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::modbus;
@@ -23,6 +24,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 Supports the protocols RTU and ASCII, and the functions 1 - 6, 15 and 16.  Those are
 all functions which read or write coils, inputs and registers.
@@ -30,6 +32,7 @@ all functions which read or write coils, inputs and registers.
 
 ## Settings
 
+<!-- snippet: src/modbus.h modbus_config -->
 ```C++
 struct Config {
   /// @brief The address of this slave: 1 - 247
@@ -54,6 +57,7 @@ struct Config {
   uint16_t buffer = 256;
 };
 ```
+<!-- end snippet -->
 
 
 ## Data
@@ -77,6 +81,7 @@ address + 1, or add 40001.)
 `set` is a function.  It isn't necessary for variables and arrays.  If it returns a
 `bool`, `false` rejects the value:
 
+<!-- snippet: doc/code/src/modbus_examples.cpp modbus_function -->
 ```C++
 uint16_t get_brightness() { return Pwm::B::get(); }
 bool set_brightness(uint16_t value) {
@@ -85,6 +90,7 @@ bool set_brightness(uint16_t value) {
   return true;
 }
 ```
+<!-- end snippet -->
 
 If you use a function for `get`, but not for `set`, the master can only read it.
 
@@ -96,6 +102,7 @@ The compiler verifies types, and that no address is used more than once.
 Most transceivers can't send and receive at the same time.  `tx_active_task` switches
 between both:
 
+<!-- snippet: doc/code/src/modbus_examples.cpp modbus_rs485 -->
 ```C++
 typedef modbus::Slave<
   modbus::Config{
@@ -111,6 +118,7 @@ typedef modbus::Slave<
 > Modbus;
 ALIBVR_MODBUS(Modbus);
 ```
+<!-- end snippet -->
 
 
 ## How it works

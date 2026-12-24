@@ -2,6 +2,7 @@
 
 Values which are still there after the power was turned off:
 
+<!-- snippet: doc/code/src/example_eeprom.cpp eeprom_ex -->
 ```C++
 using namespace alibvr;
 
@@ -17,6 +18,7 @@ int main() {
   Stored::save(settings);
 }
 ```
+<!-- end snippet -->
 
 `load()` returns a `std::optional`: either the value, or nothing if
 
@@ -30,6 +32,7 @@ This is possible because a checksum (2 bytes) is stored together with the value.
 
 ## More than one value
 
+<!-- snippet: doc/code/src/eeprom_examples.cpp eeprom_more -->
 ```C++
 struct Settings {
   uint8_t brightness;
@@ -42,6 +45,7 @@ void one_hour_has_passed() {
   OperatingHours::save(OperatingHours::load().value_or(0) + 1);
 }
 ```
+<!-- end snippet -->
 
 The template arguments of `Variable` are:
 

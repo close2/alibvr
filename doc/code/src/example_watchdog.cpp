@@ -3,7 +3,7 @@
 #include "ports.h"
 #include "watchdog.h"
 
-// «WATCHDOG_EX»
+// [watchdog_ex]
 using namespace alibvr;
 
 typedef PIN_C1 ErrorLed;
@@ -19,4 +19,4 @@ int main() {
     watchdog::reset();  // At least once every second.
   }
 }
-/*¤*/
+// [watchdog_ex]

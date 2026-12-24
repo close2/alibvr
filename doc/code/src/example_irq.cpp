@@ -6,12 +6,12 @@
 typedef PIN_C2 Led;
 typedef PIN_D2 Button;  // The pin of INT0
 
-// «IRQ_TASK»
+// [irq_task]
 void toggleLed() {
   Led::toggle();
 }
 ALIBVR_IRQ_TASK(INT0, toggleLed);
-/*¤*/
+// [irq_task]
 
 int main() {
   Led::DDR = alibvr::ports::DataDirection::Output;

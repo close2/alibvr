@@ -26,6 +26,7 @@ loops, `if`s and local variables.
 This converts between milliseconds and clock units.  With C++11 the constants
 in the first lines would have been separate recursive functions:
 
+<!-- snippet: src/clock.h cpp_scale -->
 ```C++
 template <uint64_t numerator, uint64_t denominator, Tick T>
 constexpr uint32_t _scale(T value) {
@@ -41,6 +42,7 @@ constexpr uint32_t _scale(T value) {
   }
 }
 ```
+<!-- end snippet -->
 
 `std::gcd` (the greatest common divisor) is an ordinary function with a loop
 inside.  At 8 MHz and a prescaler of 64 the factor is 8'000'000 / 64'000,
@@ -61,12 +63,14 @@ a 64 bit division in your program.
 `consteval` removes this doubt.  The compiler has to calculate the result or
 stop with an error:
 
+<!-- snippet: src/clock.h cpp_ms_to_units -->
 ```C++
 template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
 consteval uint32_t ms_to_units() {
   return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
 }
 ```
+<!-- end snippet -->
 
 This is the difference between the two versions, in a program which
 only writes the result into a register:
@@ -105,9 +109,11 @@ code.  Often.
 `constinit` guarantees it.  If the first value isn't a constant you get an
 error.  In contrast to `constexpr` the variable may be modified:
 
+<!-- snippet: src/clock.h cpp_inline_variable -->
 ```C++
 inline constinit uint8_t _overflows[7] = {};
 ```
+<!-- end snippet -->
 
 Those are the 7 bytes which count the overflows of `Timer0`.  An interrupt
 handler modifies them, so they can't be `constexpr`.
@@ -137,6 +143,7 @@ second function (or a second class) for the special case.
 
 `if constexpr` ignores the branch which isn't used:
 
+<!-- snippet: src/ports.h cpp_reg -->
 ```C++
 template <Port port, IOReg io>
 inline volatile uint8_t& _reg() {
@@ -155,6 +162,7 @@ inline volatile uint8_t& _reg() {
   }
 }
 ```
+<!-- end snippet -->
 
 This is one function, but `_reg<Port::B, IOReg::DDRx>()` only contains
 `return DDRB;`.
@@ -163,6 +171,7 @@ The old library had four separate implementations to read the clock, for
 `uint8_t`, `uint16_t`, `uint32_t` and `uint64_t`.  Three of them were written in
 assembler.  Now there is one:
 
+<!-- snippet: src/clock.h cpp_now -->
 ```C++
 template <Tick T>
 [[nodiscard]] inline T now() {
@@ -184,6 +193,7 @@ template <Tick T>
   }
 }
 ```
+<!-- end snippet -->
 
 For `uint8_t` the first branch is used and everything else doesn't exist.
 It doesn't even have to be correct:  `overflows[sizeof(T) - 1]` would be an
@@ -205,10 +215,12 @@ As functions like `duration_passed` are `constexpr`, they can be tested
 without an avr and without a simulator.  If one of those lines is wrong the
 program doesn't compile:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_static_assert -->
 ```C++
 static_assert(clock::ms_to_units<1000>() == 125'000);  // 8 MHz / 64
 static_assert(clock::duration_passed<uint8_t>(250, 4, 9));  // 250 → 4 are 10 units
 ```
+<!-- end snippet -->
 
 (`125'000` is the same as `125000`.  The `'` is ignored and allowed since
 C++14.)

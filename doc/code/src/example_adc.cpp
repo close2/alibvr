@@ -3,7 +3,7 @@
 #include "irqs.h"
 #include "adc.h"
 
-//«ADC_EX»
+// [adc_ex]
 typedef PIN_C2 Led;
 typedef PIN_ADC0 AnalogIn;
 
@@ -21,7 +21,7 @@ int main(void) {
   
   MyAdc::init();
   MyAdc::start_adc_8bit();
-/*¤*/
+// [adc_ex]
   
   
   for (;;);

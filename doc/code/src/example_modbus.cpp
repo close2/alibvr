@@ -2,7 +2,7 @@
 
 #include "modbus.h"
 
-// «MODBUS_EX»
+// [modbus_ex]
 using namespace alibvr;
 using namespace alibvr::modbus;
 
@@ -22,4 +22,4 @@ int main() {
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();
-/*¤*/
+// [modbus_ex]

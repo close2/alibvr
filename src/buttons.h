@@ -14,9 +14,7 @@
  *
  * @brief Buttons and keypads.
  *
- * ```
-+++BUTTON_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_button.cpp button_ex
  *
  * All pins are read every 5ms by a task.  No irqs are used, because the
  * contacts of a button bounce: a single press creates many short pulses.
@@ -42,7 +40,7 @@ namespace alibvr::buttons {
   typedef void (*Task)();
 
   /// @brief How the button is connected.
-  // «BUTTON_CONFIG[^  ,]»
+  // [button_config]
   enum class Connection : uint8_t {
     /// @brief Between pin and GND.  The internal pull up is used.
     ToGround,
@@ -70,7 +68,7 @@ namespace alibvr::buttons {
     /// @brief If not 0, on_long_press is executed again and again.
     uint16_t repeat_ms = 0;
   };
-  /*¤*/
+  // [button_config]
 
   consteval uint16_t _samples(uint16_t ms) {
     return ms <= sample_ms ? 1 : (ms + sample_ms - 1) / sample_ms;
@@ -174,7 +172,7 @@ namespace alibvr::buttons {
   struct Columns {};
 
   /// @brief All settings of a Matrix.
-  // «MATRIX_CONFIG[^  ,]»
+  // [matrix_config]
   struct MatrixConfig {
     /// @brief Executed if a button is pressed or released.
     void (*on_change)(uint8_t row, uint8_t column, bool is_pressed) = nullptr;
@@ -182,7 +180,7 @@ namespace alibvr::buttons {
     /// has been selected.  Increase it if the cables are long.
     uint8_t settle_us = 5;
   };
-  /*¤*/
+  // [matrix_config]
 
   template <MatrixConfig config, typename Rows, typename Columns>
   class Matrix;
@@ -232,7 +230,6 @@ namespace alibvr::buttons {
 
       // Counts all columns at the same time.  The counters of all columns
       // which haven't changed are set to 0.
-      // «VERTICAL_COUNTER[^      ,]»
       State& s = states[row];
       const uint8_t different = now ^ s.pressed;
       s.counter1 = (s.counter1 ^ s.counter0) & different;
@@ -240,7 +237,6 @@ namespace alibvr::buttons {
       // Those have counted from 3 to 0
       const uint8_t changed = different & ~(s.counter0 | s.counter1);
       s.pressed ^= changed;
-      /*¤*/
 
       if constexpr (internal::is_set<config.on_change>) {
         for (uint8_t column = 0, bit = 1; column < column_count; column++, bit <<= 1) {

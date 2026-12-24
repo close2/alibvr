@@ -19,9 +19,7 @@
  *
  * @brief Modbus slave (server) for the serial interface.
  *
- * ```
-+++MODBUS_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_modbus.cpp modbus_ex
  *
  * Supports RTU and ASCII with the functions 1 - 6, 15 and 16.
  *
@@ -42,7 +40,7 @@ namespace alibvr::modbus {
   enum class Protocol : uint8_t { Rtu, Ascii };
 
   /// @brief All settings.
-  // «MODBUS_CONFIG[^  ,]»
+  // [modbus_config]
   struct Config {
     /// @brief The address of this slave: 1 - 247
     uint8_t address = 1;
@@ -65,13 +63,13 @@ namespace alibvr::modbus {
     /// for everything else.
     uint16_t buffer = 256;
   };
-  /*¤*/
+  // [modbus_config]
 
   enum class Kind : uint8_t { Coil, DiscreteInput, Register, InputRegister };
 
   /// @brief The type and size of a variable or an array.  Count is 0 if it is
   /// a function.
-  // «CPP_VARIABLE[^  ,]»
+  // [cpp_variable]
   template <typename T>
   struct _Variable {
     typedef void type;
@@ -88,7 +86,7 @@ namespace alibvr::modbus {
     typedef T type;
     static constexpr uint16_t count = size;
   };
-  /*¤*/
+  // [cpp_variable]
 
   /**
    * @brief Connects addresses with a variable, an array or functions.
@@ -209,7 +207,7 @@ namespace alibvr::modbus {
 
     /// @brief Calls f with the Data and the index of an address.  Returns false
     /// if there is none.
-    // «CPP_FIND[^    ,]»
+    // [cpp_find]
     template <Kind kind>
     static bool find(uint16_t address, auto f) {
       return ([&] {
@@ -220,7 +218,7 @@ namespace alibvr::modbus {
         return false;
       }() || ...);
     }
-    /*¤*/
+    // [cpp_find]
 
     template <Kind kind, bool for_writing>
     static bool exist(uint16_t address, uint16_t count) {

@@ -14,12 +14,14 @@ somewhere inside of the implementation.  With C++11 there were two ways out:
 
 A concept is a named condition for template arguments:
 
+<!-- snippet: src/internal/meta.h cpp_tick_concept -->
 ```C++
 /// @brief The types which may be used for clock values.
 template <typename T>
 concept Tick = std::same_as<T, uint8_t> || std::same_as<T, uint16_t> ||
                std::same_as<T, uint32_t> || std::same_as<T, uint64_t>;
 ```
+<!-- end snippet -->
 
 It is used instead of `typename`:
 
@@ -38,6 +40,7 @@ T now();
 Every line is one condition.  If a line starts with another `requires`, it
 must not only compile, but also be `true`:
 
+<!-- snippet: src/ports.h cpp_pin_concept -->
 ```C++
 template <typename T>
 concept IsPin = requires {
@@ -45,11 +48,13 @@ concept IsPin = requires {
   requires T::bit < 8;
 };
 ```
+<!-- end snippet -->
 
 Read: T must have a constant `port` of type `Port`, and a `bit` which is less
 than 8.  All `PIN_*` types fulfill this.  You can use it for your own
 functions:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_concept_use -->
 ```C++
 template <ports::IsPin Pin>
 void pulse() {
@@ -57,16 +62,19 @@ void pulse() {
   Pin::PORT = 0;
 }
 ```
+<!-- end snippet -->
 
 `pulse<int>()` is an error which mentions `IsPin`.
 
 It is also possible to ask if something can be called.  An adc task is
 either `nullptr`, or something which can be called with a result:
 
+<!-- snippet: src/adc.h cpp_adc_task -->
 ```C++
 template <auto T>
 concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
 ```
+<!-- end snippet -->
 
 
 ### Functions which only exist sometimes
@@ -141,12 +149,14 @@ This calculates which bits of a register are used by a list of pins.  `Bits`
 are the pins, and the result for `PORTB` with `PIN_B1` and `PIN_B3` is
 `0b1010`:
 
+<!-- snippet: src/ports.h cpp_consteval_mask -->
 ```C++
 template <Port port>
 static consteval uint8_t port_mask() {
   return ((Bits::pin::port == port && Bits::pin::bit >= 0 ? _BV(Bits::pin::bit) : 0) | ... | 0);
 }
 ```
+<!-- end snippet -->
 
 The `| 0` at the end is needed for an empty list.
 
@@ -156,6 +166,7 @@ The `| 0` at the end is needed for an empty list.
 fold.  The overflow counter consists of 7 bytes.  The second byte must only be
 incremented if the first one has become 0, and so on:
 
+<!-- snippet: src/clock.h cpp_clock_irq -->
 ```C++
 template <unsigned... I>
 inline void _increment(std::index_sequence<I...>) {
@@ -168,6 +179,7 @@ inline void _overflow_irq_task() {
   _increment(std::make_index_sequence<sizeof(_overflows)>());
 }
 ```
+<!-- end snippet -->
 
 The compiler creates `++o[0] == 0 && ++o[1] == 0 && ...`.  In 255 of 256 cases
 only one byte is incremented.  (`(void)` tells the compiler that we don't care
@@ -193,6 +205,7 @@ inline void _exec_all(std::index_sequence<N...>) {  // N is 0, 1, 2, 3
 You will see this pair very often: a public function which creates the
 sequence, and an internal function which uses it.
 
+<!-- snippet: src/ports.h cpp_set_pins -->
 ```C++
 template <IOReg io, IsPin... Pins>
   requires (sizeof...(Pins) <= 8)
@@ -200,6 +213,7 @@ inline void set_pins(uint8_t value) {
   _set_pins<io, Pins...>(value, std::make_index_sequence<sizeof...(Pins)>());
 }
 ```
+<!-- end snippet -->
 
 
 ## Loops with constants
@@ -208,6 +222,7 @@ Sometimes one line per argument isn't enough.  A lambda can contain as much
 as you want, and is called immediately: `[&] { ... }()`.  Together with a fold
 expression it is a loop whose counter is a _constant_:
 
+<!-- snippet: src/ports.h cpp_fold_lambda -->
 ```C++
 template <Port port, unsigned... I>
 static uint8_t to_port(uint8_t value, std::index_sequence<I...>) {
@@ -222,6 +237,7 @@ static uint8_t to_port(uint8_t value, std::index_sequence<I...>) {
   return result;
 }
 ```
+<!-- end snippet -->
 
 `set_pins` has to move bits.  Bit 3 of your value might become bit 7 of the
 register, which means a shift by 4.  The avr can only shift by one bit per
@@ -273,6 +289,7 @@ If you need the type use `decltype(Task)`.  This is how `tasks.h` finds out
 which type of clock your task wants to have.  The primary template is empty and
 the specialisation "extracts" the types:
 
+<!-- snippet: src/tasks.h cpp_task_types -->
 ```C++
 template <typename F>
 struct _TaskTypes;
@@ -289,6 +306,7 @@ struct _TaskTypes<T (*)(C)> {
 template <auto F>
 concept Task = requires { typename _TaskTypes<decltype(+F)>::clock_t; };
 ```
+<!-- end snippet -->
 
 `decltype(+F)` is a trick:  `+` converts functions and lambdas to a function
 pointer.  Without it every lambda would have a different type.
@@ -300,6 +318,7 @@ The data of `modbus.h` may be `&variable`, `&array` or a function.  Specialisati
 out what it is.  The most special one which fits is used, and `requires` excludes
 pointers to functions from the second:
 
+<!-- snippet: src/modbus.h cpp_variable -->
 ```C++
 template <typename T>
 struct _Variable {
@@ -318,6 +337,7 @@ struct _Variable<T (*)[size]> {
   static constexpr uint16_t count = size;
 };
 ```
+<!-- end snippet -->
 
 
 ### Is there a function?
@@ -334,10 +354,12 @@ On an avr address 0 exists.  At this point gcc doesn't know the address, and ref
 to promise that it isn't 0.  Comparing types is always possible.  alibvr creates one
 type for the function and one for `nullptr`:
 
+<!-- snippet: src/internal/meta.h cpp_is_set -->
 ```C++
 template <auto f>
 inline constexpr bool is_set = !std::same_as<Constant<f>, Constant<decltype(f)(nullptr)>>;
 ```
+<!-- end snippet -->
 
 
 ## Structs as template arguments
@@ -357,6 +379,7 @@ object of a simple class.  (All members must be public, and of a type which coul
 be a template argument on its own.)  The second one is called _designated
 initializers_: members can be set by name.  All others get their default value.
 
+<!-- snippet: src/timers.h timer_config -->
 ```C++
 struct Config {
   Mode mode = Mode::Normal;
@@ -379,6 +402,7 @@ struct Config {
   Task task_overflow = nullptr;
 };
 ```
+<!-- end snippet -->
 
 ```C++
 typedef Timer<1, Config{
@@ -397,6 +421,7 @@ call, or is inlined.
 It also makes it easy to calculate something with all settings.  This is executed by
 the compiler, and returns two values:
 
+<!-- snippet: src/timers.h cpp_prescale -->
 ```C++
 template <uint8_t number>
 consteval _PrescaleAndTop _prescale_and_top(Config config) {
@@ -416,6 +441,7 @@ consteval _PrescaleAndTop _prescale_and_top(Config config) {
   return {};
 }
 ```
+<!-- end snippet -->
 
 
 ## Strings as template arguments
@@ -423,6 +449,7 @@ consteval _PrescaleAndTop _prescale_and_top(Config config) {
 A string literal still can't be a template argument.  But a class can, and it may
 have a constructor which copies the string:
 
+<!-- snippet: src/text.h cpp_literal -->
 ```C++
 template <unsigned size>
 struct Literal {
@@ -436,6 +463,7 @@ struct Literal {
 template <Literal text>
 inline constexpr auto _in_flash PROGMEM = text;
 ```
+<!-- end snippet -->
 
 `Literal<6>` contains the characters of "Hello" (and the 0 at the end).  `size` is
 found out by the compiler.  `_in_flash` is a variable with a template argument:
@@ -443,12 +471,14 @@ every text has its own.  If the same text is used twice, it is only stored once.
 
 The last step is an operator for literals.  You can choose the suffix:
 
+<!-- snippet: src/text.h cpp_flash_operator -->
 ```C++
 template <alibvr::text::Literal text>
 consteval alibvr::text::FlashString operator""_flash() {
   return {alibvr::text::_in_flash<text>.chars};
 }
 ```
+<!-- end snippet -->
 
 Now `"Hello"_flash` creates the variable `_in_flash<"Hello">` in the flash, and
 returns its address.  Everywhere, also in the middle of an expression.  The macro
@@ -462,11 +492,13 @@ type on its own, therefore `print` always chooses the correct version.
 C++11 already had functions with any number of arguments.  Together with a fold
 expression and `auto` they become short enough to be useful:
 
+<!-- snippet: src/uart.h cpp_print -->
 ```C++
 static void print(auto... values) requires (!has_source) {
   (alibvr::text::print<put>(values), ...);
 }
 ```
+<!-- end snippet -->
 
 `put` is the function which sends one character.  It is a
 [template argument](#auto-template-arguments) as well, so that the same code can be
@@ -478,6 +510,7 @@ used for an lcd.
 Which of your registers has the address, that was sent by the modbus master?  The list of
 data is a template argument.  `||` stops at the first lambda which returns `true`:
 
+<!-- snippet: src/modbus.h cpp_find -->
 ```C++
 template <Kind kind>
 static bool find(uint16_t address, auto f) {
@@ -490,6 +523,7 @@ static bool find(uint16_t address, auto f) {
   }() || ...);
 }
 ```
+<!-- end snippet -->
 
 `f` is a lambda with a template argument.  This is the only way to call it:
 `f.template operator()<Data>(index)`.
@@ -505,12 +539,14 @@ Lambdas exist since C++11.  Three things have changed:
 
 That's why a task doesn't need a name any longer:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_lambda_task -->
 ```C++
 ALIBVR_TASK([](uint16_t) -> uint16_t {
   Led::toggle();
   return clock::ms_to_units<300>();
 });
 ```
+<!-- end snippet -->
 
 It is exactly as big as a normal function (412 bytes flash and 11 bytes RAM for
 a program with one task).  This is only possible without a capture, i.e. with
@@ -530,6 +566,7 @@ low(PIN_SCL());
 A lambda which is called immediately is also useful to create a constant with
 more than one statement:
 
+<!-- snippet: doc/code/src/cpp20_examples.cpp ex_table -->
 ```C++
 constexpr std::array<uint8_t, 16> squares PROGMEM = [] {
   std::array<uint8_t, 16> table{};
@@ -537,6 +574,7 @@ constexpr std::array<uint8_t, 16> squares PROGMEM = [] {
   return table;
 }();
 ```
+<!-- end snippet -->
 
 The compiler executes the loop, and only the result is stored in the flash.
 (See [PROGMEM](standard_library.md#constants-are-stored-in-ram) for the reason

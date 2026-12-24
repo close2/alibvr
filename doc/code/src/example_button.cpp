@@ -2,7 +2,7 @@
 
 #include "buttons.h"
 
-// «BUTTON_EX»
+// [button_ex]
 using namespace alibvr;
 using namespace alibvr::buttons;
 
@@ -21,4 +21,4 @@ int main() {
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();
-/*¤*/
+// [button_ex]

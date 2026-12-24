@@ -20,9 +20,7 @@
  *
  * @brief The serial interface (USART0) in asynchronous mode.
  *
- * ```
-+++UART_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_uart.cpp uart_ex
  *
  * All settings are in a Config, which is a template argument.
  *
@@ -59,7 +57,7 @@ namespace alibvr::uart {
     BufferFull
   };
 
-  // «UART_CONFIG[^  ,]»
+  // [uart_config]
   struct Config {
     uint32_t baud = 9600;
 
@@ -90,7 +88,7 @@ namespace alibvr::uart {
     /// precision (in 1/1000).
     uint16_t max_baud_error = 25;
   };
-  /*¤*/
+  // [uart_config]
 
   struct _BaudRate {
     uint16_t ubrr;
@@ -164,7 +162,7 @@ namespace alibvr::uart {
       has_sent = true;
     }
 
-    // «CPP_OPTIONAL_UART[^    ,]»
+    // [cpp_optional_uart]
     static std::optional<uint8_t> receive() {
       // The order is important:  reading UDR0 changes UCSR0A.
       const uint8_t status = UCSR0A;
@@ -180,7 +178,7 @@ namespace alibvr::uart {
       }
       return c;
     }
-    /*¤*/
+    // [cpp_optional_uart]
 
     static void send_from_buffer() {
       if constexpr (has_source) {
@@ -302,11 +300,11 @@ namespace alibvr::uart {
      * Every argument is one of: `char`, `"text"`, `"text"_flash`, a number, or
      * `text::Hex(number)`.  uint8_t is a number.  Use write() to send bytes.
      **/
-    // «CPP_PRINT[^    ,]»
+    // [cpp_print]
     static void print(auto... values) requires (!has_source) {
       (alibvr::text::print<put>(values), ...);
     }
-    /*¤*/
+    // [cpp_print]
 
     /**
      * @brief Returns the next byte, or nothing if no byte has been received.

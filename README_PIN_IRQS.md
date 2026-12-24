@@ -2,6 +2,7 @@
 
 Execute a function as soon as an input changes:
 
+<!-- snippet: doc/code/src/example_pin_irq.cpp pin_irq_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::pin_irqs;
@@ -21,6 +22,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 Don't use this for buttons, because they bounce.  See
 [README_BUTTONS](README_BUTTONS.md).
@@ -37,6 +39,7 @@ There are two kinds of irqs:
 
 ## External
 
+<!-- snippet: src/pin_irqs.h pin_irq_edges -->
 ```C++
 enum class Edge : uint8_t {
   /// @brief The irq handler is executed again and again while the pin is low.
@@ -46,11 +49,13 @@ enum class Edge : uint8_t {
   Rising = 3
 };
 ```
+<!-- end snippet -->
 
 ## Change
 
 Any number of pins.  The irq handler has to find out what has changed:
 
+<!-- snippet: doc/code/src/pin_irq_examples.cpp pin_irq_change -->
 ```C++
 // The position of a rotary encoder, which is connected to C0 and C1.
 volatile int8_t position = 0;
@@ -72,6 +77,7 @@ void on_change() {
 typedef pin_irqs::Change<on_change, PIN_C0, PIN_C1> Encoder;
 ALIBVR_PIN_IRQ(Encoder);
 ```
+<!-- end snippet -->
 
 
 ## Rules

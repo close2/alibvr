@@ -14,9 +14,7 @@
  *
  * @brief Text displays with an HD44780 (or a compatible) controller.
  *
- * ```
-+++LCD_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_lcd.cpp lcd_ex
  *
  * Only the upper 4 data pins of the display are used.  R/W of the display must
  * be connected with GND: instead of asking the display if it is ready, the
@@ -34,12 +32,12 @@
 namespace alibvr::lcd {
 
   /// @brief The settings of the display.
-  // «LCD_CONFIG[^  ,]»
+  // [lcd_config]
   struct Config {
     uint8_t columns = 16;
     uint8_t rows = 2;
   };
-  /*¤*/
+  // [lcd_config]
 
   /// @brief The pins, which are connected to D7 - D4 of the display.
   template <alibvr::ports::IsPin D7, alibvr::ports::IsPin D6,

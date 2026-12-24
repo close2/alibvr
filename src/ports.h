@@ -28,8 +28,6 @@
  * Prefix names in the following graph with `PIN_` to get
  * provided `typedef`s.  Example: `B5` becomes `PIN_B5`, `8` becomes `PIN_8`
  * 
- * «PORT_TYPEDEFS[^ \* ,]»
- * 
  * ```
  *                                  ┏━u━┓
  *                      C6    DIP_1 ┃   ┃ DIP_28   19   C5   ADC5   SCL
@@ -48,7 +46,6 @@
  * ICP1    CLK0     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A
  *                                  ┗━━━┛
  * ```
- * ¤
  **/
 
 
@@ -114,7 +111,7 @@ namespace alibvr::ports {
   /**
    * @brief Returns a reference to one of the 9 registers.
    **/
-  // «CPP_REG[^  ,]»
+  // [cpp_reg]
   template <Port port, IOReg io>
   inline volatile uint8_t& _reg() {
     if constexpr (io == IOReg::DDRx) {
@@ -131,7 +128,7 @@ namespace alibvr::ports {
       else return PIND;
     }
   }
-  /*¤*/
+  // [cpp_reg]
   
   
   /**
@@ -144,7 +141,6 @@ namespace alibvr::ports {
    * Operators for enum DataDirection and enum PullUp only exist, when they
    * make sense for the register.
    **/
-  // «CPP_IOBIT[^  ,]»
   template <Port port, int8_t bit, IOReg io>
   struct _IoBit {
     static_assert(bit >= 0 && bit < 8, "PIN_UNUSED can't be read or written.");
@@ -194,7 +190,6 @@ namespace alibvr::ports {
     constexpr _IoBit() = default;
     _IoBit(const _IoBit&) = delete;
   };
-  /*¤*/
   
   
   /**
@@ -212,10 +207,10 @@ namespace alibvr::ports {
    * Using those static members (#DDR, #PORT or #PIN) liberates you from
    * writing bit operations.  If your pin is for instance B2, a typical
    * way to  set the DDR value of the pin to 0 would have been:
-   * `+++DDRB+++`
+   * `DDRB &= ~(_BV(2));`
    * 
    * The exact same thing may now be done by writing:
-   * `+++PIN_B2+++`
+   * `PIN_B2::DDR = 0;`
    * 
    * When using the enums #DataDirection or #PullUp the compiler
    * verifies that the enum is used for the correct register.
@@ -252,9 +247,9 @@ namespace alibvr::ports {
     /// 
     /// Examples:
     ///
-    /// * `+++PIN_DDR_Ex1+++`
-    /// * `+++PIN_DDR_Ex2+++`
-    /// * `+++PIN_DDR_Ex3+++`
+    /// * `PIN_C3::DDR = DataDirection::Input;`
+    /// * `bool currentDDR = PIN_C3::DDR;`
+    /// * `DataDirection currentDDR2 = PIN_C3::DDR;`
     static constexpr _IoBit<p, b, IOReg::DDRx> DDR{};
     
     /// @brief Simplified access to the PORT value of this pin.
@@ -267,10 +262,10 @@ namespace alibvr::ports {
     ///
     /// Examples:
     ///
-    /// * `+++PIN_PORT_Ex1+++`
-    /// * `+++PIN_PORT_Ex2+++`
-    /// * `+++PIN_PORT_Ex3+++`
-    /// * `+++PIN_PORT_Ex4+++`
+    /// * `PIN_ADC4::PORT = 1;`
+    /// * `bool currentPort = PIN_ADC4::PORT;`
+    /// * `PullUp currentPullUp = PIN_ADC4::PORT;`
+    /// * `PIN_C3::PORT = PullUp::HighZ;`
     static constexpr _IoBit<p, b, IOReg::PORTx> PORT{};
     
     /// @brief Simplified access to the PIN value of this pin.
@@ -280,8 +275,8 @@ namespace alibvr::ports {
     ///
     /// Examples:
     ///
-    /// * `+++PIN_PIN_Ex1+++`
-    /// * `+++PIN_PIN_Ex2+++`
+    /// * `PIN_C3::PIN = 1; // equivalent to: PIN_C3::PORT = ! PIN_C3::PORT;`
+    /// * `bool input = PIN_C3::PIN;`
     static constexpr _IoBit<p, b, IOReg::PINx> PIN{};
     
     /// @brief Equivalent to `DDR = dd;`.
@@ -457,13 +452,13 @@ typedef PIN_DIP_13 PIN_D7;
 namespace alibvr::ports {
   
   /// @brief Every type with a `port` and a `bit`.  I.e. all PIN_* `typedef`s.
-  // «CPP_PIN_CONCEPT[^  ,]»
+  // [cpp_pin_concept]
   template <typename T>
   concept IsPin = requires {
     requires std::same_as<decltype(T::port), const Port>;
     requires T::bit < 8;
   };
-  /*¤*/
+  // [cpp_pin_concept]
   
   /**
    * @brief Connects a pin with a bit of a value.  See set_bits() and
@@ -489,12 +484,12 @@ namespace alibvr::ports {
   template <typename... Bits>
   struct _Mapping {
     /// @brief The bits of the port register, which are used.
-    // «CPP_CONSTEVAL_MASK[^    ,]»
+    // [cpp_consteval_mask]
     template <Port port>
     static consteval uint8_t port_mask() {
       return ((Bits::pin::port == port && Bits::pin::bit >= 0 ? _BV(Bits::pin::bit) : 0) | ... | 0);
     }
-    /*¤*/
+    // [cpp_consteval_mask]
     
     /// @brief The bits of the value, which must be shifted by `distance`.
     template <Port port, int8_t distance>
@@ -514,7 +509,7 @@ namespace alibvr::ports {
     
     static constexpr std::make_index_sequence<15> all_distances{};  // -7 to 7
     
-    // «CPP_FOLD_LAMBDA[^    ,]»
+    // [cpp_fold_lambda]
     template <Port port, unsigned... I>
     static uint8_t to_port(uint8_t value, std::index_sequence<I...>) {
       uint8_t result = 0;
@@ -527,7 +522,7 @@ namespace alibvr::ports {
       }(), ...);
       return result;
     }
-    /*¤*/
+    // [cpp_fold_lambda]
     
     template <Port port, unsigned... I>
     static uint8_t from_port(uint8_t reg, std::index_sequence<I...>) {
@@ -581,7 +576,6 @@ namespace alibvr::ports {
    * @tparam io The register: IOReg::DDRx, IOReg::PORTx or IOReg::PINx.
    * @tparam Bits A list of Bit<pin, position in value>.
    **/
-  // «CPP_SET_BITS[^  ,]»
   template <IOReg io, typename... Bits>
   inline void set_bits(uint8_t value) {
     typedef _Mapping<Bits...> Mapping;
@@ -589,7 +583,6 @@ namespace alibvr::ports {
     Mapping::template write<Port::C, io>(value);
     Mapping::template write<Port::D, io>(value);
   }
-  /*¤*/
   
   /**
    * @brief Reads pins and returns them as bits in a value.
@@ -629,13 +622,13 @@ namespace alibvr::ports {
    * 
    * See set_bits() for more details.
    **/
-  // «CPP_SET_PINS[^  ,]»
+  // [cpp_set_pins]
   template <IOReg io, IsPin... Pins>
     requires (sizeof...(Pins) <= 8)
   inline void set_pins(uint8_t value) {
     _set_pins<io, Pins...>(value, std::make_index_sequence<sizeof...(Pins)>());
   }
-  /*¤*/
+  // [cpp_set_pins]
   
   /**
    * @brief Reads pins and returns them as the lowest bits of a value.

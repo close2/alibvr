@@ -2,6 +2,7 @@
 
 Sends bytes with cheap 433 MHz modules:
 
+<!-- snippet: doc/code/src/example_pulse_uart.cpp pulse_uart_ex -->
 ```C++
 using namespace alibvr;
 
@@ -24,6 +25,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 A normal uart doesn't work with those modules.  They only transmit _changes_, and
 distort the length of pulses.  This protocol only uses the time between two rising
@@ -49,6 +51,7 @@ The idea is from [Roman Black](http://www.romanblack.com/RF/cheapRFmodules.htm).
 
 The transmitter:
 
+<!-- snippet: src/pulse_uart.h pulse_uart_tx_config -->
 ```C++
 struct TxConfig {
   /// @brief The duration of a 0.  Must be the same for both sides.
@@ -57,6 +60,7 @@ struct TxConfig {
   bool inverted = false;
 };
 ```
+<!-- end snippet -->
 
 It waits until everything has been sent.  `write(byte)` sends one byte, `print(...)`
 accepts the same arguments as [`Uart::print`](README_UART.md#sending).
@@ -64,6 +68,7 @@ accepts the same arguments as [`Uart::print`](README_UART.md#sending).
 The receiver uses a [pin change irq](README_PIN_IRQS.md#change), and must be registered
 with `ALIBVR_PULSE_UART`:
 
+<!-- snippet: src/pulse_uart.h pulse_uart_rx_config -->
 ```C++
 struct RxConfig {
   uint16_t zero_us = 1000;
@@ -75,6 +80,7 @@ struct RxConfig {
   void (*rx_task)(uint8_t) = nullptr;
 };
 ```
+<!-- end snippet -->
 
 
 ## Rules

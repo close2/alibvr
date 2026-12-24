@@ -2,7 +2,7 @@
 
 #include "pulse_uart.h"
 
-// «PULSE_UART_EX»
+// [pulse_uart_ex]
 using namespace alibvr;
 
 typedef PIN_C1 Led;
@@ -23,4 +23,4 @@ int main() {
   }
 }
 ALIBVR_IRQS();
-/*¤*/
+// [pulse_uart_ex]

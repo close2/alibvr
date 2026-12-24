@@ -16,9 +16,7 @@
  *
  * @brief Execute a function when an input changes.
  *
- * ```
-+++PIN_IRQ_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_pin_irq.cpp pin_irq_ex
  *
  * There are two kinds of irqs:
  *
@@ -39,7 +37,7 @@
 namespace alibvr::pin_irqs {
 
   /// @brief The condition for an External irq.  The values are written to ISCxx.
-  // «PIN_IRQ_EDGES[^  ,]»
+  // [pin_irq_edges]
   enum class Edge : uint8_t {
     /// @brief The irq handler is executed again and again while the pin is low.
     Low = 0,
@@ -47,7 +45,7 @@ namespace alibvr::pin_irqs {
     Falling = 2,
     Rising = 3
   };
-  /*¤*/
+  // [pin_irq_edges]
 
   typedef void (*Task)();
 

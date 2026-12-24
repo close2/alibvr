@@ -8,7 +8,7 @@ typedef PIN_C1 Led;
 typedef PIN_C3 LedButton;
 typedef PIN_INT0 Button;
 
-// «SLEEP_EX»
+// [sleep_ex]
 ALIBVR_SLEEP_IF_IDLE();
 
 uint32_t blink(uint32_t) {
@@ -30,7 +30,7 @@ void on_button(uint8_t) {
   }
 }
 ALIBVR_TASK(on_button);
-/*¤*/
+// [sleep_ex]
 
 int main() {
   Led::DDR = alibvr::ports::DataDirection::Output;

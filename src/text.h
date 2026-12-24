@@ -13,9 +13,7 @@
  *
  * Used by everything which can print text.  For instance uart::Uart::print().
  *
- * ```
-+++UART_PRINT[^, * ]+++
- * ```
+ * @snippet{trimleft} uart_examples.cpp uart_print
  *
  * Normal strings ("...") are copied to RAM when the avr starts.  Add _flash
  * to keep a string in the flash: `"Hello"_flash`
@@ -29,7 +27,7 @@ namespace alibvr::text {
   };
 
   /// @brief A string which can be used as template argument.
-  // «CPP_LITERAL[^  ,]»
+  // [cpp_literal]
   template <unsigned size>
   struct Literal {
     char chars[size] = {};
@@ -41,7 +39,7 @@ namespace alibvr::text {
 
   template <Literal text>
   inline constexpr auto _in_flash PROGMEM = text;
-  /*¤*/
+  // [cpp_literal]
 
   /// @brief Prints a number in hexadecimal notation.  `Hex(uint8_t(10))` is "0A"
   template <typename T>
@@ -107,9 +105,9 @@ namespace alibvr::text {
 }
 
 /// @brief `"Hello"_flash` is a string which doesn't need any RAM.
-// «CPP_FLASH_OPERATOR»
+// [cpp_flash_operator]
 template <alibvr::text::Literal text>
 consteval alibvr::text::FlashString operator""_flash() {
   return {alibvr::text::_in_flash<text>.chars};
 }
-/*¤*/
+// [cpp_flash_operator]

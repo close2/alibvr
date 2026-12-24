@@ -16,9 +16,7 @@
  *
  * @brief Controls up to 8 servos with Timer1.
  *
- * ```
-+++SERVO_EX[^, * ]+++
- * ```
+ * @snippet{trimleft} example_servo.cpp servo_ex
  *
  * The pins are switched by an irq handler, one after the other:
  *
@@ -42,7 +40,7 @@
  **/
 namespace alibvr::servo {
 
-  // «SERVO_CONFIG[^  ,]»
+  // [servo_config]
   struct Config {
     /// @brief The time between two pulses of the same servo.
     uint16_t period_us = 20000;
@@ -51,7 +49,7 @@ namespace alibvr::servo {
     uint16_t min_us = 500;
     uint16_t max_us = 2400;
   };
-  /*¤*/
+  // [servo_config]
 
   /**
    * @brief All servos.  Has only static functions.

@@ -34,9 +34,11 @@ Since C++17 variables may be `inline`.  Similar to functions this doesn't
 mean that something is inlined, but: "there may be more than one definition,
 they are all the same, use one of them".
 
+<!-- snippet: src/clock.h cpp_inline_variable -->
 ```C++
 inline constinit uint8_t _overflows[7] = {};
 ```
+<!-- end snippet -->
 
 Those are the possible combinations:
 
@@ -61,9 +63,11 @@ constexpr uint8_t A::bit;  // C++11: undefined reference to A::bit, if you forge
 Other static members need the keyword.  This is the complete memory management
 of `Static_Buffer`:
 
+<!-- snippet: src/buffer.h cpp_constinit -->
 ```C++
 static inline constinit Buffer<buffer_size, UseMarkers, OverwriteIfFull> buffer;
 ```
+<!-- end snippet -->
 
 
 ## Nested namespaces
@@ -102,6 +106,7 @@ error message for this mistake!
 
 An anonymous namespace creates names which are only valid in one `.cpp` file:
 
+<!-- snippet: src/internal/meta.h cpp_here -->
 ```C++
 namespace alibvr::internal {
   namespace {
@@ -114,6 +119,7 @@ namespace alibvr::internal {
   }
 }
 ```
+<!-- end snippet -->
 
 `_Slot<here, 0>` is therefore a different type in every file.
 

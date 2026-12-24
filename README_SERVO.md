@@ -2,6 +2,7 @@
 
 Up to 8 servos with `Timer1`:
 
+<!-- snippet: doc/code/src/example_servo.cpp servo_ex -->
 ```C++
 using namespace alibvr;
 
@@ -23,6 +24,7 @@ int main() {
 }
 ALIBVR_IRQS();
 ```
+<!-- end snippet -->
 
 `set<Pin>(us)` sets the length of the pulse.  1500 is the center.  Most servos accept
 1000 - 2000, many 500 - 2400.  `set<Pin>(0)` stops the pulses, and the servo doesn't
@@ -31,6 +33,7 @@ hold its position any longer.  This is also the state after `init()`.
 If the number is calculated by your program use `set(number, us)`.  0 is the first
 servo in the list.
 
+<!-- snippet: src/servo.h servo_config -->
 ```C++
 struct Config {
   /// @brief The time between two pulses of the same servo.
@@ -41,6 +44,7 @@ struct Config {
   uint16_t max_us = 2400;
 };
 ```
+<!-- end snippet -->
 
 
 ## How precise is it?

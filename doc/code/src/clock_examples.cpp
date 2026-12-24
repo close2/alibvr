@@ -20,7 +20,6 @@ int main(void) {
   {
 #   pragma GCC diagnostic push
 #   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    // «CLOCK_DIFF[^    ,]»
     uint8_t prev = Clock;
     _delay_ms(2);
 
@@ -32,7 +31,6 @@ int main(void) {
     // Try not to use units_to_ms for variable values.
     // If possible convert a const value:
     uint8_t expected = ms_to_units<2>();
-    /*¤*/
 #   pragma GCC diagnostic pop
   
     // make gcc happy
@@ -45,16 +43,16 @@ int main(void) {
   }
   
   
-  // «CLOCK_BASIC[^  ,]»
+  // [clock_basic]
   uint16_t previous = Clock;
   while(!duration_passed(previous, ms_to_units<5000>()));
-  /*¤*/
+  // [clock_basic]
   
   // don't give the compiler a chance to optimize this away.
   uint8_t userMs = 8 + Led::PIN;
   uint8_t userUs = 8 + WarnLed::PIN;
   
-  // «CLOCK_CONVERSION[^  ,]»
+  // [clock_conversion]
   // If the type is too small the compiler will warn us.
   const uint16_t durationInUnits = ms_to_units<300>();
   const uint8_t duration2InUnits = us_to_units<1500>();
@@ -66,8 +64,8 @@ int main(void) {
   uint16_t clockEnd = Clock;
   uint16_t measured = clockEnd - clockStart;
   
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+  #pragma GCC diagnostic push
+  #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
   uint8_t measuredTimeInMs = units_to_ms(measured);
   uint8_t measuredTimeInUs = units_to_us(measured);
   
@@ -76,8 +74,8 @@ int main(void) {
   // using the deprecated function is perfectly fine.
   uint32_t userMsToUnits = ms_to_units(userMs); // userMs might come from rs232
   uint32_t userUsToUnits = us_to_units(userUs); // userUs might come from rs232
-#pragma GCC diagnostic pop
-  /*¤*/
+  #pragma GCC diagnostic pop
+  // [clock_conversion]
   
   static_assert(duration2InUnits < durationInUnits, "1.5 ms should be smaller than 300ms");
   static_assert(durationConvToMs < durationConvToUs, "10000 units in µs must be > than 50 units in ms");
@@ -98,23 +96,23 @@ int main(void) {
   previous = Clock;
   while(!duration_passed(previous, userUsToUnits));
   
-  // «CLOCK_REACHED1[^  ,]»
+  // [clock_reached1]
   uint16_t target_clock = now<uint16_t>() + ms_to_units<1000>();
   while (!clock_reached(target_clock)) {}
-  /*¤*/
+  // [clock_reached1]
   
-  // «CLOCK_REACHED2[^  ,]»
+  // [clock_reached2]
   uint16_t previous_clock = Clock;
   uint16_t next_clock = previous_clock + ms_to_units<3000>();
   while (!clock_reached(now<uint16_t>(), previous_clock, next_clock)) {}
-  /*¤*/
+  // [clock_reached2]
   
-  /*«CLOCK_REACHED_UINT16»*/uint16_t target = now<uint16_t>() + ms_to_units<1800>();/*¤*/
+  uint16_t target = now<uint16_t>() + ms_to_units<1800>();
   
   // use target
   if (target == 0xFFFF) target = 0;
   
-  // «CLOCK_DURATION[^  ,]»
+  // [clock_duration]
   previous = Clock;
   while(!duration_passed(previous, ms_to_units<5000>()));
   
@@ -133,7 +131,7 @@ int main(void) {
       previous = Clock;
     }
   }
-  /*¤*/
+  // [clock_duration]
   
   return 0;
 }

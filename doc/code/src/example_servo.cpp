@@ -3,7 +3,7 @@
 #include "servo.h"
 #include "tasks.h"
 
-// «SERVO_EX»
+// [servo_ex]
 using namespace alibvr;
 
 typedef servo::Servos<servo::Config{}, PIN_D4, PIN_D7, PIN_B0> Servos;
@@ -23,4 +23,4 @@ int main() {
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();
-/*¤*/
+// [servo_ex]

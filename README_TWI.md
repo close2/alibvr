@@ -1,5 +1,6 @@
 # TWI / I2C
 
+<!-- snippet: doc/code/src/example_twi.cpp twi_ex -->
 ```C++
 using namespace alibvr;
 
@@ -20,6 +21,7 @@ int main() {
   }
 }
 ```
+<!-- end snippet -->
 
 "Two wire interface" is the name Atmel uses for I2C.  All devices are connected
 with the same two pins: `PIN_SDA` (18, C4) and `PIN_SCL` (19, C5).  Both need a
@@ -29,6 +31,7 @@ pull up resistor.  The internal ones are often good enough for short cables and
 
 ## Settings
 
+<!-- snippet: src/twi.h twi_config -->
 ```C++
 struct Config {
   /// @brief In Hz.  Usually 100000 or 400000.  The real frequency is never
@@ -44,6 +47,7 @@ struct Config {
   uint16_t timeout_us = 5000;
 };
 ```
+<!-- end snippet -->
 
 The highest possible frequency is F_CPU / 16: an avr with 1 MHz can't reach
 100 kHz.
@@ -59,6 +63,7 @@ This is nearly every sensor.  `Device<Bus, address>` has the functions:
 * `read_registers(first, bytes)` fills an array.
 * `is_present()`
 
+<!-- snippet: doc/code/src/twi_examples.cpp twi_write -->
 ```C++
 typedef twi::Master<twi::Config{.frequency = 400000}> Bus;
 typedef twi::Device<Bus, 0x68> Rtc;  // A clock (DS1307)
@@ -72,6 +77,7 @@ bool read_time(uint8_t (&seconds_minutes_hours)[3]) {
   return Rtc::read_registers(0, seconds_minutes_hours) == twi::Result::Ok;
 }
 ```
+<!-- end snippet -->
 
 If a register has more than one byte, most devices send the most significant byte
 first.  For all others use `Device<Bus, address, std::endian::little>`.
@@ -80,6 +86,7 @@ first.  For all others use `Device<Bus, address, std::endian::little>`.
 (one for reading and one for writing) or one above 0x7F, divide it by 2.  Or look
 for all devices:
 
+<!-- snippet: doc/code/src/twi_examples.cpp twi_scan -->
 ```C++
 void print_all_devices() {
   for (uint8_t address = 0x08; address < 0x78; address++) {
@@ -87,6 +94,7 @@ void print_all_devices() {
   }
 }
 ```
+<!-- end snippet -->
 
 
 ## Everything else
@@ -94,6 +102,7 @@ void print_all_devices() {
 `Bus::write(address, bytes)`, `Bus::read(address, bytes)` and
 `Bus::write_read(address, tx, rx)` transfer any number of bytes:
 
+<!-- snippet: doc/code/src/twi_examples.cpp twi_raw -->
 ```C++
 // An eeprom with 16 bit addresses.
 std::optional<uint8_t> read_eeprom(uint16_t address) {
@@ -103,6 +112,7 @@ std::optional<uint8_t> read_eeprom(uint16_t address) {
   return rx[0];
 }
 ```
+<!-- end snippet -->
 
 
 ## Errors
@@ -110,6 +120,7 @@ std::optional<uint8_t> read_eeprom(uint16_t address) {
 All functions wait until they are finished, and return a `Result`.  The compiler
 warns if you ignore it.
 
+<!-- snippet: src/twi.h twi_result -->
 ```C++
 enum class [[nodiscard]] Result : uint8_t {
   Ok,
@@ -123,6 +134,7 @@ enum class [[nodiscard]] Result : uint8_t {
   Timeout
 };
 ```
+<!-- end snippet -->
 
 None of the functions waits forever.  After a timeout the bus is freed with
 `recover()`:  if the avr is restarted in the middle of a transfer, the device
@@ -132,6 +144,7 @@ until somebody turns off the power.
 
 ## The avr as slave
 
+<!-- snippet: doc/code/src/twi_examples.cpp twi_slave -->
 ```C++
 // Behaves like a sensor with 8 registers.
 volatile uint8_t registers[8];
@@ -150,9 +163,11 @@ typedef twi::Slave<twi::SlaveConfig{
 }> Slave;
 ALIBVR_TWI_SLAVE(Slave);
 ```
+<!-- end snippet -->
 
 All functions are executed in the irq handler:
 
+<!-- snippet: src/twi.h twi_slave_config -->
 ```C++
 struct SlaveConfig {
   uint8_t address = 0;
@@ -171,6 +186,7 @@ struct SlaveConfig {
   void (*on_stop)() = nullptr;
 };
 ```
+<!-- end snippet -->
 
 The master automatically waits until the irq handler has finished.  There are no
 problems if your program disables irqs for a short time.

@@ -4,7 +4,7 @@
 
 using namespace alibvr;
 
-// «PIN_IRQ_CHANGE»
+// [pin_irq_change]
 // The position of a rotary encoder, which is connected to C0 and C1.
 volatile int8_t position = 0;
 
@@ -24,7 +24,7 @@ void on_change() {
 
 typedef pin_irqs::Change<on_change, PIN_C0, PIN_C1> Encoder;
 ALIBVR_PIN_IRQ(Encoder);
-/*¤*/
+// [pin_irq_change]
 
 int main() {
   PIN_C0::setToInput(ports::PullUp::On);

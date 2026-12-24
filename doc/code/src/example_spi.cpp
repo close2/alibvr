@@ -2,7 +2,7 @@
 
 #include "spi.h"
 
-// «SPI_EX»
+// [spi_ex]
 using namespace alibvr;
 using namespace alibvr::spi;
 
@@ -22,4 +22,4 @@ int main() {
   Adc::init();
   for (;;) PIN_C1::PORT = read_adc(0) > 2047;
 }
-/*¤*/
+// [spi_ex]

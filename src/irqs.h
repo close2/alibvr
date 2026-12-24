@@ -12,9 +12,7 @@
  *
  * @brief Register functions which are executed when an interrupt occurs.
  *
- * ```
-+++IRQ_TASK[^, * ]+++
- * ```
+ * @snippet{trimleft} example_irq.cpp irq_task
  *
  * It is possible to register more than one irq task for the same irq.
  * They are executed in the order of their registration.
@@ -183,7 +181,7 @@ namespace alibvr::irqs {
 #pragma GCC diagnostic push
   // gcc wants handlers to be called __vector_*.  See the asm code below.
 #pragma GCC diagnostic ignored "-Wmisspelled-isr"
-  // «CPP_VECTOR[^  ,]»
+  // [cpp_vector]
   template <Irq irq, typename... Slots>
   struct _Vector {
     [[gnu::signal, gnu::used]] static void handler() {
@@ -199,7 +197,7 @@ namespace alibvr::irqs {
       (_exec<irq, Slots>(), ...);
     }
   };
-  /*¤*/
+  // [cpp_vector]
 #pragma GCC diagnostic pop
 
   // Mentioning the handler is enough for the compiler to generate it.

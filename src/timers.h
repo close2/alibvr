@@ -17,9 +17,7 @@
  *
  * @brief Timers and pwm.
  *
- * ```
-+++TIMER_EX_PWM[^, * ]+++
- * ```
+ * @snippet{trimleft} example_pwm.cpp timer_ex_pwm
  *
  * All settings are in a Config, which is a template argument.  Only list
  * the settings you want to change.
@@ -50,7 +48,7 @@ namespace alibvr::timers {
   /// @brief Export of `alibvr::internal::clock_select::ClockSelect`
   typedef alibvr::internal::clock_select::ClockSelect ClockSelect;
 
-  // «TIMER_MODES[^  ,]»
+  // [timer_modes]
   enum class Mode : uint8_t {
     /// @brief Counts from 0 to the maximum, and starts again.
     Normal,
@@ -66,11 +64,11 @@ namespace alibvr::timers {
     /// while the timer is running.  Only Timer1.
     PhaseAndFrequencyCorrectPwm
   };
-  /*¤*/
+  // [timer_modes]
 
   /// @brief What happens with the pin of a unit.  The values are written to
   /// the COMnx bits.
-  // «TIMER_OUTPUTS[^  ,]»
+  // [timer_outputs]
   enum class Output : uint8_t {
     Disconnected = 0,
     // Normal and Ctc:
@@ -81,7 +79,7 @@ namespace alibvr::timers {
     NonInverting = 2,  // set(max) is always on
     Inverting = 3      // set(max) is always off
   };
-  /*¤*/
+  // [timer_outputs]
 
   typedef void (*Task)();
 
@@ -90,7 +88,7 @@ namespace alibvr::timers {
    *
    * Either choose a frequency, or prescale and top.
    **/
-  // «TIMER_CONFIG[^  ,]»
+  // [timer_config]
   struct Config {
     Mode mode = Mode::Normal;
 
@@ -111,7 +109,7 @@ namespace alibvr::timers {
     /// @brief Executed in the irq handler if the counter overflows.
     Task task_overflow = nullptr;
   };
-  /*¤*/
+  // [timer_config]
 
   /// @brief The registers of a timer.
   template <uint8_t number>
@@ -193,7 +191,7 @@ namespace alibvr::timers {
 
   /// @brief Chooses the smallest possible prescale, because it has the best
   /// resolution.
-  // «CPP_PRESCALE[^  ,]»
+  // [cpp_prescale]
   template <uint8_t number>
   consteval _PrescaleAndTop _prescale_and_top(Config config) {
     constexpr uint32_t max = std::numeric_limits<typename _Hardware<number>::value_t>::max();
@@ -211,7 +209,7 @@ namespace alibvr::timers {
     }
     return {};
   }
-  /*¤*/
+  // [cpp_prescale]
 
   /**
    * @brief A timer.  Has only static functions.
@@ -219,11 +217,9 @@ namespace alibvr::timers {
    * @tparam number 0, 1 or 2
    * @tparam config The settings.  See Config.
    **/
-  // «CPP_TIMER[^  ,]»
   template <uint8_t number, Config config>
     requires (number <= 2)
   class Timer {
-    /*¤*/
     typedef _Hardware<number> Hw;
     static constexpr _PrescaleAndTop calculated = _prescale_and_top<number>(config);
 

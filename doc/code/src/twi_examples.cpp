@@ -5,7 +5,7 @@
 
 using namespace alibvr;
 
-// «TWI_WRITE»
+// [twi_write]
 typedef twi::Master<twi::Config{.frequency = 400000}> Bus;
 typedef twi::Device<Bus, 0x68> Rtc;  // A clock (DS1307)
 
@@ -17,9 +17,9 @@ twi::Result start_clock() {
 bool read_time(uint8_t (&seconds_minutes_hours)[3]) {
   return Rtc::read_registers(0, seconds_minutes_hours) == twi::Result::Ok;
 }
-/*¤*/
+// [twi_write]
 
-// «TWI_RAW»
+// [twi_raw]
 // An eeprom with 16 bit addresses.
 std::optional<uint8_t> read_eeprom(uint16_t address) {
   const uint8_t tx[] = {uint8_t(address >> 8), uint8_t(address)};
@@ -27,19 +27,19 @@ std::optional<uint8_t> read_eeprom(uint16_t address) {
   if (Bus::write_read(0x50, tx, rx) != twi::Result::Ok) return {};
   return rx[0];
 }
-/*¤*/
+// [twi_raw]
 
 typedef uart::Uart<uart::Config{}> Serial;
 
-// «TWI_SCAN»
+// [twi_scan]
 void print_all_devices() {
   for (uint8_t address = 0x08; address < 0x78; address++) {
     if (Bus::is_present(address)) Serial::print(text::Hex(address), "\r\n");
   }
 }
-/*¤*/
+// [twi_scan]
 
-// «TWI_SLAVE»
+// [twi_slave]
 // Behaves like a sensor with 8 registers.
 volatile uint8_t registers[8];
 uint8_t number;  // The register which is used next
@@ -56,7 +56,7 @@ typedef twi::Slave<twi::SlaveConfig{
   .on_request = []() -> uint8_t { return registers[number++ % 8]; }
 }> Slave;
 ALIBVR_TWI_SLAVE(Slave);
-/*¤*/
+// [twi_slave]
 
 int main() {
   Bus::init();

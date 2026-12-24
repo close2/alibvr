@@ -19,13 +19,13 @@ void initPorts() {
 
 static volatile uint8_t button_pressed = 0;
 
-// «ONE_SEC_TASK»
+// [one_sec_task]
 uint32_t toggleLed(uint32_t) {
   Led::toggle();
   return alibvr::clock::ms_to_units<1000>();
 }
 ALIBVR_TASK(toggleLed);
-/*¤*/
+// [one_sec_task]
 
 
 uint16_t toggleLed1(uint16_t) {
@@ -34,13 +34,13 @@ uint16_t toggleLed1(uint16_t) {
 }
 ALIBVR_TASK(toggleLed1);
 
-// «SIMPLE_TASK»
+// [simple_task]
 uint8_t toggleLed2(uint8_t) {
   Led2::toggle();
   return alibvr::clock::us_to_units<700>();
 }
 ALIBVR_TASK(toggleLed2);
-/*¤*/
+// [simple_task]
 
 // Think of toggleLedButton as the second part of an irq action.
 // The irq handler would only set the button_pressed flag.
@@ -54,11 +54,13 @@ ALIBVR_TASK(toggleLedButton);
 
 int main(void) {
   initPorts();
+  // [main_loop]
   for(;;) {
-    /* «TASK_EXEC_COMMAND» */ALIBVR_EXEC_TASKS()/*¤*/;
+    ALIBVR_EXEC_TASKS();
   }
+  // [main_loop]
 }
 
-// «TASK_REGISTER_IRQS»
+// [task_register_irqs]
 ALIBVR_IRQS();
-/*¤*/
+// [task_register_irqs]

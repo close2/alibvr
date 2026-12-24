@@ -1,5 +1,6 @@
 # SPI
 
+<!-- snippet: doc/code/src/example_spi.cpp spi_ex -->
 ```C++
 using namespace alibvr;
 using namespace alibvr::spi;
@@ -21,6 +22,7 @@ int main() {
   for (;;) PIN_C1::PORT = read_adc(0) > 2047;
 }
 ```
+<!-- end snippet -->
 
 | Pin | Name | Connected with |
 | --- | ---- | -------------- |
@@ -34,6 +36,7 @@ int main() {
 
 Every device has its own settings.  They are applied when it is selected:
 
+<!-- snippet: src/spi.h spi_config -->
 ```C++
 struct Config {
   /// @brief In Hz.  The fastest possible frequency, which isn't higher, is
@@ -50,6 +53,7 @@ struct Config {
   bool lsb_first = false;
 };
 ```
+<!-- end snippet -->
 
 
 ## Transferring bytes
@@ -66,6 +70,7 @@ forget to deselect it.  ([How this works](cpp/types.md#objects-which-clean-up))
   `std::span`).
 * `read(bytes)` receives as many bytes as fit into the array.
 
+<!-- snippet: doc/code/src/spi_examples.cpp spi_bytes -->
 ```C++
 typedef spi::Device<PIN_C0, spi::Config{.max_frequency = 4000000}> Flash;
 
@@ -76,6 +81,7 @@ void read_flash(uint32_t address, std::span<uint8_t> destination) {
   flash.read(destination);
 }
 ```
+<!-- end snippet -->
 
 All those functions wait.  There is no version with irqs: at F_CPU / 2 a byte is
 transferred in 16 cycles, but an irq handler needs more than 30.
@@ -95,6 +101,7 @@ transferred in 16 cycles, but an irq handler needs more than 30.
 Another avr (or a Raspberry Pi) is the master.  Pin 10 is the input which
 selects us.
 
+<!-- snippet: doc/code/src/spi_examples.cpp spi_slave -->
 ```C++
 // The master sends the number of a register, and gets its value with the next
 // byte.
@@ -105,12 +112,14 @@ typedef spi::Slave<spi::SlaveConfig{
 }> Slave;
 ALIBVR_SPI_SLAVE(Slave);
 ```
+<!-- end snippet -->
 
 The function is executed in the irq handler.  As sending and receiving happens at
 the same time, the result is sent together with the _next_ byte.
 
 If you can't answer immediately use buffers instead:
 
+<!-- snippet: doc/code/src/spi_examples.cpp spi_slave_buffer -->
 ```C++
 typedef spi::Slave<spi::SlaveConfig{.tx_buffer = 8, .rx_buffer = 8}> Buffered;
 
@@ -120,9 +129,11 @@ void handle_commands() {
   }
 }
 ```
+<!-- end snippet -->
 
 All settings:
 
+<!-- snippet: src/spi.h spi_slave_config -->
 ```C++
 struct SlaveConfig {
   uint8_t mode = 0;
@@ -139,6 +150,7 @@ struct SlaveConfig {
   uint8_t idle = 0xFF;
 };
 ```
+<!-- end snippet -->
 
 The master must not be faster than F_CPU / 4, and it has to wait between two
 bytes until the irq handler has finished: 100 cycles are usually enough, but the

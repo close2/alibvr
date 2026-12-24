@@ -3,7 +3,7 @@
 #include "tasks.h"
 #include "timers.h"
 
-// «TIMER_EX_PWM»
+// [timer_ex_pwm]
 using namespace alibvr::timers;
 
 typedef Timer<2, Config{
@@ -28,4 +28,4 @@ int main() {
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();
-/*¤*/
+// [timer_ex_pwm]
