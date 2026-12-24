@@ -52,7 +52,7 @@ int main() {
   Interrupt::setToInput(ports::PullUp::On);
   check::equal("no clock", Rtc::is_present() || Rtc::now() || Rtc::temperature(), false);
   check::equal("no clock: set", Rtc::set({}) == twi::Result::NoDevice, true);
-  check::equal("no clock: lost time", Rtc::has_lost_time(), true);
+  check::equal("no clock: lost time", Rtc::has_lost_time(), false);  // nobody knows
   check::equal("no clock: alarm", Rtc::is_alarm(), false);
 
   puts("RTC D2");

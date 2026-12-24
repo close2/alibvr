@@ -36,6 +36,11 @@ int main() {
   check::equal("damaged", A::load().has_value(), false);
   B::erase();
   check::equal("erased", B::load().has_value(), false);
+  B::erase();
+  check::equal("erased twice", B::load().has_value(), false);
+  B::save(5);
+  check::equal("saved again", B::load().value_or(0), 5);
+  puts("EEPROM F = 05 00 00 00");
   check::equal("before the first", eeprom_read_byte(reinterpret_cast<uint8_t*>(9)), 0xFF);
   check::equal("after the last", eeprom_read_byte(reinterpret_cast<uint8_t*>(21)), 0xFF);
   check::end();

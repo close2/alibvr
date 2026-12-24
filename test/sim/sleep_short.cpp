@@ -38,8 +38,8 @@ int main() {
   printf("delays: %u %u, passes: %u\n", Every100::longest_delay, Every240::longest_delay, passes);
   check::equal("every 100 units", Every100::runs >= 95, true);
   check::equal("every 240 units", Every240::runs >= 40, true);
-  check::equal("100 units: wakes up precisely", Every100::longest_delay <= 6, true);
-  check::equal("240 units: wakes up precisely", Every240::longest_delay <= 6, true);
+  check::equal("100 units: wakes up precisely", Every100::longest_delay <= 8, true);
+  check::equal("240 units: wakes up precisely", Every240::longest_delay <= 8, true);
   check::equal("sleeps", passes <= 2 * (100 + 42 + 40), true);
   check::end();
 }

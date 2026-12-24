@@ -1,0 +1,5 @@
+DEVICES: shift_register
+0 HC595 B1 2 -
+100 HC595 = 01 80
+600 HC595 = 00 80
+1100 HC595 = 01 80

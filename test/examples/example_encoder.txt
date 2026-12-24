@@ -1,0 +1,6 @@
+DEVICES: encoder
+0 ENCODER 0 D4 D5 4
+10 TURN 0 5 4000 600 50
+// 50 of 255.  The period is 256 cycles
+200 CHANGES B3 2 60000
+200 LEVEL D4 1

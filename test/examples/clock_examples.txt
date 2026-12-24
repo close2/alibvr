@@ -1,0 +1,7 @@
+CLOCKS: 1 8 16
+// Two loops with 5 s, two targets with 1 and 3 s: the leds blink after 14 s.
+13900 CHANGES D3 0 0
+14000 CHANGES D3 0 0
+15000 CHANGES D3 4 8
+16000 CHANGES D3 6 8
+16000 CHANGES D4 9 16

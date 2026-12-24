@@ -1,0 +1,6 @@
+// Only verifies that the irq handler exists: without it the avr would start again.
+0 PIN D2 0
+10 PIN D2 1
+11 PIN D2 0
+12 PIN D2 1
+20 LEVEL D2 1

@@ -13,6 +13,7 @@ static_assert(units_to_us<1>() == 8);
 static_assert(ms_to_units<1000>() == 15625);
 static_assert(units_to_us<1>() == 64);
 #endif
+static_assert(units_to_ms<0xFFFFFFFF>() == uint64_t(0xFFFFFFFF) * 64000 / F_CPU);
 static_assert(!duration_passed<uint8_t>(250, 4, 10));
 static_assert(duration_passed<uint8_t>(250, 4, 9));
 static_assert(duration_passed<uint16_t>(0xFFF0, 0x10, 0x1Fu));
@@ -41,6 +42,17 @@ int main() {
   sei();
   check::equal("no jump backwards with disabled irqs", uint16_t(after - before) < 20, true);
   check::equal("the same for uint32_t", uint32_t(after32 - before) < 20, true);
+
+  // The overflow is lost after 256 units, not earlier.
+  cli();
+  TCNT0 = 250; TIFR0 = _BV(TOV0);
+  const uint16_t start = Clock;
+  while (!(TIFR0 & _BV(TOV0)));
+  bool is_correct = true;
+  uint16_t passed;
+  while ((passed = uint16_t(Clock) - start) < 250) if (passed < 5) is_correct = false;
+  sei();
+  check::equal("irqs are disabled for almost 256 units", is_correct, true);
 
   // Must never decrease, no matter when the irq occurs.
   bool monotonic = true;

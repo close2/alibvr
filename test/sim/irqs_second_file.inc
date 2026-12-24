@@ -1,4 +1,5 @@
-// Compiled as second .cpp file of irqs.cpp
+// Compiled as second .cpp file of irqs.cpp.  The order of the headers must not matter.
+#include "power.h"
 #include "tasks.h"
 #include "adc.h"
 #include "ports.h"

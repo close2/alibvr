@@ -38,6 +38,17 @@ int main() {
   check::equal("after noise", Receiver::read().value_or(0), 0xFF);
   check::equal("nothing else", Receiver::read().has_value(), false);
 
+  // The clock is read with 16 bits.  It has the same value again after those pauses.
+  uint8_t correct = 0;
+  constexpr uint16_t half = clock::us_to_units<zero_us / 2>();
+  for (uint8_t i = 0; i < 6; i++) {
+    Transmitter::write(0x35);
+    correct += Receiver::read() == uint8_t(0x35) && !Receiver::read();
+    const uint32_t start = clock::Clock;
+    while (!clock::duration_passed(start, 65536ul - 3 * half + i * half));
+  }
+  check::equal("after a long pause", correct, 6);
+
   InvertedTransmitter::init();
   InvertedReceiver::init();
   InvertedTransmitter::write(0xA5);

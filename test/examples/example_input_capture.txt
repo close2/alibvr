@@ -1,0 +1,6 @@
+DEVICES: input_capture
+// 50 pulses per second: 1500 rpm
+0 SIGNAL B0 10000 10000 60
+900 UART stopped
+1100 UART 1500 rpm
+3100 UART stopped

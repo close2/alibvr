@@ -1,0 +1,5 @@
+DEVICES: ds3231
+0 RTC D2
+// Set to the time of the compiler
+100 UART 20
+1500 UART_NOT no clock

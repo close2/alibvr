@@ -103,6 +103,11 @@ int main() {
   puts("OLED RAM 0 0 = 00 00");
 
   Oled::clear();
+  for (uint16_t i = 0; i < 256; i++) Oled::print('\n');
+  Oled::print("!");  // must not start again at the top
+  puts("OLED LIT 0");
+
+  Oled::clear();
   Oled::set_inverted(true);
   puts("OLED LIT 8192");
   Oled::set_inverted(false);

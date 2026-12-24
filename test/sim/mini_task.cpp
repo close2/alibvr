@@ -6,7 +6,7 @@
 // Timer0 is shared with the clock.  Same as doc/code/src/timer_mini_task.cpp
 using namespace alibvr;
 
-constexpr uint16_t tick_us = 64000000 / F_CPU;
+constexpr uint16_t us(uint16_t ticks) { return ticks * 64000000ull / F_CPU; }
 
 void flash();
 typedef timers::Timer<0, {.task_a = flash}> Mini;
@@ -23,8 +23,8 @@ int main() {
   Mini::init();
   for (uint32_t i = 0; i < F_CPU / 100; i++) asm volatile("nop");
   const uint16_t before = clock::Clock;
-  printf("HIGH C1 %u\n", 25 * tick_us);
-  printf("PERIOD C1 %u\n", 225 * tick_us);
+  printf("HIGH C1 %u\n", us(25));
+  printf("PERIOD C1 %u\n", us(225));
   check::equal("the clock is running", uint16_t(clock::Clock) != before, true);
   check::end();
 }

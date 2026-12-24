@@ -1,0 +1,5 @@
+DEVICES: stepper
+0 STEPPER 0 D4 D5 -- 1.9 0.65
+// 1600 steps with a maximum of 1000 / s, and 0.5 s to get there: 2.1 s
+2300 LEVEL D5 0
+5000 CHANGES D5 1 4

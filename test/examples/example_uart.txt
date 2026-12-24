@@ -1,0 +1,4 @@
+0 PIN D0 1
+100 UART Type something!
+100 SEND A
+200 UART You have typed A, which is 65

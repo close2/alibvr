@@ -13,7 +13,7 @@ typedef StepDirection<{.step = PIN_D4(), .direction = PIN_D5(), .enable = PIN_D6
                        .max_speed = speed, .acceleration = acceleration}> A;
 typedef StepDirection<{.step = PIN_B1(), .direction = PIN_B0(), .enable = PIN_D7(), .reverse = true,
                        .max_speed = ticks / 2, .acceleration = ticks * 5,
-                       .release_after_ms = 100}> B;
+                       .release_after_ms = 100, .pulse_us = 4}> B;
 typedef FourWires<{.in1 = PIN_C0(), .in2 = PIN_C1(), .in3 = PIN_B2(), .in4 = PIN_D2(),
                    .max_speed = speed / 2, .acceleration = speed, .release_after_ms = 50}> C;
 typedef FourWires<{.in1 = PIN_C2(), .in2 = PIN_C3(), .in3 = PIN_C4(), .in4 = PIN_C5(),
@@ -102,7 +102,7 @@ int main() {
   puts("LOG 0");
   A::move_to(-10);
   wait<A>();
-  check::equal("reversal", turn > 50 / (8000000 / F_CPU + 1) && A::position() == -10, true);
+  check::equal("reversal", turn > int32_t(50 / (8000000 / F_CPU + 1)) && A::position() == -10, true);
   printf("POSITION 0 %d\n", speed - speed / 8 + 5 - 10);
 
   // A closer target, which can't be reached without reversal
@@ -189,6 +189,19 @@ int main() {
   puts("POWER 1 1");
   wait_ms(150);
   puts("POWER 1 0");
+
+  A::move_by(1000);
+  wait_ms(200);
+  check::equal("moves again", A::is_moving(), true);
+  All::turn_off();
+  const int32_t off = A::position();
+  wait_ms(20);
+  check::equal("turn off", A::position() == off && !All::is_moving(), true);
+  puts("POWER 0 0");
+  puts("POWER 2 0");
+  All::init();
+  A::move_by(3);
+  check::equal("turned on again", wait<A>() && A::position() == off + 3, true);
   puts("MAX_CYCLES 7 1300");
   check::end();
 }

@@ -133,6 +133,9 @@ int main() {
   check::equal("low pulse", is_near(LowPulse::pulse().value_or(0), 500 * mhz), true);
   check::equal("both edges have a task", events >= 6, true);
   check::equal("high time", is_near(shortest, 100 * mhz), true);
+  LowPulse::turn_off();
+  InputCapture<{.noise_canceler = true}>::init();
+  check::equal("noise canceler", TCCR1B, _BV(ICNC1) | _BV(ICES1) | _BV(CS10));
   check::end();
 }
 ALIBVR_IRQS();

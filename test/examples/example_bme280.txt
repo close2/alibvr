@@ -1,0 +1,7 @@
+DEVICES: bme280
+0 BME 76 60
+100 UART_NOT no sensor
+// The results of the example of the datasheet
+200 UART 25 C, 
+200 UART  hPa, 
+11000 UART 25 C, 

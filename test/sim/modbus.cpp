@@ -165,22 +165,40 @@ int main() {
   check::equal("after errors", writes, 2);
   Rtu::Uart::flush();
 
+  // The main program is busy between two messages.  The first one isn't complete, and the clock
+  // (16 bits) has the same value again when the second one starts.
+  constexpr uint16_t character = 11 * 16 * 52 / 64;
+  for (uint8_t i = 0; i < 5; i++) {
+    const uint32_t before = clock::Clock;
+    puts("SENDX 07 03                                                ");
+    while (!clock::duration_passed(before, 65536ul - character + i * character));
+    puts("SENDX 07 03 01 01 00 01 D4 50 = 07 03 02 AB CD 8E E1       ");
+    wait(45);
+  }
+  check::equal("a busy main program", writes, 7);
+  Rtu::Uart::flush();
+
   use_ascii = true;
   Ascii::init();
   // x:07:070301010001F3 without the end of the line
   puts("SENDX 78 3A 30 37 3A 30 37 30 33 30 31 30 31 30 30 30 31 46 33 0D");
   wait(45);
-  check::equal("ascii: not complete", writes, 2);
+  check::equal("ascii: not complete", writes, 7);
   // :070302ABCD7C
   puts("SENDX 0A = 3A 30 37 30 33 30 32 41 42 43 44 37 43 0D 0A");
   wait(45);
-  check::equal("ascii: complete", writes, 3);
+  check::equal("ascii: complete", writes, 8);
   puts("SENDX 3A 30 37 30 33 30 31 30 31 30 30 30 31 46 34 0D 0A");
   wait(45);
-  check::equal("ascii: wrong checksum", writes, 3);
+  check::equal("ascii: wrong checksum", writes, 8);
   puts("SENDX 3A 30 37 30 33 30 31 30 31 30 30 30 31 46 0D 0A");
   wait(45);
-  check::equal("ascii: half a byte", writes, 3);
+  check::equal("ascii: half a byte", writes, 8);
+  Ascii::turn_off();
+  const bool is_off = UCSR0B == 0 && !PIN_D2::PORT;
+  PRR = 0;
+  check::begin();
+  check::equal("turned off", is_off, true);
   check::end();
 }
 ALIBVR_IRQS();

@@ -13,6 +13,10 @@ typedef Timer<2, {.mode = Mode::Ctc, .frequency = 1000}> Khz;
 static_assert(Khz::prescale == ClockSelect::Clock32 && Khz::top == 249);
 typedef Timer<1, {.mode = Mode::PhaseCorrectPwm, .frequency = 1000}> Motor;
 static_assert(Motor::prescale == ClockSelect::Clock1 && Motor::top == 4000);
+// Counts up and down: the output is on in both directions
+static_assert(Motor::us_to_ticks<500>() == 2000);
+typedef Timer<1, {.mode = Mode::PhaseAndFrequencyCorrectPwm, .frequency = 50}> SlowServo;
+static_assert(SlowServo::top == 10000 && SlowServo::us_to_ticks<1500>() == 750);
 typedef Timer<1, {.mode = Mode::Ctc, .frequency = 1}> Slow;
 static_assert(Slow::prescale == ClockSelect::Clock256 && Slow::top == 31249);
 #endif

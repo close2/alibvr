@@ -1,0 +1,17 @@
+CLOCKS: 8
+0 PIN D4 1
+0 PIN D5 1
+0 PIN C0 1
+0 PIN C1 1
+0 PIN C2 1
+// Up: 8 of 255
+100 PIN D4 0
+250 HIGH D3 72
+250 PIN D4 1
+// Repeats after 400 ms, then every 50 ms
+400 PIN D4 0
+900 PIN D4 1
+1000 CHANGES D3 10 100000
+// The keypad: row B1, column C1
+1100 KEY B1 C1
+1300 UART 5

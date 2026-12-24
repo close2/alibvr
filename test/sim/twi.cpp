@@ -18,7 +18,6 @@ static_assert(_bit_rate(100000).twbr == 32 && _bit_rate(400000).twbr == 2);
 #endif
 
 typedef Master<{.frequency = F_CPU / 100}> Bus;
-typedef Master<{.frequency = F_CPU / 100, .timeout_us = 1}> Impatient;
 // The simulator contains an eeprom with this address
 typedef Device<Bus, 0x50> Eeprom;
 typedef Device<Bus, 0x50, std::endian::little> LittleEndian;
@@ -41,6 +40,8 @@ int main() {
   check::equal("is present", Eeprom::is_present(), true);
   check::equal("nobody", Nobody::is_present(), false);
   check::equal("no device: read", Bus::read(0x51, std::span<uint8_t>(&last, 1)) == Result::NoDevice, true);
+  check::equal("8 bit address", Bus::write(0xA0, std::span<const uint8_t>(&last, 1)) == Result::NoDevice &&
+               Bus::read(0xA0, std::span<uint8_t>(&last, 1)) == Result::NoDevice && !Bus::is_present(0xA0), true);
   check::equal("no device: register", Nobody::read_register(0).has_value(), false);
 
   check::equal("write", Eeprom::write_register<uint16_t>(0x10, 0x1234) == Result::Ok, true);
@@ -59,8 +60,9 @@ int main() {
   Bus::recover();
   check::equal("after recover", Eeprom::read_register(0x22).value_or(0), 3);
 
-  // A single byte needs 9 us in the simulator
-  check::equal("timeout", Impatient::write(0x50, bytes) == Result::Timeout, true);
+  puts("TWI STUCK 1");
+  check::equal("timeout", Bus::write(0x50, bytes) == Result::Timeout, true);
+  puts("TWI STUCK 0");
   check::equal("after a timeout", Eeprom::read_register(0x23).value_or(0), 4);
 
   // The slave, without the hardware.  See the table in the datasheet.

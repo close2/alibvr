@@ -1,3 +1,5 @@
+// CLOCKS: 8 16 20
+// Slower ones are impossible.  See test/must_fail/ws2812_frequency.cpp
 #include "check.h"
 #include "ws2812.h"
 #include "clock.h"
@@ -33,14 +35,6 @@ static_assert([] {
 static_assert(same(dim(Color{255, 100, 1}, 255), {255, 100, 1}));
 static_assert(same(dim(Color{255, 100, 1}, 127), {127, 50, 0}));
 static_assert(dim(ColorWhite{0, 0, 0, 200}, 0).white == 0);
-
-#if F_CPU < 8000000
-// Impossible.  See test/must_fail/ws2812_frequency.cpp
-int main() {
-  check::begin();
-  check::end();
-}
-#else
 
 typedef Strip<PIN_D6> Grb;
 typedef Strip<PIN_D6, {.order = Order::Rgb, .irqs = Irqs::Disabled}> Rgb;
@@ -123,5 +117,4 @@ int main() {
   puts("WS2812 = 00 00 00 00 00 00");
   check::end();
 }
-#endif
 ALIBVR_IRQS();

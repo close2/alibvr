@@ -1,6 +1,9 @@
 // Runs a program in simavr and prints everything it sends.
-//   simulator <file.elf> <f_cpu>
+//   simulator <file.elf> <f_cpu> [<script>]
 // Stops after 60 simulated seconds.
+//
+// With a script (test/examples/*.txt) the program isn't a test, but one of the examples.
+// Every line of the script contains the time in ms and a command, which is then executed.
 //
 // The program controls the simulator by printing one of those lines (all numbers
 // are hexadecimal, unless noted otherwise):
@@ -10,11 +13,22 @@
 //   PIN D2 0           changes an input
 //   WIRE B1 D3         connects an output with an input
 //   KEY C1 D7          closes a switch between a row (C1) and an input with pull up
+//   KEY OFF            opens it again
 //   HIGH B1 1500       the last pulse on B1 must have been 1500 us long (decimal)
 //   PERIOD B1 20000    the time between the last two pulses (decimal)
 //   SPI 01 02 = FF 03  sends bytes to the spi slave, and compares the replies
 //   LCD 0 Hello        the first line of the display must start with Hello
-// Results are printed as "ok   ..." or "FAIL ...".
+//   TWI STUCK 1        a device holds SCL low, until TWI STUCK 0
+//   VOLTAGE 0 1100     PIN_ADC0 has 1100 mV (decimal)
+//   LEVEL B1 1         B1 must be high
+//   CHANGES B1 3 5     the level of B1 must have changed 3 - 5 times since the last
+//                      CHANGES (decimal)
+//   EEPROM 0 = 01 02   compares the internal eeprom
+//   UART text          (only in a script)  the program must have printed this text since
+//                      the last UART
+//   UART_NOT text      it must never have printed this text
+// Results are printed as "ok   ..." or "FAIL ...".  A line which starts with an unknown
+// command is an error.
 //
 // Connected devices:
 //   spi: replies with the previous byte + 1
@@ -26,7 +40,7 @@
 // - Every write to TIFRn clears all flags of the timer, not only those with a 1.
 // - A stopped timer always reads 0.
 // - UDRE0 stays 0 after the transmitter has been turned off and on again.
-// - Entering sleep doesn't start an adc conversion (noise reduction).
+// - sbi and cbi of a PINx register toggle all pins which are high.
 // - There are no frame and parity errors.
 // - External irqs which have started with a low level never stop, even if the
 //   condition is changed.
@@ -37,12 +51,17 @@
 // - A pin which is disconnected from pwm keeps its last level, instead of returning to PORT.
 // - The noise canceler of the input capture doesn't exist.
 // - sbrc, sbrs and cpse in front of `adiw r24, 12` - 15 also skip the next instruction.
+// Repaired in this file:
+// - Entering sleep starts an adc conversion (idle and noise reduction).
+// - Twi with polling instead of irqs.
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <simavr/avr_adc.h>
+#include <simavr/avr_eeprom.h>
 #include <simavr/avr_ioport.h>
 #include <simavr/avr_spi.h>
 #include <simavr/avr_twi.h>
@@ -55,9 +74,11 @@
 #include "simulator.h"
 
 avr_t *avr;
-static char line[256];
+static char line[1024];  // the current command
+static char text[1024];  // the current line of the program, printed when it is complete
 static unsigned length;
 
+// Is also called while the program prints something.
 void report(int ok, const char *format, ...) {
   va_list args;
   va_start(args, format);
@@ -110,6 +131,7 @@ void after_us(double us, void (*f)(void *), void *param) {
 typedef struct {
   int value;
   avr_cycle_count_t rise, previous_rise, high;
+  unsigned changes;
 } pin_t;
 static pin_t pins[3][8];
 
@@ -123,6 +145,7 @@ static void on_pin(struct avr_irq_t *irq, uint32_t value, void *param) {
   value = value & 1;
   if ((int) value == pin->value) return;
   pin->value = value;
+  pin->changes++;
   if (value) {
     pin->previous_rise = pin->rise;
     pin->rise = avr->cycle;
@@ -136,7 +159,7 @@ static char key_row[4], key_column[4];
 
 static void on_direction(struct avr_irq_t *irq, uint32_t direction, void *param) {
   (void) irq, (void) param;
-  avr_raise_irq(pin_irq(key_column), !(direction >> (key_row[1] - '0') & 1));
+  if (key_row[0]) avr_raise_irq(pin_irq(key_column), !(direction >> (key_row[1] - '0') & 1));
 }
 
 void set_pin(const char *name, int value) { avr_raise_irq(pin_irq(name), value); }
@@ -209,7 +232,7 @@ void pull_down(open_drain_t *line, int is_low) {
 
 static void check_time(const char *name, avr_cycle_count_t cycles, long expected) {
   const double us = cycles * 1e6 / avr->frequency;
-  const double tolerance = 10 + 128e6 / avr->frequency;
+  const double tolerance = 10 + 80e6 / avr->frequency;  // One unit of the clock, and a few instructions
   report(us > expected - tolerance && us < expected + tolerance, "%s: %.1f us", name, us);
 }
 
@@ -296,12 +319,20 @@ static void after_twdr(avr_t *a, avr_io_addr_t address, uint8_t value, void *par
   if (!(twi->state & TWI_COND_ADDR)) twi->state &= ~TWI_COND_WRITE;
 }
 
+// A device holds the clock line low: nothing ever finishes.
+static int twi_is_stuck;
+static uint8_t read_twcr(avr_t *a, avr_io_addr_t address, void *param) {
+  (void) param;
+  return twi_is_stuck ? a->data[address] & 0x7F : a->data[address];
+}
+
 static void repair_twi(void) {
   for (int i = 0; i < avr->interrupts.vector_count; i++) {
     avr_int_vector_t *vector = avr->interrupts.vector[i];
     if (vector->vector != 24) continue;
     avr_twi_t *twi = (avr_twi_t *) ((char *) vector - offsetof(avr_twi_t, twi));
     avr_register_io_write(avr, twi->r_twcr, after_twcr, NULL);
+    avr_register_io_read(avr, twi->r_twcr, read_twcr, NULL);
     avr_register_io_write(avr, twi->r_twdr, after_twdr, twi);
   }
 }
@@ -353,9 +384,15 @@ static uint8_t expect[256];
 static unsigned expect_count, expect_position, expect_errors;
 static hd44780_t lcd;
 
+// Everything an example has printed
+static char output[1 << 16];
+static unsigned output_length, output_position;
+
+static int is_capital(char c) { return (c >= 'A' && c <= 'Z') || c == '_'; }
+
 static void command(void) {
   char a[4], b[4];
-  unsigned number;
+  unsigned number, max;
   long us;
   uint8_t bytes[128];
   for (unsigned i = 0; i < command_count; i++) {
@@ -375,6 +412,9 @@ static void command(void) {
     avr_raise_irq(pin_irq(a), number);
   } else if (sscanf(line, "WIRE %2s %2s", a, b) == 2) {
     avr_connect_irq(pin_irq(a), pin_irq(b));
+  } else if (strcmp(line, "KEY OFF") == 0) {
+    key_row[0] = 0;
+    avr_raise_irq(pin_irq(key_column), 1);
   } else if (sscanf(line, "KEY %2s %2s", key_row, key_column) == 2) {
     avr_irq_register_notify(avr_io_getirq(avr, AVR_IOCTL_IOPORT_GETIRQ(key_row[0]), IOPORT_IRQ_DIRECTION_ALL),
                             on_direction, NULL);
@@ -389,16 +429,47 @@ static void command(void) {
     spi_expected_count = expected ? parse_bytes(expected + 1, spi_expect, sizeof(spi_expect)) : 0;
     spi_position = spi_errors = 0;
     avr_cycle_timer_register(avr, avr->frequency / 1000, spi_next, NULL);
+  } else if (sscanf(line, "VOLTAGE %u %u", &number, &max) == 2) {
+    avr_raise_irq(avr_io_getirq(avr, AVR_IOCTL_ADC_GETIRQ, ADC_IRQ_ADC0 + number), max);
+  } else if (sscanf(line, "TWI STUCK %u", &number) == 1) {
+    twi_is_stuck = number;
+  } else if (sscanf(line, "LEVEL %2s %u", a, &number) == 2) {
+    const unsigned level = pin_irq(a)->value & 1;
+    report(level == number, "%s is %u", a, level);
+  } else if (sscanf(line, "CHANGES %2s %u %u", a, &number, &max) == 3) {
+    pin_t *pin = &pins[a[0] - 'B'][a[1] - '0'];
+    report(pin->changes >= number && pin->changes <= max, "%s: %u changes", a, pin->changes);
+    pin->changes = 0;
+  } else if (sscanf(line, "EEPROM %x =", &number) == 1) {
+    const unsigned count = parse_bytes(strchr(line, '=') + 1, bytes, sizeof(bytes));
+    avr_eeprom_desc_t memory = {.ee = NULL};
+    avr_ioctl(avr, AVR_IOCTL_EEPROM_GET, &memory);
+    report(count && memory.ee && memcmp(memory.ee + number, bytes, count) == 0, "eeprom");
+  } else if (strncmp(line, "UART ", 5) == 0) {
+    const char *found = strstr(output + output_position, line + 5);
+    report(found != NULL, "'%s' has been printed", line + 5);
+    if (found) output_position = found - output + strlen(line + 5);
+  } else if (strncmp(line, "UART_NOT ", 9) == 0) {
+    report(strstr(output, line + 9) == NULL, "'%s' hasn't been printed", line + 9);
   } else if (sscanf(line, "LCD %u", &number) == 1 && strlen(line) > 6) {
     static const uint8_t start[] = {0x00, 0x40, 0x14, 0x54};
     const char *text = line + 6;  // may start with spaces
     report(memcmp(lcd.vram + start[number & 3], text, strlen(text)) == 0, "display: '%.20s'",
            (const char *) lcd.vram + start[number & 3]);
+  } else if (is_capital(line[0]) && is_capital(line[1]) && strcmp(line, "END") != 0 &&
+             strncmp(line, "FAIL", 4) != 0) {
+    report(0, "unknown command");
   }
 }
 
+static int is_example;
+
 static void on_uart(struct avr_irq_t *irq, uint32_t value, void *param) {
   (void) irq, (void) param;
+  if (is_example) {
+    if (output_length < sizeof(output) - 1) output[output_length++] = value;
+    return;
+  }
   if (expect_position < expect_count) {
     if (expect[expect_position] != value) {
       printf("uart: byte %u is %02X, expected %02X\n", expect_position, (unsigned) value,
@@ -408,21 +479,72 @@ static void on_uart(struct avr_irq_t *irq, uint32_t value, void *param) {
     if (++expect_position == expect_count) report(expect_errors == 0, "uart");
     return;
   }
-  putchar(value);
   if (value != '\n') {
-    if (length < sizeof(line) - 1) line[length++] = value;
+    if ((value < ' ' && value != '\r' && value != '\t') || value == 0x7F) {
+      report(0, "unexpected byte %02X", (unsigned) value);
+    }
+    if (length < sizeof(text) - 1) text[length++] = value;
     return;
   }
-  line[length] = 0;
+  text[length] = 0;
   length = 0;
+  puts(text);
+  snprintf(line, sizeof(line), "%s", text);
   command();
 }
 
-// The default implementation waits in real time.
-static void dont_sleep(avr_t *a, avr_cycle_count_t cycles) { (void) a, (void) cycles; }
+// ---------------------------------------------------------------- script
+static FILE *script;
+static double next_ms;
+static char next_command[1024];
+
+// Returns 0 at the end of the script.
+static int read_command(void) {
+  char buffer[1024];
+  while (fgets(buffer, sizeof(buffer), script)) {
+    buffer[strcspn(buffer, "\r\n")] = 0;
+    int used;
+    if (sscanf(buffer, "%lf %n", &next_ms, &used) != 1) continue;  // comments and settings
+    snprintf(next_command, sizeof(next_command), "%s", buffer + used);
+    return 1;
+  }
+  return 0;
+}
+
+static avr_cycle_count_t on_script(avr_t *a, avr_cycle_count_t when, void *param) {
+  (void) a, (void) when, (void) param;
+  while (micros() >= next_ms * 1000) {
+    strcpy(line, next_command);
+    command();
+    if (!read_command()) {
+      puts("END");
+      fflush(stdout);
+      exit(0);
+    }
+  }
+  return next_ms / 1000 * avr->frequency + 1;
+}
+
+static int is_asleep;
+
+// Replaces the default implementation, which waits in real time.
+static void on_sleep(avr_t *a, avr_cycle_count_t cycles) {
+  if (is_asleep) return;
+  is_asleep = 1;
+  // "If the adc is enabled, a conversion starts automatically when this mode is entered."
+  const avr_io_addr_t adcsra = 0x7A;
+  const int is_idle_or_noise_reduction = (a->data[0x53] >> 1 & 7) <= 1;  // SMCR
+  if (is_idle_or_noise_reduction && (a->data[adcsra] & 0xC0) == 0x80) {
+    const avr_io_addr_t io = AVR_DATA_TO_IO(adcsra);
+    // Doesn't write a 1 to ADIF, which would clear it.
+    a->io[io].w.c(a, adcsra, (a->data[adcsra] | 0x40) & ~0x10, a->io[io].w.param);
+    // simavr is going to add those cycles, but they don't include the conversion.
+    a->cycle -= cycles;
+  }
+}
 
 int main(int argc, char **argv) {
-  if (argc != 3) return 2;
+  if (argc != 3 && argc != 4) return 2;
   static elf_firmware_t firmware;
   if (elf_read_firmware(argv[1], &firmware)) return 2;
   avr = avr_make_mcu_by_name("atmega328p");
@@ -430,7 +552,8 @@ int main(int argc, char **argv) {
   avr_init(avr);
   avr_load_firmware(avr, &firmware);
   avr->frequency = atol(argv[2]);
-  avr->sleep = dont_sleep;
+  avr->sleep = on_sleep;
+  avr->vcc = avr->avcc = avr->aref = 5000;
 
   uint32_t flags = 0;  // disable the output of simavr
   avr_ioctl(avr, AVR_IOCTL_UART_SET_FLAGS('0'), &flags);
@@ -459,12 +582,22 @@ int main(int argc, char **argv) {
     }
   }
 
+  if (argc == 4) {
+    is_example = 1;
+    script = fopen(argv[3], "r");
+    if (!script || !read_command()) return 2;
+    on_script(avr, 0, NULL);
+    avr_cycle_timer_register(avr, next_ms / 1000 * avr->frequency + 1, on_script, NULL);
+  }
+
   int state = cpu_Running;
   while (state != cpu_Done && state != cpu_Crashed && avr->cycle < 60ULL * avr->frequency) {
     state = avr_run(avr);
+    if (state == cpu_Running) is_asleep = 0;
   }
   if (expect_position < expect_count) {
     printf("FAIL uart: %u bytes missing\n", expect_count - expect_position);
   }
+  printf("%.*s\n", (int) length, text);
   return state == cpu_Done ? 0 : 1;
 }

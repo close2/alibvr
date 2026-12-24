@@ -1,0 +1,6 @@
+0 PIN D4 1
+100 UART_NOT morning
+100 PIN D4 0
+130 UART Good morning
+200 PIN D4 1
+230 UART Good morning

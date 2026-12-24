@@ -1,0 +1,7 @@
+// The threshold is 15 of 255, with a reference of 1.1 V: 65 - 69 mV
+0 VOLTAGE 0 60
+5 LEVEL C2 0
+5 VOLTAGE 0 75
+10 LEVEL C2 1
+10 VOLTAGE 0 0
+15 LEVEL C2 0

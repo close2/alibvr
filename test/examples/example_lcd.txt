@@ -1,0 +1,4 @@
+100 LCD 0 Hello
+100 LCD 1 0 s
+1100 LCD 1 1 s
+10200 LCD 1 10 s

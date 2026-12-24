@@ -1,0 +1,2 @@
+// brightness = 100 + 10, delay_ms = 500
+100 EEPROM 0 = 6E F4 01

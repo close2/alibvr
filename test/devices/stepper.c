@@ -17,7 +17,7 @@
 
 #include "simulator.h"
 
-#define MAX_LOG 20000
+#define MAX_LOG 30000
 
 typedef struct {
   char pins[4][4];
@@ -124,11 +124,14 @@ static void check_ramp(const motor_t *m, double speed, double acceleration, doub
   report(fastest <= speed * 1.001, "highest speed: %.0f steps/s", fastest);
 
   // step k = a * t^2 / 2, until half of the way or the maximum speed is reached.
+  // The smallest change of the speed is 1/65536 steps per tick, and the highest speed has to be
+  // a multiple of the acceleration.
+  const double precision = 1e6 / tick / 65536 / speed;
   const double full = speed * speed / 2 / acceleration;
   const int ramp = full < n / 2.0 ? full : n / 2;
   if (full < n / 3.0) {
     const double middle = 1e6 * (n / 3) / (t[n / 3 * 2] - t[n / 3]);
-    report(middle > 0.985 * speed, "speed in the middle: %.0f steps/s", middle);
+    report(middle > (0.985 - 4 * precision) * speed, "speed in the middle: %.1f steps/s", middle);
   }
   const double first = 1e6 * sqrt(2 / acceleration);
   double error_up = 0, error_down = 0, tolerance = 0;
@@ -138,7 +141,7 @@ static void check_ramp(const motor_t *m, double speed, double acceleration, doub
     error_up = fmax(error_up, fabs(up - expected));
     error_down = fmax(error_down, fabs(down - expected));
     // The speed of slow motors changes in bigger steps: allow the time of one motor step.
-    tolerance = 0.03 * expected + 35 * tick + 1e6 / speed;
+    tolerance = (0.03 + precision) * expected + 35 * tick + 1e6 / speed;
   }
   report(error_up < tolerance, "acceleration: %.1f ms wrong", error_up / 1000);
   report(error_down < tolerance, "deceleration: %.1f ms wrong", error_down / 1000);

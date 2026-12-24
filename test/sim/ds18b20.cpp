@@ -58,7 +58,7 @@ int main() {
   puts("DS18B20 MEASUREMENTS 1");
   check::equal("25.0625", sixteenths(S::read()), 0x0191);
   check::equal("read again", sixteenths(S::read()), 0x0191);
-  check::equal("print", strcmp(text::decimal<1>(S::read().value_or(Temperature{}).tenths()), "25.1"), 0);
+  check::equal("print", strcmp(text::decimal<1>(S::read().value_or(Temperature{}).tenths()).c_str(), "25.1"), 0);
   puts("DS18B20 CORRUPT");
   check::equal("wrong checksum", S::read().has_value(), false);
   check::equal("correct again", S::read().has_value(), true);
@@ -111,7 +111,7 @@ int main() {
   // With other irqs
   TCCR2A = _BV(WGM21);
   TCCR2B = _BV(CS21);
-  OCR2A = 48;
+  OCR2A = F_CPU > 16000000 ? 98 : 48;  // The handler must not need most of the time
   is_noisy = F_CPU >= 8000000;
   TIMSK2 = F_CPU >= 8000000 ? _BV(OCIE2A) : 0;
   bool ok = true;

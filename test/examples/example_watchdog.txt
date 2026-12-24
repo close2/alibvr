@@ -1,0 +1,3 @@
+// Doesn't start again
+3000 LEVEL C1 0
+3000 CHANGES C1 0 0

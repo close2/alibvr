@@ -40,6 +40,16 @@ int main() {
   D::print(-12);
   puts("MAX7219 0 = 00 00 00 00 00 6D 30 01");
 
+  D::clear();
+  D::move_to(14);
+  D::print("ABC.");  // The point belongs to the C, which doesn't fit.
+  puts("MAX7219 1 = 1F 77 00 00 00 00 00 00");
+  D::clear();
+  D::print("8");
+  D::write_segments(5, 1);
+  D::print(".");  // must not be added to digit 5
+  puts("MAX7219 0 = 00 00 01 00 00 00 80 7F");
+
   D::print_number<{.first = 8, .width = 8, .decimals = 2}>(-314);
   puts("MAX7219 1 = 33 30 F9 01 00 00 00 00");
   D::print_number<{.first = 8, .width = 8, .decimals = 2}>(uint8_t(5));

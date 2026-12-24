@@ -19,7 +19,7 @@ typedef Radio<{
 
 typedef Radio<{
   .ce = PIN_C0(), .select = PIN_B1(),
-  .data_rate = DataRate::Mbit2, .payload_size = 32, .auto_ack = false
+  .data_rate = DataRate::Mbit2, .payload_size = 32, .auto_ack = false, .spi_frequency = F_CPU / 20
 }> OnlySend;
 
 struct Measurement {
@@ -99,6 +99,12 @@ int main() {
   puts("RADIO STATE rx");
   puts("RADIO LOST E1E2E3E4E5 = 1");  // This isn't our address
   check::equal("still there", Dynamic::receive<uint8_t>().value_or(0), 0x77);
+  Dynamic::turn_off();
+  puts("RADIO STATE off");
+  Dynamic::turn_on();
+  puts("RADIO STATE rx");  // It continues to listen
+  puts("RADIO PACKET A1A2A3A4A5 = 78");
+  check::equal("receive after turn on", Dynamic::receive<uint8_t>().value_or(0), 0x78);
   Dynamic::stop_listening();
   puts("RADIO STATE standby");
   Dynamic::turn_off();

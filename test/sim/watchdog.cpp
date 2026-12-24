@@ -14,8 +14,9 @@ void wait_ms(uint16_t ms) {
 
 int main() {
   const watchdog::ResetCause cause = watchdog::reset_cause();
-  check::equal("the watchdog is off", WDTCSR & (_BV(WDE) | _BV(WDIE)), 0);
+  const uint8_t wdtcsr = WDTCSR;
   check::begin();
+  check::equal("the watchdog is off", wdtcsr & (_BV(WDE) | _BV(WDIE)), 0);
   if (!cause.watchdog) {
     starts = 0;
     puts("first start");

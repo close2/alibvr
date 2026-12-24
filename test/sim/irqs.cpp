@@ -7,6 +7,7 @@
 #include <optional>
 #include "check.h"
 #include "tasks.h"
+#include "power.h"
 #include "ports.h"
 
 uint8_t first, second;

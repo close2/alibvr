@@ -1,0 +1,5 @@
+DEVICES: i2c_recipes
+20 UART no sensor
+20 TWI 48 2
+20 TWI 48 READ 0 = 19 80
+100 UART 25 C
