@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['duration_5fpassed',['duration_passed',['../d9/d1f/namespaceclock.html#a2818f7b058e27771426f39c7aa0365cd',1,'clock::duration_passed(const T &amp;previous_clock, const T &amp;current_clock, const U &amp;duration)'],['../d9/d1f/namespaceclock.html#a4db26a90b5c001f2bb46af7a2069d63d',1,'clock::duration_passed(const T &amp;previous_clock, const U &amp;duration)']]]
+  ['enable_0',['enable',['../classalibvr_1_1pin__irqs_1_1External.html#a6e5ab20b58b0da5672e2e569d133f9bf',1,'alibvr::pin_irqs::External::enable()'],['../classalibvr_1_1pin__irqs_1_1Change.html#af36739fd43e8bc50be3059458e41a232',1,'alibvr::pin_irqs::Change::enable()'],['../namespacealibvr_1_1watchdog.html#ad7e634c528659561e2de16078c095db2',1,'alibvr::watchdog::enable()']]],
+  ['erase_1',['erase',['../classalibvr_1_1eeprom_1_1Variable.html#a55001a2025c3c971de2262575af81c80',1,'alibvr::eeprom::Variable']]]
 ];

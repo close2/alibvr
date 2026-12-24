@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['uart_2eh',['uart.h',['../d2/d86/uart_8h.html',1,'']]],
-  ['uart2_2eh',['uart2.h',['../d7/de8/uart2_8h.html',1,'']]]
+  ['tasks_2eh_0',['tasks.h',['../tasks_8h.html',1,'']]],
+  ['text_2eh_1',['text.h',['../text_8h.html',1,'']]],
+  ['timers_2eh_2',['timers.h',['../timers_8h.html',1,'']]],
+  ['twi_2eh_3',['twi.h',['../twi_8h.html',1,'']]]
 ];

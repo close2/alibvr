@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['fastpwm',['FastPwm',['../d2/d28/namespace__timer.html#a339855be81c58fee57af09f84fdf9618a6022cbb8adceede4cc04b8358f8b9a32',1,'_timer']]],
-  ['flushfirst',['FlushFirst',['../dc/da4/namespace__transmission.html#aea6508744dac6029815eb3aac4affda8ab36c3bebcfd0fff1a1761099e4d30d10',1,'_transmission']]],
-  ['fourbitmode',['FourBitMode',['../d2/de8/namespace__lcd.html#a1e6379f737c7a8316c1f747bbe272a5ca110bfb8eb206eb5256d5e82e299df73d',1,'_lcd']]],
-  ['freerunning',['FreeRunning',['../de/d26/namespaceadc.html#a8094fa55ea1a7729bb35c230163c0f8fa75564fb3d5bebd9283b77cc37a30463f',1,'adc']]]
+  ['nack_0',['Nack',['../namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4ac16538fc669daf2632d00a74dab67dfa',1,'alibvr::twi']]],
+  ['nochange_1',['NoChange',['../namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988baa4bac8cdf0a968472b519b3b295d0d48b',1,'alibvr::adc']]],
+  ['nodevice_2',['NoDevice',['../namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4a016a079d209399c8c705fe58113f330a',1,'alibvr::twi']]],
+  ['normal_3',['Normal',['../namespacealibvr_1_1timers.html#a9df8711679348a0f8ac6efe4af18a6c2a960b44c579bc2f6818d2daaf9e4c16f0',1,'alibvr::timers']]]
 ];

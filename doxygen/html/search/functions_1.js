@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['adc_5f10bit',['adc_10bit',['../dd/d16/classadc_1_1Adc.html#a3d9614e14e56b6f7209040710ef6f022',1,'adc::Adc']]],
-  ['adc_5f8bit',['adc_8bit',['../dd/d16/classadc_1_1Adc.html#ae289bfed72b4cfab79dae680cc4d9ab4',1,'adc::Adc']]]
+  ['busy_5fwait_5fadc_5ffinished_0',['busy_wait_adc_finished',['../classalibvr_1_1adc_1_1Adc.html#afa2976b27d3e722d59729e663febd3e8',1,'alibvr::adc::Adc']]]
 ];

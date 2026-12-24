@@ -1,11 +1,12 @@
 var searchData=
 [
-  ['int16',['int16',['../d1/ddb/unionbits16__s.html#a8be8d70895f37f5e17c483a12b98363b',1,'bits16_s::int16()'],['../d0/dfc/unionbits32__t.html#afdc70028d0a79d25b72b5674aa9123dd',1,'bits32_t::int16()'],['../d6/db9/unionbits64__s.html#a60c8fbf2660498a495db9132abf9a7ba',1,'bits64_s::int16()']]],
-  ['int32',['int32',['../d0/dfc/unionbits32__t.html#aa272b73bd27c8d36e55668bf8d74682c',1,'bits32_t::int32()'],['../d6/db9/unionbits64__s.html#a5a6e3c19e144a66c4923c3ea47d9bb23',1,'bits64_s::int32()']]],
-  ['int64',['int64',['../d6/db9/unionbits64__s.html#a180519c6f448161cf94b2f4b43555595',1,'bits64_s']]],
-  ['int8',['int8',['../d1/ddb/unionbits16__s.html#a8f4ee6dd238c821c99a5766ef0bae0e4',1,'bits16_s::int8()'],['../d0/dfc/unionbits32__t.html#ac3774810575fe4c355270f7292df3035',1,'bits32_t::int8()'],['../d6/db9/unionbits64__s.html#ac2a4a500d1575c4c740aed8bfc4af7dc',1,'bits64_s::int8()']]],
-  ['io_5freg',['io_reg',['../d0/d6d/structports_1_1__Io.html#acdb506a481ed44079a6fff95374b5852',1,'ports::_Io']]],
-  ['irq_5fa',['IRQ_A',['../d4/d3b/struct__timer_1_1Timer0.html#a3de7fc396d57e150d5b418ee95bd403b',1,'_timer::Timer0::IRQ_A()'],['../da/d6a/struct__timer0_1_1TimerDef.html#a6a025f30a176807a46e9a53e3ab81edb',1,'_timer0::TimerDef::IRQ_A()'],['../df/dbc/struct__timer1_1_1TimerDef.html#a027dfdb642b38869b98e5430bc9ee36a',1,'_timer1::TimerDef::IRQ_A()'],['../df/d0f/struct__timer2_1_1TimerDef.html#ad503a9efd5c167fcf37266cd6cf9240a',1,'_timer2::TimerDef::IRQ_A()']]],
-  ['irq_5fb',['IRQ_B',['../d4/d3b/struct__timer_1_1Timer0.html#a0cb6846ecb7f22d0ac2e15fc1e262c42',1,'_timer::Timer0::IRQ_B()'],['../da/d6a/struct__timer0_1_1TimerDef.html#adab020411a7f59b24e3d534bd8c58493',1,'_timer0::TimerDef::IRQ_B()'],['../df/dbc/struct__timer1_1_1TimerDef.html#ac72126667749d7df7fa83837b87c4fce',1,'_timer1::TimerDef::IRQ_B()'],['../df/d0f/struct__timer2_1_1TimerDef.html#ab0c4a6c52f3f57a3e2db98cf8740c704',1,'_timer2::TimerDef::IRQ_B()']]],
-  ['irq_5fovf',['IRQ_OVF',['../d4/d3b/struct__timer_1_1Timer0.html#a0513d98f8fe79a9ddd0183bc11560e92',1,'_timer::Timer0::IRQ_OVF()'],['../da/d6a/struct__timer0_1_1TimerDef.html#a482092f3baf313478d0fecb10c358e28',1,'_timer0::TimerDef::IRQ_OVF()'],['../df/dbc/struct__timer1_1_1TimerDef.html#ab673f10cb12fc4bd91de978b837fe2b8',1,'_timer1::TimerDef::IRQ_OVF()'],['../df/d0f/struct__timer2_1_1TimerDef.html#ae90a87cb6b1c430896596df0cd71a1e0',1,'_timer2::TimerDef::IRQ_OVF()']]]
+  ['on_5fbyte_0',['on_byte',['../structalibvr_1_1spi_1_1SlaveConfig.html#ad658ce29c5301dcc47cb73b0d181aa10',1,'alibvr::spi::SlaveConfig']]],
+  ['on_5fchange_1',['on_change',['../structalibvr_1_1buttons_1_1MatrixConfig.html#a00b26ac50bf87cd738bd57da56b2ba4e',1,'alibvr::buttons::MatrixConfig']]],
+  ['on_5fclick_2',['on_click',['../structalibvr_1_1buttons_1_1Config.html#a6a80d957cda957176205ae3c3addd002',1,'alibvr::buttons::Config']]],
+  ['on_5flong_5fpress_3',['on_long_press',['../structalibvr_1_1buttons_1_1Config.html#ac893e41b836bcc63ea3dbf2c627a182e',1,'alibvr::buttons::Config']]],
+  ['on_5fpress_4',['on_press',['../structalibvr_1_1buttons_1_1Config.html#a08b1e9333afee6cf1437248c625869cc',1,'alibvr::buttons::Config']]],
+  ['on_5freceive_5',['on_receive',['../structalibvr_1_1twi_1_1SlaveConfig.html#a75c0b9c797584b5b65104c65fca1e62f',1,'alibvr::twi::SlaveConfig']]],
+  ['on_5frequest_6',['on_request',['../structalibvr_1_1twi_1_1SlaveConfig.html#a3ac71ca6660c594ae0438896f7968b3d',1,'alibvr::twi::SlaveConfig']]],
+  ['on_5fstart_7',['on_start',['../structalibvr_1_1twi_1_1SlaveConfig.html#a2cada030fddfffb6aa400740a67b7ccb',1,'alibvr::twi::SlaveConfig']]],
+  ['on_5fstop_8',['on_stop',['../structalibvr_1_1twi_1_1SlaveConfig.html#ada0afe0cf926a1060bfd9f64e04cae78',1,'alibvr::twi::SlaveConfig']]]
 ];

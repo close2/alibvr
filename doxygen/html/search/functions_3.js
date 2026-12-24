@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['clock_5freached',['clock_reached',['../d9/d1f/namespaceclock.html#a107ad02a77763be28bf63d43c566cf75',1,'clock::clock_reached(const T &amp;clock, const T &amp;previous_clock, const T &amp;target_clock)'],['../d9/d1f/namespaceclock.html#a9af9c9c3928a386721fa60473274f9f8',1,'clock::clock_reached(const uint64_t &amp;clock, const uint64_t &amp;, const uint64_t &amp;target_clock)'],['../d9/d1f/namespaceclock.html#a240d81de9119f92701aa5f26555972c4',1,'clock::clock_reached(const T &amp;target_clock)'],['../d9/d1f/namespaceclock.html#a48932048c086f3d07ef74d9194cbfe1d',1,'clock::clock_reached(const uint64_t &amp;target_clock)']]],
-  ['clockirqtask',['ClockIrqTask',['../d9/d1f/namespaceclock.html#aa67adb0b2215c44a4a770b6c36cfe8a7',1,'clock']]]
+  ['define_5fcharacter_0',['define_character',['../classalibvr_1_1lcd_1_1Lcd_3_01config_00_01DataPins_3_01Data_8_8_8_01_4_00_01Enable_00_01RegisterSelect_01_4.html#a6db74509b094c60844ff2282e7bfdee5',1,'alibvr::lcd::Lcd&lt; config, DataPins&lt; Data... &gt;, Enable, RegisterSelect &gt;']]],
+  ['duration_5fpassed_1',['duration_passed',['../namespacealibvr_1_1clock.html#ac874c3436b9047a1389224de8ba4995d',1,'alibvr::clock::duration_passed(T previous_clock, T current_clock, U duration)'],['../namespacealibvr_1_1clock.html#ad1d1f77b3be22ad1f7e45544cfb0d270',1,'alibvr::clock::duration_passed(T previous_clock, U duration)']]]
 ];

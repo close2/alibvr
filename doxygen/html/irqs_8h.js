@@ -1,0 +1,35 @@
+var irqs_8h =
+[
+    [ "alibvr::irqs::Irqs", "structalibvr_1_1irqs_1_1Irqs.html", null ],
+    [ "alibvr::irqs::IrqTask", "conceptalibvr_1_1irqs_1_1IrqTask.html", null ],
+    [ "ALIBVR_IRQ_TASK", "irqs_8h.html#a5743f19866931c08831804a7f8bda41c", null ],
+    [ "ALIBVR_IRQS", "irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8", null ],
+    [ "Irq", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6c", [
+      [ "IRQ_INT0", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca0f88eaec024ce44865963180e4e3d2c6", null ],
+      [ "IRQ_INT1", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca2748b7a5483a9360febccf9362eb7064", null ],
+      [ "IRQ_PCINT0", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cac3a67fc8249ba3661b26130f8840cd91", null ],
+      [ "IRQ_PCINT1", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca552e0783b77ca6f479bb391bfce0fe17", null ],
+      [ "IRQ_PCINT2", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca9a24766c0ee120c7294eac9d25dcb20d", null ],
+      [ "IRQ_WDT", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca19a078cab8604197fbb5e56308907851", null ],
+      [ "IRQ_TIMER2_COMPA", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca8ad6e2c6f4c9f49dd4adb66c116d5d17", null ],
+      [ "IRQ_TIMER2_COMPB", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca4ead8b88f59a1751ae9c27583cd96973", null ],
+      [ "IRQ_TIMER2_OVF", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cabbd991d9cf58a117f5f2a53934baa926", null ],
+      [ "IRQ_TIMER1_CAPT", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca5d9a6d2f6e13fd3e9bc04e1d2edd285f", null ],
+      [ "IRQ_TIMER1_COMPA", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cae4b60f3f3a1836762625696a90aa9a48", null ],
+      [ "IRQ_TIMER1_COMPB", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cae903e420875caa497a93d811c9d4b1fb", null ],
+      [ "IRQ_TIMER1_OVF", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cad27e46763d88d42a8888f3fb9f02723d", null ],
+      [ "IRQ_TIMER0_COMPA", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6caa7bc149f329d345479357213a6ce2558", null ],
+      [ "IRQ_TIMER0_COMPB", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca1616deb490f23bcc7f7ab65d8e0d7b78", null ],
+      [ "IRQ_TIMER0_OVF", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca076bca0f617d5ced1a7c6b2766d18796", null ],
+      [ "IRQ_SPI_STC", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cae58da743dc4cf823d432d571e16b8901", null ],
+      [ "IRQ_USART_RX", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cac2cc556f281ea8dec6984454858cd093", null ],
+      [ "IRQ_USART_UDRE", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cab00ed9cf5b78bbea716ca7ea18f2062f", null ],
+      [ "IRQ_USART_TX", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca173e01f467e4b8ed4ea341c547ec4db7", null ],
+      [ "IRQ_ADC", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca453b594f6f3e2fa6e53c67366b3fc586", null ],
+      [ "IRQ_EE_READY", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6cadacd709f660d72a3c942b519409685fb", null ],
+      [ "IRQ_ANALOG_COMP", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca47119f2f5686022b0fac6ab3acc60675", null ],
+      [ "IRQ_TWI", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca98de0f63af918b98ff6eaebd9ab30f18", null ],
+      [ "IRQ_SPM_READY", "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca4bdd27aa04e9f5d1789bc754745fb37c", null ]
+    ] ],
+    [ "require_irq_task", "irqs_8h.html#a69dc8dd5cf3529768e8b24472f856a08", null ]
+];

@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['lcd',['Lcd',['../de/dd1/classLcd.html',1,'']]]
+  ['hex_0',['Hex',['../structalibvr_1_1text_1_1Hex.html',1,'alibvr::text']]]
 ];

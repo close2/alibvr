@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['auto',['Auto',['../de/d26/namespaceadc.html#a92c3b192926a98ab7106f26c73bf85bba06b9281e396db002010bde1de57262eb',1,'adc']]]
+  ['auto_0',['Auto',['../namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb',1,'alibvr::adc']]]
 ];

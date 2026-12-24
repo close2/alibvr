@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['task',['task',['../de/d26/namespaceadc.html#a0e6e6773a0ed848acb0887f1ed3c76ae',1,'adc']]]
+  ['discreteinput_0',['DiscreteInput',['../namespacealibvr_1_1modbus.html#acdbbeda5bd11c059926dc3d9b1460840',1,'alibvr::modbus']]]
 ];

@@ -1,0 +1,5 @@
+var classalibvr_1_1buttons_1_1Matrix_3_01config_00_01Rows_3_01Row_8_8_8_01_4_00_01Columns_3_01Column_8_8_8_01_4_01_4 =
+[
+    [ "init", "classalibvr_1_1buttons_1_1Matrix_3_01config_00_01Rows_3_01Row_8_8_8_01_4_00_01Columns_3_01Column_8_8_8_01_4_01_4.html#acb3069b56a4087283020edd8598211d0", null ],
+    [ "sample", "classalibvr_1_1buttons_1_1Matrix_3_01config_00_01Rows_3_01Row_8_8_8_01_4_00_01Columns_3_01Column_8_8_8_01_4_01_4.html#a81aae9cd02213450a4c7f1602d32adf0", null ]
+];

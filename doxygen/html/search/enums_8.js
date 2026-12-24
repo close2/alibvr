@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['outputmode',['OutputMode',['../d2/d28/namespace__timer.html#a8904e4986a9ed2eb8af954bd2701faae',1,'_timer']]]
+  ['result_0',['Result',['../namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4',1,'alibvr::twi']]]
 ];
