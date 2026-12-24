@@ -2,6 +2,13 @@
 //   simulator <file.elf> <f_cpu>
 // If the program prints a line "SEND abc", "abc" is sent back to its uart.
 // (The program simavr has no input.)  Stops after 60 simulated seconds.
+//
+// Differences between simavr 1.6 and a real chip, which are important for tests:
+// - Every write to TIFRn clears all flags of the timer, not only those with a 1.
+// - A stopped timer always reads 0.
+// - UDRE0 stays 0 after the transmitter has been turned off and on again.
+// - Entering sleep doesn't start an adc conversion (noise reduction).
+// - There are no frame and parity errors.
 #include <simavr/avr_uart.h>
 #include <simavr/sim_avr.h>
 #include <simavr/sim_elf.h>
