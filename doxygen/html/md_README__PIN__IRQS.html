@@ -112,11 +112,11 @@ $(document).ready(function(){initNavTree('md_README__PIN__IRQS.html',''); initRe
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1External_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1External.html">alibvr::pin_irqs::External</a></div><div class="ttdoc">The irq of PIN_INT0 or PIN_INT1. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:80</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:254</div></div>
-<div class="ttc" id="anamespacealibvr_1_1pin__irqs_html"><div class="ttname"><a href="namespacealibvr_1_1pin__irqs.html">alibvr::pin_irqs</a></div><div class="ttdoc">Irqs caused by pins are in this namespace.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:55</div></div>
-<div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:202</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:291</div></div>
+<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1External_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1External.html">alibvr::pin_irqs::External</a></div><div class="ttdoc">The irq of PIN_INT0 or PIN_INT1. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:62</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
+<div class="ttc" id="anamespacealibvr_1_1pin__irqs_html"><div class="ttname"><a href="namespacealibvr_1_1pin__irqs.html">alibvr::pin_irqs</a></div><div class="ttdoc">Irqs caused by pins are in this namespace.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:37</div></div>
+<div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:184</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:297</div></div>
 </div><!-- fragment --><p>Don't use this for buttons, because they bounce. See <a class="el" href="md_README__BUTTONS.html">README_BUTTONS</a>.</p>
 <p>There are two kinds of irqs:</p>
 <table class="markdownTable">
@@ -140,7 +140,7 @@ External</h1>
 <div class="line">  Falling = 2,</div>
 <div class="line">  Rising = 3</div>
 <div class="line">};</div>
-<div class="ttc" id="anamespacealibvr_1_1pin__irqs_html_ab4fd059b0efa75bda6d4baa31b2f787a"><div class="ttname"><a href="namespacealibvr_1_1pin__irqs.html#ab4fd059b0efa75bda6d4baa31b2f787a">alibvr::pin_irqs::Edge</a></div><div class="ttdeci">Edge</div><div class="ttdoc">The condition for an External irq. The values are written to ISCxx.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:59</div></div>
+<div class="ttc" id="anamespacealibvr_1_1pin__irqs_html_ab4fd059b0efa75bda6d4baa31b2f787a"><div class="ttname"><a href="namespacealibvr_1_1pin__irqs.html#ab4fd059b0efa75bda6d4baa31b2f787a">alibvr::pin_irqs::Edge</a></div><div class="ttdeci">Edge</div><div class="ttdoc">The condition for an External irq. The values are written to ISCxx.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:41</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="change"></a>
 Change</h1>
 <p>Any number of pins. The irq handler has to find out what has changed:</p>
@@ -164,7 +164,7 @@ Change</h1>
 <div class="line"> </div>
 <div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1pin__irqs_1_1Change.html">pin_irqs::Change&lt;on_change, PIN_C0, PIN_C1&gt;</a> Encoder;</div>
 <div class="line"><a class="code hl_define" href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a>(Encoder);</div>
-<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1Change_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1Change.html">alibvr::pin_irqs::Change</a></div><div class="ttdoc">The pin change irqs of any number of pins. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:136</div></div>
+<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1Change_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1Change.html">alibvr::pin_irqs::Change</a></div><div class="ttdoc">The pin change irqs of any number of pins. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:118</div></div>
 <div class="ttc" id="anamespacealibvr_1_1clock_html_a4e36cae565b8251a106dfd3719211dd5"><div class="ttname"><a href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">alibvr::clock::now</a></div><div class="ttdeci">T now()</div><div class="ttdoc">Returns the current system clock in &quot;units&quot;.</div><div class="ttdef"><b>Definition</b> clock.h:142</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="rules-2"></a>
 Rules</h1>

@@ -148,13 +148,14 @@ Synchronous conversions</h1>
 <div class="line"><span class="comment">// use the default nullptr (do_nothing) irq-task</span></div>
 <div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1&gt; NoiseRedAdc;</div>
 <div class="line"><a class="code hl_define" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(NoiseRedAdc);</div>
-<div class="line"><span class="comment">// main { ...</span></div>
-<div class="line">  NoiseRedAdc::init&lt;PIN_ADC3&gt;();</div>
-<div class="line">  uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit&lt;true&gt;();</div>
-<div class="line"><span class="comment">// ... }  // end of main</span></div>
+<div class="line"><span class="comment">// ...</span></div>
+<div class="line"><span class="comment">// in main():</span></div>
+<div class="line">NoiseRedAdc::init&lt;PIN_ADC3&gt;();</div>
+<div class="line">uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit&lt;true&gt;();</div>
+<div class="line"><span class="comment">// ...</span></div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:516</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:254</div></div>
+<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:514</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
 </div><!-- fragment --><p>Your program will not link if you don't register a handler. The error contains <code>alibvr_no_irq_task_registered_for_vector_21</code>.</p>
 <h1><a class="anchor" id="background-conversions"></a>
 Background conversions</h1>
@@ -181,13 +182,14 @@ Adc Tasks and Adc Irq handler</h1>
 <div class="line"> </div>
 <div class="line"><span class="keyword">typedef</span> Adc&lt;Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f&gt; AdcWTask;</div>
 <div class="line"><a class="code hl_define" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(AdcWTask);</div>
-<div class="line"><span class="comment">// main { ...</span></div>
-<div class="line">  AdcWTask::init();</div>
-<div class="line">  sei();</div>
-<div class="line">  AdcWTask::start_adc_8bit();</div>
-<div class="line"><span class="comment">// ... }  // end of main</span></div>
+<div class="line"><span class="comment">// ...</span></div>
+<div class="line"><span class="comment">// in main():</span></div>
+<div class="line">AdcWTask::init();</div>
+<div class="line">sei();</div>
+<div class="line">AdcWTask::start_adc_8bit();</div>
+<div class="line"><span class="comment">// ...</span></div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...</div><div class="ttdef"><b>Definition</b> ports.h:266</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="switching-between-different-inputs-reference-voltages-or-modes"></a>
 Switching between different inputs, reference voltages or modes</h1>
 <p>The Adc class itself allows you to specify input, reference voltage and mode as template arguments. It is however possible to override those values when calling <code>init()</code>.</p>

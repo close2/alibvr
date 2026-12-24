@@ -101,7 +101,7 @@ $(document).ready(function(){initNavTree('md_cpp_2registration.html',''); initRe
 <div class="line">  <span class="keywordflow">return</span> alibvr::clock::us_to_units&lt;700&gt;();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(toggleLed2);</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:254</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
 </div><!-- fragment --><p>and <code><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code> executes it. There is no list where you have to add <code>toggleLed2</code>. There is also no list in RAM, no function pointer and no code which registers something when the program starts. How does this work?</p>
 <h1><a class="anchor" id="the-problem"></a>
 The problem</h1>

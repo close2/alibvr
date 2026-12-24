@@ -134,7 +134,7 @@ Asking for properties</h2>
 <div class="line"><span class="keyword">concept </span>AdcTask = std::is_null_pointer_v&lt;<span class="keyword">decltype</span>(T)&gt; || <span class="keyword">requires</span> (uint16_t result) { T(result); };</div>
 </div><!-- fragment --><h2><a class="anchor" id="functions-which-only-exist-sometimes"></a>
 Functions which only exist sometimes</h2>
-<p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">PIN_B1::DDR</a></code>, <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_B1::PORT</a></code> and <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin. Reading returns true if the input is high....">PIN_B1::PIN</a></code> are the same class with a different template argument. Only <code>DDR</code> should accept a <code>DataDirection</code>.</p>
+<p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_B1::DDR</a></code>, <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_B1::PORT</a></code> and <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN_B1::PIN</a></code> are the same class with a different template argument. Only <code>DDR</code> should accept a <code>DataDirection</code>.</p>
 <p>The C++11 version always had the function, which contained an error:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line">_Io_t_&amp; operator=(<span class="keyword">const</span> <span class="keyword">enum</span> DataDirection val) {</div>
@@ -142,7 +142,7 @@ Functions which only exist sometimes</h2>
 </div><!-- fragment --><p>Now it has a condition <em>behind</em> the function:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">const</span> _IoBit&amp; operator=(DataDirection value) <span class="keyword">const</span> <span class="keyword">requires</span> (io == IOReg::DDRx) {</div>
-</div><!-- fragment --><p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_B1::PORT</a> = DataDirection::Out</code> still doesn't compile. The difference is that <code>PORT</code> really has no such operator: other templates can ask for it, and your IDE doesn't suggest it.</p>
+</div><!-- fragment --><p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_B1::PORT</a> = DataDirection::Out</code> still doesn't compile. The difference is that <code>PORT</code> really has no such operator: other templates can ask for it, and your IDE doesn't suggest it.</p>
 <p>This works for normal member functions of a class template. They don't need to be templates. <code>enable_if</code> couldn't do that.</p>
 <h1><a class="anchor" id="fold-expressions"></a>
 Fold expressions</h1>
@@ -371,7 +371,7 @@ Strings as template arguments</h1>
 <div class="line"><span class="keyword">consteval</span> <a class="code hl_struct" href="structalibvr_1_1text_1_1FlashString.html">alibvr::text::FlashString</a> <span class="keyword">operator</span><span class="stringliteral">&quot;&quot;</span>_flash() {</div>
 <div class="line">  <span class="keywordflow">return</span> {alibvr::text::_in_flash&lt;text&gt;.chars};</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1text_1_1FlashString_html"><div class="ttname"><a href="structalibvr_1_1text_1_1FlashString.html">alibvr::text::FlashString</a></div><div class="ttdoc">A string which is stored in the flash. See operator&quot;&quot;_flash.</div><div class="ttdef"><b>Definition</b> text.h:27</div></div>
+<div class="ttc" id="astructalibvr_1_1text_1_1FlashString_html"><div class="ttname"><a href="structalibvr_1_1text_1_1FlashString.html">alibvr::text::FlashString</a></div><div class="ttdoc">A string which is stored in the flash. See operator&quot;&quot;_flash.</div><div class="ttdef"><b>Definition</b> text.h:25</div></div>
 </div><!-- fragment --><p>Now <code>"Hello"_flash</code> creates the variable <code>_in_flash&lt;"Hello"&gt;</code> in the flash, and returns its address. Everywhere, also in the middle of an expression. The macro <code>PSTR</code> of avr-libc does nearly the same, but returns a normal <code>const char*</code>: nothing prevents you from giving it to a function which reads from RAM. <code>FlashString</code> is a type on its own, therefore <code>print</code> always chooses the correct version.</p>
 <h1><a class="anchor" id="different-types-in-one-call"></a>
 Different types in one call</h1>
@@ -410,7 +410,7 @@ Lambdas</h1>
 <div class="line">  Led::toggle();</div>
 <div class="line">  <span class="keywordflow">return</span> clock::ms_to_units&lt;300&gt;();</div>
 <div class="line">});</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:254</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
 </div><!-- fragment --><p>It is exactly as big as a normal function (412 bytes flash and 11 bytes RAM for a program with one task). This is only possible without a capture, i.e. with an empty <code>[]</code>. A captured variable would have to be stored somewhere.</p>
 <p>If the type of an argument is needed, C++20 allows template arguments in front of the normal ones:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -419,7 +419,7 @@ Lambdas</h1>
 <div class="line">  Pin::DDR = DataDirection::Output;</div>
 <div class="line">};</div>
 <div class="line">low(<a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_SCL</a>());</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:232</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
 </div><!-- fragment --><p>A lambda which is called immediately is also useful to create a constant with more than one statement:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">constexpr</span> std::array&lt;uint8_t, 16&gt; squares PROGMEM = [] {</div>

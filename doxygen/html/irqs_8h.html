@@ -140,7 +140,7 @@ Macros</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:ad0674029438e9d6ce14e0bc7c2bc0a6c" id="r_ad0674029438e9d6ce14e0bc7c2bc0a6c"><td class="memItemLeft" align="right" valign="top"><a id="ad0674029438e9d6ce14e0bc7c2bc0a6c" name="ad0674029438e9d6ce14e0bc7c2bc0a6c"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> : uint8_t { <br />
+<tr class="memitem:ad0674029438e9d6ce14e0bc7c2bc0a6c" id="r_ad0674029438e9d6ce14e0bc7c2bc0a6c"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> : uint8_t { <br />
 &#160;&#160;<b>IRQ_INT0</b> = 1
 , <br />
 &#160;&#160;<b>IRQ_INT1</b>
@@ -192,7 +192,7 @@ Enumerations</h2></td></tr>
 &#160;&#160;<b>IRQ_SPM_READY</b>
 <br />
  }</td></tr>
-<tr class="memdesc:ad0674029438e9d6ce14e0bc7c2bc0a6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">All irqs of the Atmega 328. The value is the number of the interrupt vector. The names have a prefix, because <code>INT0</code>, <code>ADC</code>,... are avr-libc macros. <br /></td></tr>
+<tr class="memdesc:ad0674029438e9d6ce14e0bc7c2bc0a6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">All irqs of the Atmega 328. The value is the number of the interrupt vector.  <a href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">More...</a><br /></td></tr>
 <tr class="separator:ad0674029438e9d6ce14e0bc7c2bc0a6c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
@@ -208,7 +208,7 @@ Functions</h2></td></tr>
 <div class="line">  Led::toggle();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a>(INT0, toggleLed);</div>
-<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:229</div></div>
+<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:226</div></div>
 </div><!-- fragment --><p>It is possible to register more than one irq task for the same irq. They are executed in the order of their registration.</p>
 <p><code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code> must be added once, at the end of your main .cpp file. It generates the interrupt handlers for all irqs with at least one irq task. All irq tasks must be registered above it, in the same file or in a header file included by it. Otherwise linking fails with: <code>undefined reference to ALIBVR_IRQS_is_missing__add_it_...</code> or <code>undefined reference to ALIBVR_IRQ_TASK_in_line_..._must_be_above_...</code></p>
 <p>Irqs without any irq task are handled by avr-libc, which by default jumps to address 0. See <code>BADISR_vect</code> in the documentation of avr-libc if you want to change this.</p>

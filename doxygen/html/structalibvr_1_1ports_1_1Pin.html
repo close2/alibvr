@@ -135,18 +135,17 @@ Static Public Attributes</h2></td></tr>
 <tr class="memitem:ae70b7ff1ffc8b63d251e0e207019edc0" id="r_ae70b7ff1ffc8b63d251e0e207019edc0"><td class="memItemLeft" align="right" valign="top">static constexpr <a class="el" href="namespacealibvr_1_1ports.html#ac329ba15c9e55bd7dc0464ed99185bbb">Port</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin.html#ae70b7ff1ffc8b63d251e0e207019edc0">port</a> = p</td></tr>
 <tr class="memdesc:ae70b7ff1ffc8b63d251e0e207019edc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The port name (enum Port) of this pin.  <br /></td></tr>
 <tr class="separator:ae70b7ff1ffc8b63d251e0e207019edc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a92b54cba074d6c2569ec1d1f71bf9861" id="r_a92b54cba074d6c2569ec1d1f71bf9861"><td class="memItemLeft" align="right" valign="top"><a id="a92b54cba074d6c2569ec1d1f71bf9861" name="a92b54cba074d6c2569ec1d1f71bf9861"></a>
-static constexpr int8_t&#160;</td><td class="memItemRight" valign="bottom"><b>bit</b> = b</td></tr>
-<tr class="memdesc:a92b54cba074d6c2569ec1d1f71bf9861"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bit position (0-7) inside the DDRx, PORTx or PINx register. Simply exposes the template argument. <br /></td></tr>
+<tr class="memitem:a92b54cba074d6c2569ec1d1f71bf9861" id="r_a92b54cba074d6c2569ec1d1f71bf9861"><td class="memItemLeft" align="right" valign="top">static constexpr int8_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a92b54cba074d6c2569ec1d1f71bf9861">bit</a> = b</td></tr>
+<tr class="memdesc:a92b54cba074d6c2569ec1d1f71bf9861"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bit position (0-7) inside the DDRx, PORTx or PINx register.  <br /></td></tr>
 <tr class="separator:a92b54cba074d6c2569ec1d1f71bf9861"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a27b3e66f30ca05507f6cf915a30d2547" id="r_a27b3e66f30ca05507f6cf915a30d2547"><td class="memItemLeft" align="right" valign="top">static constexpr _IoBit&lt; p, b, IOReg::DDRx &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547">DDR</a> {}</td></tr>
-<tr class="memdesc:a27b3e66f30ca05507f6cf915a30d2547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this bit as if every bit had its own <code>bool</code>. Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a98b39c495565d95ecf92b0c54aa6307c" title="Type safe enum for DataDirection.">DataDirection</a> is also possible and prevents accidental use of an incorrect register.  <br /></td></tr>
+<tr class="memdesc:a27b3e66f30ca05507f6cf915a30d2547"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the DDR value of this pin.  <br /></td></tr>
 <tr class="separator:a27b3e66f30ca05507f6cf915a30d2547"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a54e3f48f241aaea14f89c53a8936be34" id="r_a54e3f48f241aaea14f89c53a8936be34"><td class="memItemLeft" align="right" valign="top">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PORT</a> {}</td></tr>
-<tr class="memdesc:a54e3f48f241aaea14f89c53a8936be34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this bit as if every bit had its own <code>bool</code>. Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a162dbae95c0eeba82e346cd850739423" title="Type safe enum for the internal Pull Up resistor.">PullUp</a> is also possible and prevents accidental use of an incorrect register. Examples:  <br /></td></tr>
+<tr class="memdesc:a54e3f48f241aaea14f89c53a8936be34"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the PORT value of this pin.  <br /></td></tr>
 <tr class="separator:a54e3f48f241aaea14f89c53a8936be34"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a39c6cf305c532804a0d1c8c2322cc47b" id="r_a39c6cf305c532804a0d1c8c2322cc47b"><td class="memItemLeft" align="right" valign="top">static constexpr _IoBit&lt; p, b, IOReg::PINx &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b">PIN</a> {}</td></tr>
-<tr class="memdesc:a39c6cf305c532804a0d1c8c2322cc47b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the PIN value of this pin. Reading returns <code>true</code> if the input is high. Writing <code>1</code> toggles PORT. (Writing <code>0</code> does nothing.) Examples:  <br /></td></tr>
+<tr class="memdesc:a39c6cf305c532804a0d1c8c2322cc47b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Simplified access to the PIN value of this pin.  <br /></td></tr>
 <tr class="separator:a39c6cf305c532804a0d1c8c2322cc47b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -154,13 +153,40 @@ static constexpr int8_t&#160;</td><td class="memItemRight" valign="bottom"><b>bi
 struct alibvr::ports::Pin&lt; p, b &gt;</div><p>Every pin of the IC is defined using the template arguments <code>Port p</code> and <code>int8_t b</code> using <code>typedef</code>s of this class. </p>
 <p>The port (enum Port) and the bit (inside the control registers) is provided through static variables.</p>
 <p>Example: <code>if (aPinTypedef::port == Port::B) ...</code></p>
-<p>In addition reading or setting the value of a pin is simplified through <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">DDR</a> <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PORT</a> and <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin. Reading returns true if the input is high....">PIN</a> which behave like <code>bool</code> variables.</p>
-<p>Using those static members (<a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">DDR</a>, <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PORT</a> or <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin. Reading returns true if the input is high....">PIN</a>) liberates you from writing bit operations. If your pin is for instance B2, a typical way to set the DDR value of the pin to 0 would have been: <code>DDRB &amp;= ~(_BV(2));</code></p>
-<p>The exact same thing may now be done by writing: <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">PIN_B2::DDR</a> = 0;</code></p>
+<p>In addition reading or setting the value of a pin is simplified through <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">DDR</a> <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PORT</a> and <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN</a> which behave like <code>bool</code> variables.</p>
+<p>Using those static members (<a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">DDR</a>, <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PORT</a> or <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN</a>) liberates you from writing bit operations. If your pin is for instance B2, a typical way to set the DDR value of the pin to 0 would have been: <code>DDRB &amp;= ~(_BV(2));</code></p>
+<p>The exact same thing may now be done by writing: <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_B2::DDR</a> = 0;</code></p>
 <p>When using the enums <a class="el" href="namespacealibvr_1_1ports.html#a98b39c495565d95ecf92b0c54aa6307c" title="Type safe enum for DataDirection.">DataDirection</a> or <a class="el" href="namespacealibvr_1_1ports.html#a162dbae95c0eeba82e346cd850739423" title="Type safe enum for the internal Pull Up resistor.">PullUp</a> the compiler verifies that the enum is used for the correct register.</p>
 <p>The compiler does however not verify that you are in the correct "mode". Calling <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a3d2aac3fe6ae7a13d4fad607dd46514c" title="Equivalent to PORT = pullUp;.">setPullUp()</a> when the pin is in output mode will change the output! You would need to switch to input first (<code>DDR = DataDirection::Input;</code>).</p>
 <p>With optimizations setting one bit is a single instruction (<code>sbi</code> or <code>cbi</code>) and can't be interrupted. </p>
 </div><h2 class="groupheader">Member Data Documentation</h2>
+<a id="a92b54cba074d6c2569ec1d1f71bf9861" name="a92b54cba074d6c2569ec1d1f71bf9861"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92b54cba074d6c2569ec1d1f71bf9861">&#9670;&#160;</a></span>bit</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;<a class="el" href="namespacealibvr_1_1ports.html#ac329ba15c9e55bd7dc0464ed99185bbb">Port</a> p, int8_t b&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr int8_t <a class="el" href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a>&lt; p, b &gt;::bit = b</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The bit position (0-7) inside the DDRx, PORTx or PINx register. </p>
+<p>Simply exposes the template argument. </p>
+
+</div>
+</div>
 <a id="a27b3e66f30ca05507f6cf915a30d2547" name="a27b3e66f30ca05507f6cf915a30d2547"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a27b3e66f30ca05507f6cf915a30d2547">&#9670;&#160;</a></span>DDR</h2>
 
@@ -183,11 +209,14 @@ template&lt;<a class="el" href="namespacealibvr_1_1ports.html#ac329ba15c9e55bd7d
 </table>
 </div><div class="memdoc">
 
-<p>Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this bit as if every bit had its own <code>bool</code>. Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a98b39c495565d95ecf92b0c54aa6307c" title="Type safe enum for DataDirection.">DataDirection</a> is also possible and prevents accidental use of an incorrect register. </p>
-<p>Examples:</p><ul>
-<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">PIN_C3::DDR</a> = DataDirection::Input;</code></li>
-<li><code>bool currentDDR = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">PIN_C3::DDR</a>;</code></li>
-<li><code>DataDirection currentDDR2 = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin. Allows you to read and write the DDR value for this b...">PIN_C3::DDR</a>;</code> </li>
+<p>Simplified access to the DDR value of this pin. </p>
+<p>Allows you to read and write the DDR value for this bit as if every bit had its own <code>bool</code>.</p>
+<p>Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a98b39c495565d95ecf92b0c54aa6307c" title="Type safe enum for DataDirection.">DataDirection</a> is also possible and prevents accidental use of an incorrect register.</p>
+<p>Examples:</p>
+<ul>
+<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_C3::DDR</a> = DataDirection::Input;</code></li>
+<li><code>bool currentDDR = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_C3::DDR</a>;</code></li>
+<li><code>DataDirection currentDDR2 = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_C3::DDR</a>;</code> </li>
 </ul>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#a3">adc_2_irqs.cpp</a>.</dd>
 </dl>
@@ -216,10 +245,12 @@ template&lt;<a class="el" href="namespacealibvr_1_1ports.html#ac329ba15c9e55bd7d
 </table>
 </div><div class="memdoc">
 
-<p>Simplified access to the PIN value of this pin. Reading returns <code>true</code> if the input is high. Writing <code>1</code> toggles PORT. (Writing <code>0</code> does nothing.) Examples: </p>
+<p>Simplified access to the PIN value of this pin. </p>
+<p>Reading returns <code>true</code> if the input is high. Writing <code>1</code> toggles PORT. (Writing <code>0</code> does nothing.)</p>
+<p>Examples:</p>
 <ul>
-<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin. Reading returns true if the input is high....">PIN_C3::PIN</a> = 1; // equivalent to: <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_C3::PORT</a> = ! <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_C3::PORT</a>;</code></li>
-<li><code>bool input = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin. Reading returns true if the input is high....">PIN_C3::PIN</a>;</code> </li>
+<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN_C3::PIN</a> = 1; // equivalent to: <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_C3::PORT</a> = ! <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_C3::PORT</a>;</code></li>
+<li><code>bool input = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN_C3::PIN</a>;</code> </li>
 </ul>
 
 </div>
@@ -273,12 +304,15 @@ template&lt;<a class="el" href="namespacealibvr_1_1ports.html#ac329ba15c9e55bd7d
 </table>
 </div><div class="memdoc">
 
-<p>Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this bit as if every bit had its own <code>bool</code>. Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a162dbae95c0eeba82e346cd850739423" title="Type safe enum for the internal Pull Up resistor.">PullUp</a> is also possible and prevents accidental use of an incorrect register. Examples: </p>
+<p>Simplified access to the PORT value of this pin. </p>
+<p>Allows you to read and write the PORT value for this bit as if every bit had its own <code>bool</code>.</p>
+<p>Reading and writing enum <a class="el" href="namespacealibvr_1_1ports.html#a162dbae95c0eeba82e346cd850739423" title="Type safe enum for the internal Pull Up resistor.">PullUp</a> is also possible and prevents accidental use of an incorrect register.</p>
+<p>Examples:</p>
 <ul>
-<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_ADC4::PORT</a> = 1;</code></li>
-<li><code>bool currentPort = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_ADC4::PORT</a>;</code></li>
-<li><code>PullUp currentPullUp = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_ADC4::PORT</a>;</code></li>
-<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_C3::PORT</a> = PullUp::HighZ;</code> </li>
+<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_ADC4::PORT</a> = 1;</code></li>
+<li><code>bool currentPort = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_ADC4::PORT</a>;</code></li>
+<li><code>PullUp currentPullUp = <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_ADC4::PORT</a>;</code></li>
+<li><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_C3::PORT</a> = PullUp::HighZ;</code> </li>
 </ul>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#a0">adc_2_irqs.cpp</a>.</dd>
 </dl>

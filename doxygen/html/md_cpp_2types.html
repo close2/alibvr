@@ -132,7 +132,7 @@ Objects which clean up</h1>
 <p>The object has no members and is optimized away. Only <code>cbi</code> and <code>sbi</code> are left.</p>
 <h1><a class="anchor" id="enum-class"></a>
 enum class</h1>
-<p>Not new (C++11), but important for this library: a macro is only a number, but <code>DataDirection::Out</code> has a type. <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin. Allows you to read and write the PORT value for this...">PIN_B1::PORT</a> = DataDirection::Out</code> is an error, because it is the wrong register.</p>
+<p>Not new (C++11), but important for this library: a macro is only a number, but <code>DataDirection::Out</code> has a type. <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_B1::PORT</a> = DataDirection::Out</code> is an error, because it is the wrong register.</p>
 <p>An <code>enum class</code> may define how it is stored. The value of <code>ClockSelect</code> is the prescaler, which doesn't fit into 8 bits:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">enum class</span> ClockSelect : uint16_t { ... Clock1024 = 1024, ... };</div>

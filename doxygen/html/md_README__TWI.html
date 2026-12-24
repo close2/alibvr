@@ -112,10 +112,10 @@ $(document).ready(function(){initNavTree('md_README__TWI.html',''); initResizabl
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:117</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:138</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:279</div></div>
-<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html">alibvr::uart::Config</a></div><div class="ttdef"><b>Definition</b> uart.h:77</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
+<div class="ttc" id="astructalibvr_1_1uart_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1uart_1_1Config.html">alibvr::uart::Config</a></div><div class="ttdef"><b>Definition</b> uart.h:61</div></div>
 </div><!-- fragment --><p>"Two wire interface" is the name Atmel uses for I2C. All devices are connected with the same two pins: <code>PIN_SDA</code> (18, C4) and <code>PIN_SCL</code> (19, C5). Both need a pull up resistor. The internal ones are often good enough for short cables and 100 kHz. Otherwise use 4.7 kOhm.</p>
 <h1><a class="anchor" id="settings-7"></a>
 Settings</h1>
@@ -149,9 +149,9 @@ Devices with registers</h1>
 <div class="line"><span class="keywordtype">bool</span> read_time(uint8_t (&amp;seconds_minutes_hours)[3]) {</div>
 <div class="line">  <span class="keywordflow">return</span> Rtc::read_registers(0, seconds_minutes_hours) == twi::Result::Ok;</div>
 <div class="line">}</div>
-<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:60</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Config.html">alibvr::twi::Config</a></div><div class="ttdoc">The settings of the bus.</div><div class="ttdef"><b>Definition</b> twi.h:75</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Config_html_a47d844361ef454c02847d97f33940ad6"><div class="ttname"><a href="structalibvr_1_1twi_1_1Config.html#a47d844361ef454c02847d97f33940ad6">alibvr::twi::Config::frequency</a></div><div class="ttdeci">uint32_t frequency</div><div class="ttdoc">In Hz. Usually 100000 or 400000. The real frequency is never higher.</div><div class="ttdef"><b>Definition</b> twi.h:78</div></div>
+<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:41</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Config_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Config.html">alibvr::twi::Config</a></div><div class="ttdoc">The settings of the bus.</div><div class="ttdef"><b>Definition</b> twi.h:56</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Config_html_a47d844361ef454c02847d97f33940ad6"><div class="ttname"><a href="structalibvr_1_1twi_1_1Config.html#a47d844361ef454c02847d97f33940ad6">alibvr::twi::Config::frequency</a></div><div class="ttdeci">uint32_t frequency</div><div class="ttdoc">In Hz. Usually 100000 or 400000. The real frequency is never higher.</div><div class="ttdef"><b>Definition</b> twi.h:59</div></div>
 </div><!-- fragment --><p>If a register has more than one byte, most devices send the most significant byte first. For all others use <code>Device&lt;Bus, address, std::endian::little&gt;</code>.</p>
 <p><b>Addresses</b> have 7 bits. If the datasheet of your device shows two addresses (one for reading and one for writing) or one above 0x7F, divide it by 2. Or look for all devices:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -160,7 +160,7 @@ Devices with registers</h1>
 <div class="line">    <span class="keywordflow">if</span> (Bus::is_present(address)) Serial::print(<a class="code hl_struct" href="structalibvr_1_1text_1_1Hex.html">text::Hex</a>(address), <span class="stringliteral">&quot;\r\n&quot;</span>);</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1text_1_1Hex_html"><div class="ttname"><a href="structalibvr_1_1text_1_1Hex.html">alibvr::text::Hex</a></div><div class="ttdoc">Prints a number in hexadecimal notation. Hex(uint8_t(10)) is &quot;0A&quot;.</div><div class="ttdef"><b>Definition</b> text.h:48</div></div>
+<div class="ttc" id="astructalibvr_1_1text_1_1Hex_html"><div class="ttname"><a href="structalibvr_1_1text_1_1Hex.html">alibvr::text::Hex</a></div><div class="ttdoc">Prints a number in hexadecimal notation. Hex(uint8_t(10)) is &quot;0A&quot;.</div><div class="ttdef"><b>Definition</b> text.h:46</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="everything-else"></a>
 Everything else</h1>
 <p><code>Bus::write(address, bytes)</code>, <code>Bus::read(address, bytes)</code> and <code>Bus::write_read(address, tx, rx)</code> transfer any number of bytes:</p>
@@ -203,9 +203,9 @@ The avr as slave</h1>
 <div class="line">  .on_request = []() -&gt; uint8_t { <span class="keywordflow">return</span> registers[number++ % 8]; }</div>
 <div class="line">}&gt; Slave;</div>
 <div class="line"><a class="code hl_define" href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a>(Slave);</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Slave.html">alibvr::twi::Slave</a></div><div class="ttdoc">The avr is a device, which is controlled by another master. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:345</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1SlaveConfig_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1SlaveConfig.html">alibvr::twi::SlaveConfig</a></div><div class="ttdoc">The settings of a Slave. All functions are executed in the irq handler. The master has to wait until ...</div><div class="ttdef"><b>Definition</b> twi.h:318</div></div>
-<div class="ttc" id="atwi_8h_html_a6ab901ab63fc149faad20e64553a9b75"><div class="ttname"><a href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a></div><div class="ttdeci">#define ALIBVR_TWI_SLAVE(...)</div><div class="ttdoc">Registers the irq handler of a twi::Slave.</div><div class="ttdef"><b>Definition</b> twi.h:425</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Slave.html">alibvr::twi::Slave</a></div><div class="ttdoc">The avr is a device, which is controlled by another master. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:326</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1SlaveConfig_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1SlaveConfig.html">alibvr::twi::SlaveConfig</a></div><div class="ttdoc">The settings of a Slave. All functions are executed in the irq handler. The master has to wait until ...</div><div class="ttdef"><b>Definition</b> twi.h:299</div></div>
+<div class="ttc" id="atwi_8h_html_a6ab901ab63fc149faad20e64553a9b75"><div class="ttname"><a href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a></div><div class="ttdeci">#define ALIBVR_TWI_SLAVE(...)</div><div class="ttdoc">Registers the irq handler of a twi::Slave.</div><div class="ttdef"><b>Definition</b> twi.h:406</div></div>
 </div><!-- fragment --><p>All functions are executed in the irq handler:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>SlaveConfig {</div>

@@ -290,28 +290,7 @@ template&lt;Tick T&gt; </div>
 <p>Calculate if target system clock has been reached. </p>
 <p>This function uses the current system clock as clock value and the current clock minus half the size of T as previous_clock.</p>
 <p>E.g. if T is uint8_t the current system clock minus 128 is used as previous clock.</p>
-<p>In order for this function to work correctly the type of target_clock (which is a template argument) must be big enough:</p>
-<p><em>The type of target_clock must be big enough to represent <code>previous_clock - clock</code>.</em></p>
-<p>The maximum values uint8_t, uint16_t, uint32_t and uint64_t can represent are:</p>
-<p>At 1 MHz:</p><ul>
-<li>uint8_t: 16.384 ms</li>
-<li>uint16_t: 4.194304 s</li>
-<li>uint32_t: ~76 hours</li>
-<li>uint64_t: ~37'410'690 years</li>
-</ul>
-<p>At 8 MHz:</p><ul>
-<li>uint8_t: 2.048 ms</li>
-<li>uint16_t: 0.524288 s</li>
-<li>uint32_t: ~9.5 hours</li>
-<li>uint64_t: ~4'654'596 years</li>
-</ul>
-<p>The previous_clock is necessary because all clock operations assume that the system clock may wrap.</p>
-<p>clock_reached uses the same type for the system clock as the type of target_clock (which is a template argument).</p>
-<p>The previous_clock argument allows us to determine if the system clock has wrapped. If the system clock is smaller than previous_clock wrapping has occured.</p>
-<p>Notice that target_clock may also be a wrapped value. This means that target_clock may be smaller than previous_clock.</p>
-<p>Simply imagine an infinite time line. To get a specific time instance, take the value modulo the size of the target_clock type.</p>
-<p>For instance the system clock value 300 and the target_clock type uint8_t would result in <code>300 % 256</code>, which is 44.</p>
-<p>The 64bit version is optimized and ignores previous_clock.</p>
+<p>The type of target_clock must be big enough. See <a class="el" href="namespacealibvr_1_1clock.html#a1ef7801452894057f8c42a7e4295e3bf" title="Calculate if target system clock has been reached.">clock_reached(T clock, T previous_clock, T target_clock)</a> for details.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The type size used for clock comparisons. </td></tr>

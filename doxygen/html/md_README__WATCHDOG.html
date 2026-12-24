@@ -113,7 +113,7 @@ Watchdog</h1>
 <div class="line">    watchdog::reset();  <span class="comment">// At least once every second.</span></div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:232</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
 </div><!-- fragment --><ul>
 <li><code>enable(timeout)</code> starts the watchdog.</li>
 <li><code>reset()</code> must be called before the time is over.</li>
@@ -153,7 +153,7 @@ Power down</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:254</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:251</div></div>
 </div><!-- fragment --><p><code>power_down_for(timeout)</code> uses the watchdog to wake up. You need <code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code>, because it is used with an irq.</p>
 <p><code>power_down_until(function)</code> waits for something else:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -168,8 +168,8 @@ Power down</h1>
 <div class="line">  power::power_down_until([] { <span class="keywordflow">return</span> bool(button_pressed); });</div>
 <div class="line">  WakeUp::disable();</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1Change_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1Change.html">alibvr::pin_irqs::Change</a></div><div class="ttdoc">The pin change irqs of any number of pins. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:136</div></div>
-<div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:202</div></div>
+<div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1Change_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1Change.html">alibvr::pin_irqs::Change</a></div><div class="ttdoc">The pin change irqs of any number of pins. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:118</div></div>
+<div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:184</div></div>
 </div><!-- fragment --><p>The function is tested after every irq. This is the only correct way: if you test a variable first and sleep afterwards, the irq might occur exactly in between, and the avr sleeps forever.</p>
 <p>Only those irqs wake the avr:</p>
 <ul>
