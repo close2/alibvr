@@ -96,6 +96,7 @@ var NAVTREE =
       [ "Templated conversion operators", "md_cpp_2types.html#templated-conversion-operators", null ],
       [ "Objects which clean up", "md_cpp_2types.html#objects-which-clean-up", null ],
       [ "enum class", "md_cpp_2types.html#enum-class", null ],
+      [ "Comparing with <tt><=></tt>", "md_cpp_2types.html#comparing-with-", null ],
       [ "std::bit_cast", "md_cpp_2types.html#stdbit_cast", [
         [ "std::endian", "md_cpp_2types.html#stdendian", null ]
       ] ],
@@ -375,7 +376,7 @@ var NAVTREEINDEX =
 "classalibvr_1_1shift__register_1_1Outputs_1_1Hold.html",
 "irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca4bdd27aa04e9f5d1789bc754745fb37c",
 "md_cpp_2standard__library.html#what-doesnt-work",
-"structalibvr_1_1ports_1_1Pin.html#a1f7b338f01b4f707740633e93bdcde6c"
+"structalibvr_1_1ports_1_1Pin.html#a02476750e28a57b6d06a15eb9991fda4"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

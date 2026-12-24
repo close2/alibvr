@@ -101,7 +101,7 @@ Pages</h1>
 <li><a class="el" href="md_cpp_2compile__time.html">Calculating during compile time</a>: <code>constexpr</code>, <code>consteval</code>, <code>constinit</code>, <code>if constexpr</code>, <code>static_assert</code></li>
 <li><a class="el" href="md_cpp_2templates.html">Templates</a>: concepts, <code>requires</code>, fold expressions, <code>index_sequence</code>, <code>auto</code> template arguments, structs and strings as template arguments, lambdas</li>
 <li><a class="el" href="md_cpp_2headers.html">Header only libraries</a>: <code>inline</code> variables, nested namespaces, one definition rule</li>
-<li><a class="el" href="md_cpp_2types.html">Types, memory and attributes</a>: templated conversion operators, <code>std::bit_cast</code>, <code>std::atomic</code>, <code>[[nodiscard]]</code>, <code>[[no_unique_address]]</code>,... and <code>volatile</code></li>
+<li><a class="el" href="md_cpp_2types.html">Types, memory and attributes</a>: templated conversion operators, <code>using enum</code>, <code>&lt;=&gt;</code>, <code>std::bit_cast</code>, <code>std::atomic</code>, <code>[[nodiscard]]</code>, <code>[[no_unique_address]]</code>,... and <code>volatile</code></li>
 <li><a class="el" href="md_cpp_2standard__library.html">The standard library on an avr</a>: what is free, what is expensive, and what doesn't work</li>
 <li><a class="el" href="md_cpp_2registration.html">How tasks and irqs are registered</a>: uses nearly everything from the other pages. Read it last.</li>
 </ol>
@@ -137,6 +137,10 @@ Which feature is used where?</h1>
 <td class="markdownTableBodyNone"><a href="md_cpp_2headers.html#nested-namespaces">Nested namespaces</a>   </td><td class="markdownTableBodyNone">C++17   </td><td class="markdownTableBodyNone">macros creating namespace names   </td><td class="markdownTableBodyNone">everywhere    </td></tr>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a href="md_cpp_2types.html#templated-conversion-operators">Templated conversion</a>   </td><td class="markdownTableBodyNone">C++11   </td><td class="markdownTableBodyNone">one operator for every type   </td><td class="markdownTableBodyNone"><code><a class="el" href="clock_8h.html" title="This file uses Timer0 to provide a system clock.">clock.h</a></code>: <code>_Clock</code>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a href="md_cpp_2types.html#enum-class"><code>using enum</code></a>   </td><td class="markdownTableBodyNone">C++20   </td><td class="markdownTableBodyNone">writing the name of the <code>enum</code> again and again   </td><td class="markdownTableBodyNone"><code><a class="el" href="onewire_8h.html" title="1-Wire: a bus for many devices, which only needs a single pin.">onewire.h</a></code>: <code>pull_down</code>    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a href="md_cpp_2types.html#comparing-with-"><code>&lt;=&gt;</code></a>   </td><td class="markdownTableBodyNone">C++20   </td><td class="markdownTableBodyNone">writing <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>==</code> and <code>!=</code>   </td><td class="markdownTableBodyNone"><code><a class="el" href="ds3231_8h.html" title="DS3231, a very precise clock with a battery (I2C).">ds3231.h</a></code>: <code>DateTime</code>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a href="md_cpp_2types.html#stdbit_cast"><code>std::bit_cast</code></a>   </td><td class="markdownTableBodyNone">C++20   </td><td class="markdownTableBodyNone"><code>union</code>s and pointer casts   </td><td class="markdownTableBodyNone"><code><a class="el" href="clock_8h.html" title="This file uses Timer0 to provide a system clock.">clock.h</a></code>: <code>now</code>    </td></tr>
 <tr class="markdownTableRowOdd">

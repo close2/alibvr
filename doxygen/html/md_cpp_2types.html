@@ -136,7 +136,30 @@ enum class</h1>
 <p>An <code>enum class</code> may define how it is stored. The value of <code>ClockSelect</code> is the prescaler, which doesn't fit into 8 bits:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">enum class</span> ClockSelect : uint16_t { ... Clock1024 = 1024, ... };</div>
-</div><!-- fragment --><h1><a class="anchor" id="stdbit_cast"></a>
+</div><!-- fragment --><p><code>using enum</code> (C++20) makes all names available without the name of the type. It is only valid inside of the function (or block):</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line">[[gnu::always_inline]] <span class="keyword">static</span> <span class="keywordtype">void</span> pull_down() {</div>
+<div class="line">  <span class="keyword">using </span>enum <a class="code hl_enumeration" href="namespacealibvr_1_1ports.html#af054f3bb9a31f2a646970e2d459e9300">alibvr::ports::IOReg</a>;</div>
+<div class="line">  <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (config.internal_pull_up || config.parasite_power) set&lt;PORTx, false&gt;();</div>
+<div class="line">  set&lt;DDRx, true&gt;();</div>
+<div class="line">}</div>
+<div class="ttc" id="anamespacealibvr_1_1ports_html_af054f3bb9a31f2a646970e2d459e9300"><div class="ttname"><a href="namespacealibvr_1_1ports.html#af054f3bb9a31f2a646970e2d459e9300">alibvr::ports::IOReg</a></div><div class="ttdeci">IOReg</div><div class="ttdoc">Used as template argument to specify on which register some function should be applied to.</div><div class="ttdef"><b>Definition</b> ports.h:72</div></div>
+</div><!-- fragment --><h1><a class="anchor" id="comparing-with-"></a>
+Comparing with &lt;tt&gt;&lt;=&gt;&lt;/tt&gt;</h1>
+<p>A date is later than another one if the year is higher, or if the year is the same and the month is higher, and so on. In C++11 you had to write this for <code>&lt;</code>, and then again for <code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>. Since C++20 one line is enough:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">struct </span>DateTime {</div>
+<div class="line">  uint16_t year;</div>
+<div class="line">  uint8_t month;</div>
+<div class="line">  ...</div>
+<div class="line">  <span class="keyword">constexpr</span> <span class="keyword">auto</span> operator&lt;=&gt;(<span class="keyword">const</span> DateTime&amp;) <span class="keyword">const</span> = <span class="keywordflow">default</span>;</div>
+<div class="line">};</div>
+</div><!-- fragment --><p>The compiler compares the members in the order in which they are written: this is why the year is the first one. All six operators (also <code>==</code> and <code>!=</code>) are now available:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">constexpr</span> ds3231::DateTime new_year = {.year = 2027};</div>
+<div class="line"><span class="keywordtype">bool</span> is_next_year(<span class="keyword">const</span> ds3231::DateTime&amp; now) { <span class="keywordflow">return</span> now &gt;= new_year; }</div>
+</div><!-- fragment --><p>If only <code>==</code> makes sense, use <code>bool operator==(const Address&amp;) const = default;</code> (<code><a class="el" href="onewire_8h.html" title="1-Wire: a bus for many devices, which only needs a single pin.">onewire.h</a></code>). <code>&lt;=&gt;</code> needs the header <code>&lt;compare&gt;</code>.</p>
+<h1><a class="anchor" id="stdbit_cast"></a>
 std::bit_cast</h1>
 <p>A clock value consists of the byte <code>TCNT0</code> and the overflow counter behind it. How do you turn those bytes into an <code>uint32_t</code>?</p>
 <p>The usual C solution is a <code>union</code>: write one member and read another one. In C++ this is undefined behaviour. gcc allows it, but the compiler may never calculate it for a constant. A pointer cast (<code>*(uint32_t*) bytes</code>) is undefined as well, and here gcc really creates wrong code sometimes.</p>
