@@ -73,6 +73,20 @@ namespace alibvr::irqs {
   static_assert(_VECTORS_SIZE / 4 == _irq_count + 1,
                 "alibvr only supports the Atmega 328.  Use -mmcu=atmega328p.");
 
+  /// @brief More than one irq.  Allows a subsystem to handle all its irqs with
+  /// a single irq task.
+  struct Irqs {
+    uint32_t bits = 0;
+
+    constexpr Irqs& add(Irq irq) {
+      bits |= uint32_t(1) << static_cast<uint8_t>(irq);
+      return *this;
+    }
+    constexpr bool operator==(Irq irq) const {
+      return bits & (uint32_t(1) << static_cast<uint8_t>(irq));
+    }
+  };
+
   /// @brief An irq task is either `void f()` or `void f(Irq)`.
   template <auto F>
   concept IrqTask = requires { F(); } || requires (Irq irq) { F(irq); };
@@ -137,6 +151,21 @@ namespace alibvr::irqs {
       ".word alibvr_no_irq_task_registered_for_vector_%c0\n\t"
       ".popsection"
       :: "n" (static_cast<uint8_t>(irq)));
+  }
+
+  /**
+   * @brief Two subsystems need the compare unit B of `Timer0`:
+   * ALIBVR_SLEEP_IF_IDLE and `timers::Timer<0, ...>`.  Prints an error if
+   * both are used.
+   **/
+  template <bool for_sleeping>
+  [[gnu::always_inline]] inline void _reserve_timer0_b() {
+    asm volatile(
+      ".ifdef alibvr_timer0_b_%c1\n\t"
+      ".error \"Unit B of Timer0 is needed by ALIBVR_SLEEP_IF_IDLE.  Use another timer or unit.\"\n\t"
+      ".endif\n\t"
+      ".set alibvr_timer0_b_%c0, 1"
+      :: "n" (for_sleeping), "n" (!for_sleeping));
   }
 
 #pragma GCC diagnostic push

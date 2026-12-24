@@ -242,6 +242,89 @@ the specialisation "extracts" the types:
 pointer.  Without it every lambda would have a different type.
 
 
+## Structs as template arguments
+
+The old timers had 8 template arguments:
+
+```C++
+typedef FastPwm1<ClockSelect::Clock64, OutputMode::NonInverting,
+                 OutputMode::Disconnected, 1, 0, DoNothing, DoNothing, MyTask> Pwm;
+```
+
+You have to know the order, and to change the last one you must repeat all
+others.
+
+Two features of C++20 solve this.  The first one: a template argument may be an
+object of a simple class.  (All members must be public, and of a type which could
+be a template argument on its own.)  The second one is called _designated
+initializers_: members can be set by name.  All others get their default value.
+
+```C++
++++TIMER_CONFIG+++
+```
+
+```C++
+typedef Timer<1, Config{
+  .mode = Mode::FastPwm,
+  .task_overflow = my_task
+}> Pwm;
+```
+
+The names must be in the same order as in the struct.
+
+`Config` never exists on the avr.  Every member is a constant, which can be used in
+`static_assert` and [`if constexpr`](compile_time.md#if-constexpr).  This is also
+true for the function pointer: `config.task_overflow()` is a normal function
+call, or is inlined.
+
+It also makes it easy to calculate something with all settings.  This is executed by
+the compiler, and returns two values:
+
+```C++
++++CPP_PRESCALE+++
+```
+
+
+## Strings as template arguments
+
+A string literal still can't be a template argument.  But a class can, and it may
+have a constructor which copies the string:
+
+```C++
++++CPP_LITERAL+++
+```
+
+`Literal<6>` contains the characters of "Hello" (and the 0 at the end).  `size` is
+found out by the compiler.  `_in_flash` is a variable with a template argument:
+every text has its own.  If the same text is used twice, it is only stored once.
+
+The last step is an operator for literals.  You can choose the suffix:
+
+```C++
++++CPP_FLASH_OPERATOR+++
+```
+
+Now `"Hello"_flash` creates the variable `_in_flash<"Hello">` in the flash, and
+returns its address.  Everywhere, also in the middle of an expression.  The macro
+`PSTR` of avr-libc does nearly the same, but returns a normal `const char*`:  nothing
+prevents you from giving it to a function which reads from RAM.  `FlashString` is a
+type on its own, therefore `print` always chooses the correct version.
+
+
+## Different types in one call
+
+C++11 already had functions with any number of arguments.  Together with a fold
+expression and `auto` they become short enough to be useful:
+
+```C++
++++CPP_PRINT+++
+```
+
+`put` is the function which sends one character.  It is a
+[template argument](#auto-template-arguments) as well, so that the same code can be
+used for an lcd.
+
+
 ## Lambdas
 
 Lambdas exist since C++11.  Three things have changed:

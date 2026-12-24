@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compiles and tests alibvr.  Needs avr-gcc, avr-libc and simavr.
+"""Compiles and tests alibvr.  Needs avr-gcc, avr-libc, gcc and
+libsimavr (Debian: libsimavr-dev).
 
   test/run_tests.py            run everything
   test/run_tests.py ports adc  only run tests with one of those words in their name
@@ -47,15 +48,14 @@ def compile_cpp(files, out, *flags):
     return r.returncode == 0, r.stderr
 
 
-def simulate(elf, f_cpu):
+def simulate(simulator, elf, f_cpu):
     try:
-        r = subprocess.run(['simavr', '-m', MCU, '-f', str(f_cpu), str(elf)],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
+        r = subprocess.run([str(simulator), str(elf), str(f_cpu)], timeout=60,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         out = r.stdout
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or b'') + b'\nTIMEOUT'
-    out = re.sub(r'\x1b\[[0-9;]*m', '', out.decode(errors='replace'))
-    return [line.rstrip('.\r') for line in out.splitlines()]
+    return [line.rstrip() for line in out.decode(errors='replace').splitlines()]
 
 
 def main():
@@ -67,6 +67,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='alibvr') as tmp:
         tmp = Path(tmp)
         elf = tmp / 'test.elf'
+        simulator = tmp / 'simulator'
 
         for header in sorted((ROOT / 'src').glob('*.h')):
             name = f'header {header.relative_to(ROOT / "src")}'
@@ -103,7 +104,10 @@ def main():
                 if not ok:
                     report(name, False, err)
                     continue
-                lines = simulate(elf, f_cpu)
+                if not simulator.exists():
+                    subprocess.run(['gcc', '-O2', '-Wall', '-Wextra', str(ROOT / 'test/simulator.c'),
+                                    '-o', str(simulator), '-lsimavr'], check=True)
+                lines = simulate(simulator, elf, f_cpu)
                 bad = [l for l in lines if l.startswith('FAIL')]
                 finished = 'END' in lines
                 report(name, finished and not bad,

@@ -28,6 +28,7 @@ If you forget it you will get an `#error` with this explanation.
 | `<numeric>` | [`std::gcd`](compile_time.md#constexpr) |
 | `<bit>` | [`std::bit_cast`](types.md#stdbit_cast) |
 | `<atomic>` | [`std::atomic<uint8_t>`](types.md#stdatomic) |
+| `<optional>` | [`std::optional<uint8_t>`](#stdoptional) |
 
 Nothing of this creates any code on its own.  The examples have exactly the same
 size with those headers as with handwritten replacements.
@@ -71,6 +72,15 @@ Is the best way to say "there might be no result":
 You can't forget to check if there is a value by accident, as you could with a
 magic number like 0xFF.  And it is even smaller than a `bool` and a reference,
 because both bytes are returned in registers.
+
+`Uart::read()` uses it, and this internal function which reads a byte from
+the hardware:
+
+```C++
++++CPP_OPTIONAL_UART+++
+```
+
+`return c;` creates an optional with a value, `return {};` an empty one.
 
 ### std::chrono
 

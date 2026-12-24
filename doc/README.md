@@ -1,11 +1,11 @@
 # INCOMPLETE
 
-Adc, ports access, system clock, irqs, tasks and buffers are usable and
-tested in a simulator ([simavr](https://github.com/buserror/simavr)).
+Ports access, system clock, tasks (including sleep), irqs, adc, timers with pwm,
+uart and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
 
 The API is still not fixed.
 
-Everything in [src/experimental](src/experimental) (uart, spi, timers,...) is
+Everything in [src/experimental](src/experimental) (spi, twi, buttons,...) is
 unfinished and currently doesn't compile.  See the
 [README](src/experimental/README.md) there.
 
@@ -71,6 +71,10 @@ are _far_ more detailed.
 
 [Tasks](README_TASKS.md)
 
+[Timers and pwm](README_TIMERS.md)
+
+[Uart (serial interface)](README_UART.md)
+
 
 # How does it work?
 
@@ -98,6 +102,8 @@ This library used C++11 until 2026.  Those are the differences:
 | `get_8_byte` | `get_pins<IOReg::PINx, ...>()` |
 | `set_8_bits`, `get_8_bits` | `set_bits<IOReg::PORTx, Bit<PIN_B1, 0>, ...>(value)`, `get_bits` |
 | versions with `rB`, `rC` and `rD` | removed |
+| `FastPwm1<...>`, `Ctc1<...>`,... | `alibvr::timers::Timer<1, Config{...}>` |
+| `Uart<9600, ...>` | `alibvr::uart::Uart<Config{.baud = 9600, ...}>` |
 | `Buffer`, `_buffer::Marker` | `alibvr::Buffer`, `alibvr::buffer::Marker` |
 | `buffer.pop(uint8_t& marked)` | `buffer.pop(bool& marked)` |
 
@@ -108,7 +114,7 @@ this case).
 # Tests
 
 `test/run_tests.py` compiles all examples and runs the tests in a simulator.
-It needs avr-gcc, avr-libc, simavr and python 3.
+It needs avr-gcc, avr-libc, gcc, libsimavr (Debian: `libsimavr-dev`) and python 3.
 
 `tools/build_docs.py` copies the code snippets into this documentation.  Don't
 edit this file, but the one in the directory `doc`.
@@ -146,4 +152,14 @@ The following code snippets are extracted from `example*.cpp` files in
 ## [Sleep if there is nothing to do](doc/code/src/example_sleep.cpp)
 ```C++
 +++SLEEP_EX+++
+```
+
+## [Change the brightness of an led](doc/code/src/example_pwm.cpp)
+```C++
++++TIMER_EX_PWM+++
+```
+
+## [Send and receive text](doc/code/src/example_uart.cpp)
+```C++
++++UART_EX+++
 ```

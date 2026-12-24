@@ -28,6 +28,7 @@ If you forget it you will get an `#error` with this explanation.
 | `<numeric>` | [`std::gcd`](compile_time.md#constexpr) |
 | `<bit>` | [`std::bit_cast`](types.md#stdbit_cast) |
 | `<atomic>` | [`std::atomic<uint8_t>`](types.md#stdatomic) |
+| `<optional>` | [`std::optional<uint8_t>`](#stdoptional) |
 
 Nothing of this creates any code on its own.  The examples have exactly the same
 size with those headers as with handwritten replacements.
@@ -77,6 +78,29 @@ if (auto byte = read_uart()) {
 You can't forget to check if there is a value by accident, as you could with a
 magic number like 0xFF.  And it is even smaller than a `bool` and a reference,
 because both bytes are returned in registers.
+
+`Uart::read()` uses it, and this internal function which reads a byte from
+the hardware:
+
+```C++
+static std::optional<uint8_t> receive() {
+  // The order is important:  reading UDR0 changes UCSR0A.
+  const uint8_t status = UCSR0A;
+  const uint8_t c = UDR0;
+  if (status & _BV(DOR0)) error(Error::Overrun);
+  if (status & _BV(FE0)) {
+    error(Error::Frame);
+    return {};
+  }
+  if (config.parity != Parity::None && (status & _BV(UPE0))) {
+    error(Error::Parity);
+    return {};
+  }
+  return c;
+}
+```
+
+`return c;` creates an optional with a value, `return {};` an empty one.
 
 ### std::chrono
 

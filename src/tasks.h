@@ -181,6 +181,7 @@ namespace alibvr::tasks {
    **/
   template <typename... Slots>
   inline void _sleep() {
+    alibvr::irqs::_reserve_timer0_b<true>();
     if (!(SREG & _BV(SREG_I))) return;  // Nothing could wake us.
     
     cli();

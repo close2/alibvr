@@ -1,11 +1,11 @@
 # INCOMPLETE
 
-Adc, ports access, system clock, irqs, tasks and buffers are usable and
-tested in a simulator ([simavr](https://github.com/buserror/simavr)).
+Ports access, system clock, tasks (including sleep), irqs, adc, timers with pwm,
+uart and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
 
 The API is still not fixed.
 
-Everything in [src/experimental](src/experimental) (uart, spi, timers,...) is
+Everything in [src/experimental](src/experimental) (spi, twi, buttons,...) is
 unfinished and currently doesn't compile.  See the
 [README](src/experimental/README.md) there.
 
@@ -71,6 +71,10 @@ are _far_ more detailed.
 
 [Tasks](README_TASKS.md)
 
+[Timers and pwm](README_TIMERS.md)
+
+[Uart (serial interface)](README_UART.md)
+
 
 # How does it work?
 
@@ -98,6 +102,8 @@ This library used C++11 until 2026.  Those are the differences:
 | `get_8_byte` | `get_pins<IOReg::PINx, ...>()` |
 | `set_8_bits`, `get_8_bits` | `set_bits<IOReg::PORTx, Bit<PIN_B1, 0>, ...>(value)`, `get_bits` |
 | versions with `rB`, `rC` and `rD` | removed |
+| `FastPwm1<...>`, `Ctc1<...>`,... | `alibvr::timers::Timer<1, Config{...}>` |
+| `Uart<9600, ...>` | `alibvr::uart::Uart<Config{.baud = 9600, ...}>` |
 | `Buffer`, `_buffer::Marker` | `alibvr::Buffer`, `alibvr::buffer::Marker` |
 | `buffer.pop(uint8_t& marked)` | `buffer.pop(bool& marked)` |
 
@@ -108,7 +114,7 @@ this case).
 # Tests
 
 `test/run_tests.py` compiles all examples and runs the tests in a simulator.
-It needs avr-gcc, avr-libc, simavr and python 3.
+It needs avr-gcc, avr-libc, gcc, libsimavr (Debian: `libsimavr-dev`) and python 3.
 
 `tools/build_docs.py` copies the code snippets into this documentation.  Don't
 edit this file, but the one in the directory `doc`.
@@ -217,4 +223,51 @@ void on_button(uint8_t) {
   }
 }
 ALIBVR_TASK(on_button);
+```
+
+## [Change the brightness of an led](doc/code/src/example_pwm.cpp)
+```C++
+using namespace alibvr::timers;
+
+typedef Timer<2, Config{
+  .mode = Mode::FastPwm,
+  .prescale = ClockSelect::Clock64,
+  .output_a = Output::NonInverting  // PIN_OC2A
+}> Dimmer;
+
+// Makes the led brighter and darker again.
+uint16_t fade(uint16_t) {
+  static uint8_t brightness = 0;
+  static int8_t step = 1;
+  brightness += step;
+  if (brightness == 0 || brightness == Dimmer::top) step = -step;
+  Dimmer::A::set(brightness);
+  return alibvr::clock::ms_to_units<4>();
+}
+ALIBVR_TASK(fade);
+
+int main() {
+  Dimmer::init();
+  for (;;) ALIBVR_EXEC_TASKS();
+}
+ALIBVR_IRQS();
+```
+
+## [Send and receive text](doc/code/src/example_uart.cpp)
+```C++
+using namespace alibvr::uart;
+
+typedef Uart<Config{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
+ALIBVR_UART(Serial);
+
+int main() {
+  Serial::init();
+  Serial::print("Type something!\r\n"_flash);
+  for (;;) {
+    if (const auto c = Serial::read()) {
+      Serial::print("You have typed ", char(*c), ", which is ", *c, "\r\n");
+    }
+  }
+}
+ALIBVR_IRQS();
 ```

@@ -15,7 +15,7 @@ documentation: it is copied out of the library (or out of
    `constexpr`, `consteval`, `constinit`, `if constexpr`, `static_assert`
 2. [Templates](templates.md):
    concepts, `requires`, fold expressions, `index_sequence`, `auto` template
-   arguments, lambdas
+   arguments, structs and strings as template arguments, lambdas
 3. [Header only libraries](headers.md):
    `inline` variables, nested namespaces, one definition rule
 4. [Types, memory and attributes](types.md):
@@ -41,12 +41,15 @@ If you only have ten minutes read about [`if constexpr`](compile_time.md#if-cons
 | [Fold expressions](templates.md#fold-expressions) | C++17 | recursive templates | `irqs.h`, `ports.h`, `tasks.h` |
 | [`std::index_sequence`](templates.md#index_sequence) | C++14 | lists written by hand or by a script | `tasks.h`: `_exec_all` |
 | [`auto` template arguments](templates.md#auto-template-arguments) | C++17 | one template for every function type | `adc.h`: `Adc` |
+| [Structs as template arguments](templates.md#structs-as-template-arguments) | C++20 | long lists of template arguments | `timers.h`, `uart.h`: `Config` |
+| [Strings as template arguments](templates.md#strings-as-template-arguments) | C++20 | the macro `PSTR` | `text.h`: `_flash` |
 | [Lambdas as constants](templates.md#lambdas) | C++17 / C++20 | a named function for one line of code | `ALIBVR_TASK([]...)` |
 | [`inline` variables](headers.md#inline-variables) | C++17 | static template members | `clock.h`: `Clock` |
 | [Nested namespaces](headers.md#nested-namespaces) | C++17 | macros creating namespace names | everywhere |
 | [Templated conversion](types.md#templated-conversion-operators) | C++11 | one operator for every type | `clock.h`: `_Clock` |
 | [`std::bit_cast`](types.md#stdbit_cast) | C++20 | `union`s and pointer casts | `clock.h`: `now` |
 | [`std::atomic`](types.md#stdatomic) | C++11 | the correct order of lines and hope | `buffer.h` |
+| [`std::optional`](standard_library.md#stdoptional) | C++17 | magic values like 0xFF | `uart.h`: `read` |
 | [`[[no_unique_address]]`](types.md#no_unique_address) | C++20 | arrays with size 0 | `buffer.h`: `markers` |
 | [`[[nodiscard]]`, `[[deprecated]]`,...](types.md#other-attributes) | C++14 / 17 | `__attribute__` | `clock.h` |
 

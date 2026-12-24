@@ -17,7 +17,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends \
-            ca-certificates git make python3 gcc-avr binutils-avr avr-libc simavr
+            ca-certificates git make python3 gcc-avr binutils-avr avr-libc \
+            gcc libc6-dev libsimavr-dev
       - uses: actions/checkout@v4
         with:
           submodules: true
