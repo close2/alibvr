@@ -26,6 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOC = ROOT / 'doc'
 BUILD = DOC / 'build'
+GITHUB = 'https://github.com/close2/alibvr/blob/master'
 CODE = [*(ROOT / 'src').glob('*.h'), *(ROOT / 'src/internal').glob('*.h'),
         *(DOC / 'code/src').glob('*.cpp')]
 
@@ -70,7 +71,7 @@ def inject(file, snippets):
 
 
 def run_doxygen(snippets):
-    """Doxygen runs on a copy of src, in which the snippets are injected."""
+    """Doxygen runs on a copy, in which the snippets are injected."""
     shutil.rmtree(BUILD, ignore_errors=True)
     for file in (f for f in CODE if f.is_relative_to(ROOT / 'src')):
         text = START.sub('', inject(file, snippets))
@@ -78,10 +79,38 @@ def run_doxygen(snippets):
         copy = BUILD / file.relative_to(ROOT)
         copy.parent.mkdir(parents=True, exist_ok=True)
         copy.write_text(text)
+    # The READMEs are the first pages.  Links to source code lead to GitHub.
+    for file in [*ROOT.glob('README*.md'), *ROOT.glob('cpp/*.md')]:
+        text = re.sub(r'\]\((?:\.\./)?((?:doc|project_template|src|test)/)', rf']({GITHUB}/\1', file.read_text())
+        # Doxygen can't distinguish two files with the name README.md.
+        copy = BUILD / file.relative_to(ROOT)
+        text = text.replace('](cpp/README.md', '](cpp/overview.md')
+        if copy.parent.name == 'cpp':
+            text = text.replace('](README.md', '](overview.md')
+            copy = copy.with_stem(copy.stem.replace('README', 'overview'))
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        copy.write_text(text)
     out = ROOT / 'gh-pages/doxygen'
+    shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True, exist_ok=True)
     config = (ROOT / 'Doxyfile').read_text() + f'\nOUTPUT_DIRECTORY = "{out}"\n'
-    return subprocess.run(['doxygen', '-'], input=config, text=True, cwd=BUILD).returncode
+    result = subprocess.run(['doxygen', '-'], input=config, text=True, cwd=BUILD).returncode
+
+    # Doxygen doesn't convert links with an anchor to another markdown file.
+    def convert(match):
+        name = match['name'].replace('_', '__').replace('/', '_2')
+        target = out / f'html/md_{name}.html'
+        # Doxygen adds a number, if the same title exists in another file.
+        anchor = re.search(rf'id="({match["anchor"]}(?:-\d+)?)"', target.read_text())
+        if not anchor:
+            sys.exit(f'{target}: no title {match["anchor"]}')
+        return f'href="{target.name}#{anchor[1]}"'
+    for page in (out / 'html').glob('md_*.html'):
+        folder = 'cpp/' if page.name.startswith('md_cpp_2') else ''
+        text = page.read_text().replace('href="../', 'href="')
+        text = re.sub(r'href="(?!https?:|cpp/)(?=[^"#]+\.md#)', f'href="{folder}', text)
+        page.write_text(re.sub(r'href="(?!https?:)(?P<name>[^"#]+)\.md#(?P<anchor>[^"]+)"', convert, text))
+    return result
 
 
 def main():

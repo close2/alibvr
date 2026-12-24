@@ -7,6 +7,7 @@ using namespace alibvr::modbus;
 
 uint16_t values[4] = {0x0102, 0x0304, 0x0506, 0x0708};
 int16_t negative = -2;
+uint16_t first;
 uint16_t written;
 uint8_t writes;
 bool lamp;
@@ -24,6 +25,7 @@ using S = Slave<
          .tx_active_task = [](bool on) { PIN_D2::PORT = on; writes += on; }, .buffer = buffer},
   Register<0x100, &values>,
   Register<0xFFFF, &negative>,
+  Register<0, &first>,  // must not follow 0xFFFF
   Register<0x200, [] { return written; }, set_written>,
   InputRegister<0x100, [] { return 42; }>,
   Coil<2, &lamp>,

@@ -26,7 +26,7 @@ efficiently assign multiple values.
 ## Doxygen documentation
 
 The ports subsystem is documented in the:
-[namespace ports](http://close2.github.io/alibvr/doxygen/html/d4/d49/namespaceports.html)
+[namespace ports](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1ports.html)
 
 
 ## `typedef`s

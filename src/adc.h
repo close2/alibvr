@@ -200,7 +200,8 @@ namespace alibvr::adc {
   
   
   /**
-   * @example adc_2_irqs.cpp.
+   * @example adc_2_irqs.cpp
+   * Two different ways to use the adc with irqs.
    **/
   
   /**

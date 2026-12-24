@@ -7,7 +7,7 @@ where `clock.h` is then automatically included.
 
 The `Timer0` prescaler is set to clkIO/64 and global irqs are enabled.
 
-See the [doxygen](http://close2.github.io/alibvr/doxygen/html/d9/d1f/namespaceclock.html)
+See the [doxygen](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1clock.html)
 documentation for more details.
 
 

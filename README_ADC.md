@@ -14,7 +14,7 @@ arguments differ!
 ## Doxygen documentation
 
 The Adc subsystem is documented in the:
-[namespace adc](http://close2.github.io/alibvr/doxygen/html/de/d26/namespaceadc.html)
+[namespace adc](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1adc.html)
 
 
 ## Settings
@@ -63,7 +63,7 @@ enum class Mode {
 ```
 
 See the
-[doxygen doc](http://close2.github.io/alibvr/doxygen/html/de/d26/namespaceadc.html#a8094fa55ea1a7729bb35c230163c0f8f)
+[doxygen doc](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1adc.html)
 for short descriptions of those enum values.
 
 
