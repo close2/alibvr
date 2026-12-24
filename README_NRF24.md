@@ -217,7 +217,7 @@ your door.
 | `stop_listening()` | 26 µA |
 | `turn_off()` | 1 µA |
 
-`turn_on()` takes 5 ms.  All settings are kept.
+`turn_on()` takes 5 ms.  All settings are kept, and the radio listens again if it did so before.
 
 With the irq pin the avr can sleep until there is a packet:
 

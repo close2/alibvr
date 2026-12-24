@@ -1,4 +1,3 @@
-#define F_CPU 8000000
 #include "ports.h"
 #include "irqs.h"
 #include "adc.h"

@@ -141,7 +141,7 @@ namespace alibvr::ssd1306 {
     static bool is_printable(uint8_t c, uint8_t line_height) {
       if (c == '\n') {
         x = 0;
-        row += line_height;
+        if (row < rows) row += line_height;
         set_address(x, row & 7);
         return false;
       }

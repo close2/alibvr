@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "tasks.h"
 #include "ports.h"
 
@@ -16,7 +14,7 @@ void initPorts() {
 // [task_ex]
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
-  return alibvr::clock::ms_to_units<300>();
+  return alibvr::clock::ms_to_units<200>();
 }
 ALIBVR_TASK(toggleLed1);
 

@@ -5,6 +5,7 @@
 #include "clock.h"
 #include "onewire.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -21,10 +22,6 @@
  * and read() are two functions.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief DS18B20 related code is in this namespace.
@@ -107,9 +104,12 @@ namespace alibvr::ds18b20 {
     /// oscillator of the avr isn't precise.
     static constexpr uint16_t measurement_ms = 100 << static_cast<uint8_t>(resolution);
 
-    /// @brief The same in units of the clock.  For tasks.
+    /// @brief How long a task should pause.
+    ///
+    /// The pause of a task includes the time the task itself needs:  this value is
+    /// 50 ms longer than the measurement, for start(), read() and something else.
     static constexpr uint32_t measurement_units =
-      alibvr::clock::ms_to_units<measurement_ms>() + 1;
+      alibvr::clock::ms_to_units<measurement_ms + 50>();
 
     /// @brief Is this the address of a DS18B20?
     static constexpr bool is_sensor(const Address& address) { return address.family() == family; }
@@ -126,7 +126,7 @@ namespace alibvr::ds18b20 {
 
     /// @brief Has the measurement finished?  Also true if there was none.
     [[nodiscard]] static bool is_finished() {
-      if (is_measuring && alibvr::clock::duration_passed(start_time, measurement_units)) {
+      if (is_measuring && alibvr::clock::duration_passed(start_time, alibvr::clock::ms_to_units<measurement_ms>())) {
         is_measuring = false;
       }
       return !is_measuring;
@@ -151,5 +151,3 @@ namespace alibvr::ds18b20 {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

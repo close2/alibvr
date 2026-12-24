@@ -8,7 +8,9 @@
 #include "irqs.h"
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 #include <optional>
 #include <span>
@@ -26,10 +28,6 @@
  * an irq handler at least 30.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief SPI related code is in this namespace.
@@ -142,7 +140,7 @@ namespace alibvr::spi {
      **/
     static void init() {
       using alibvr::ports::DataDirection;
-      PRR &= ~_BV(PRSPI);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRSPI));
       SelectPin::PORT = 1;
       SelectPin::DDR = DataDirection::Output;
       PIN_SS::DDR = DataDirection::Output;
@@ -211,7 +209,7 @@ namespace alibvr::spi {
     static void init() {
       using alibvr::ports::DataDirection;
       using alibvr::ports::PullUp;
-      PRR &= ~_BV(PRSPI);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRSPI));
       PIN_SS::setToInput(PullUp::On);  // not selected if it isn't connected
       PIN_MOSI::DDR = DataDirection::Input;
       PIN_SCK::DDR = DataDirection::Input;
@@ -270,5 +268,3 @@ namespace alibvr::spi {
  **/
 #define ALIBVR_SPI_SLAVE(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

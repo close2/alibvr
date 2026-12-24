@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "shift_register.h"
 
 #include <util/delay.h>

@@ -80,7 +80,7 @@ enum class Mode {
   SingleConversion   = 0xFF,
   FreeRunning        = 0b000,
   TriggerAnalogComp  = 0b001,
-  TriggerPCInt0      = 0b010,
+  TriggerInt0        = 0b010,
   TriggerTimer0CompA = 0b011,
   TriggerTimer0OvF   = 0b100,
   TriggerTimer1CompB = 0b101,
@@ -90,9 +90,11 @@ enum class Mode {
 ```
 <!-- end snippet -->
 
-See the
-[doxygen doc](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1adc.html)
-for short descriptions of those enum values.
+In `SingleConversion` your program starts every conversion.  `FreeRunning` starts the next one as
+soon as the previous has finished.  All others start one whenever the flag of this irq is set:
+`TriggerInt0` for instance at an edge of `PIN_INT0`.  The flag must be cleared before the next
+one, either by the irq handler or by your program.  See the
+[doxygen doc](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1adc.html).
 
 
 ## Synchronous conversions
@@ -202,11 +204,11 @@ ALIBVR_IRQS();
 <!-- end snippet -->
 
 
-## Switching between different inputs, reference voltages or modes
+## Switching between different inputs or reference voltages
 
 To use a different input, call `init()` with the pin: `init<PIN_ADC3>()`.
 
-All other settings (except for the task) can be overridden as well.  They have
+The reference voltage and `.global_irq` can be overridden as well.  They have
 the same names as the settings of the class.  Everything you don't write has the value
 of the class:
 
@@ -216,8 +218,8 @@ Adc1_1::init<{.ref = Ref::AVcc, .input = PIN_ADC4()}>();
 ```
 <!-- end snippet -->
 
-Using another Adc class with different settings is another
-possibility.  Remember however, that the adc subsystem is shared.
+The mode can't be changed.  Use another Adc class with different settings, which is also
+possible for inputs.  Remember however, that the adc subsystem is shared.
 
 Here one class (`typedef`) is used to sample two inputs.
 <!-- snippet: doc/code/src/adc_examples.cpp adc_2_inputs1 -->
@@ -257,3 +259,17 @@ adc4 = AdcAdc4::adc_8bit();
 
 It is possible to register multiple tasks, but _all_ tasks will
 be executed instead of only the one where the conversion was started!
+
+
+## Saving power
+
+`turn_off()` turns the adc off, `init()` on again.  This is necessary if your program uses
+[`ALIBVR_SLEEP_IF_IDLE`](README_TASKS.md#sleeping): entering the sleep mode would start a
+conversion, which is why the avr doesn't sleep while the adc is turned on.
+
+
+## What was tested?
+
+Results with 8 and 10 bits, both ways to wait, tasks, and all settings, with voltages created by
+the simulator.  Triggers are not simulated: only their registers were compared with the
+datasheet.  Nothing has been tested on a real avr yet.

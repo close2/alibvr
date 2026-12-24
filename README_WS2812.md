@@ -24,7 +24,8 @@ int main() {
 <!-- end snippet -->
 
 This works with WS2812, WS2812B and SK6812, and with others which use the same protocol.
-`F_CPU` must be at least 8 MHz.  With slower clocks compiling fails.
+`F_CPU` should be at least 8 MHz.  Compiling fails if the pulses aren't possible, which is the
+case below 5.4 MHz.  In between the pauses are too long for old leds, see [Irqs](#irqs).
 
 
 ## Connection

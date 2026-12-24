@@ -166,7 +166,7 @@ struct Event {
 * Other irq handlers, and code which disables irqs, make this time longer.
 * The time between two edges of the same kind must also be long enough for the irq
   handler.  Otherwise edges are missed, and the period is too long.
-* Irqs must not be disabled for longer than 32768 units.  With `Clock1` this is 2 ms at
+* Irqs must not be disabled for longer than 65536 units.  With `Clock1` this is 4 ms at
   16 MHz.
 * The avr can only see signals with full voltage.  For small ones, use the
   [analog comparator](README_ANALOG_COMPARATOR.md#input-capture) instead of the pin.

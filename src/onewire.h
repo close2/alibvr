@@ -6,6 +6,7 @@
 
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -28,10 +29,6 @@
  * - 70 µs during a reset
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief 1-Wire related code is in this namespace.
@@ -107,8 +104,8 @@ namespace alibvr::onewire {
     /// sometimes calls a function: at 1 MHz this would be too slow.
     template <alibvr::ports::IOReg io, bool value>
     [[gnu::always_inline]] static void set() {
-      if constexpr (value) alibvr::ports::_reg<Pin::port, io>() |= _BV(Pin::bit);
-      else alibvr::ports::_reg<Pin::port, io>() &= ~_BV(Pin::bit);
+      if constexpr (value) asm volatile("sbi %0, %1" :: "I" (alibvr::ports::_io_address<Pin::port, io>()), "I" (Pin::bit));
+      else asm volatile("cbi %0, %1" :: "I" (alibvr::ports::_io_address<Pin::port, io>()), "I" (Pin::bit));
     }
 
     // The bus must never be connected with VCC if a device could connect it
@@ -292,5 +289,3 @@ namespace alibvr::onewire {
     };
   };
 }
-
-#pragma pop_macro("F_CPU")

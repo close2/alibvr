@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "pin_irqs.h"
 
 // [pin_irq_ex]

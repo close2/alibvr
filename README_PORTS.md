@@ -51,7 +51,7 @@ XTAL2   TOSC2   21   B7   DIP_10 ┃   ┃ DIP_19   13   B5   SCK
 T1      OC0B     5   D5   DIP_11 ┃   ┃ DIP_18   12   B4   MISO
 AIN0    OC0A     6   D6   DIP_12 ┃   ┃ DIP_17   11   B3   MOSI   OC2A
 AIN1             7   D7   DIP_13 ┃   ┃ DIP_16   10   B2   SS     OC1B
-ICP1    CLK0     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A
+ICP1    CLKO     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A
                                  ┗━━━┛
 ```
 
@@ -161,5 +161,13 @@ Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
 ```
 <!-- end snippet -->
 
-Note that the compiler is able to optimize the `Led::xxx` assignments
-into simple `sbi` calls.
+An assignment to a single `PORT` or `DDR` bit is always one `sbi` or `cbi` instruction, also
+without optimization.  An irq handler which changes other pins of the same port can't
+interrupt it.  (`set_pins` and `set_bits` need several instructions.)
+
+
+## What was tested?
+
+Everything on this page was tested in the simulator:  all values for pins on several ports, and an
+irq handler which uses the same port as the main program.  Nothing has been tested on a real
+avr yet.

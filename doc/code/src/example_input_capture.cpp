@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "input_capture.h"
 #include "tasks.h"
 #include "uart.h"

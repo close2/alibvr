@@ -69,14 +69,15 @@ says that _one_ slot isn't empty:
 #define _ALIBVR_TASK(...) _ALIBVR_TASK_SLOT(__VA_ARGS__)
 
 #define _ALIBVR_TASK_SLOT(n, l, ...) \
-  _ALIBVR_LINK_CHECK(ALIBVR_TASK_in_line_##l##_must_be_above_ALIBVR_EXEC_TASKS__number_##n); \
+  _ALIBVR_LINK_CHECK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_EXEC_TASKS()")); \
   template <> \
   struct alibvr::tasks::_Slot<alibvr::internal::here, n> { \
     static constexpr bool used = true; \
     static constexpr bool sleep_if_idle = false; \
-    static constexpr unsigned number = n; \
-    static constexpr unsigned line = l; \
     static constexpr auto task = __VA_ARGS__; \
+    [[gnu::always_inline]] static inline void check_ok() { \
+      _ALIBVR_LINK_CHECK_OK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_EXEC_TASKS()")); \
+    } \
   }
 ```
 <!-- end snippet -->
@@ -88,13 +89,11 @@ template <>
 struct alibvr::tasks::_Slot<alibvr::internal::here, 5> {
   static constexpr bool used = true;
   static constexpr bool sleep_if_idle = false;
-  static constexpr unsigned number = 5;
-  static constexpr unsigned line = 42;
   static constexpr auto task = toggleLed2;
 };
 ```
 
-(`_ALIBVR_LINK_CHECK` is explained in [step 4](#step-4-dont-forget-anything).)
+(`_ALIBVR_LINK_CHECK` and `check_ok()` are explained in [step 4](#step-4-dont-forget-anything).)
 
 * The first argument, `here`, is a different type in every `.cpp` file.
   [This page](headers.md#something-different-in-every-file) explains why it is
@@ -130,17 +129,18 @@ inline void _exec() {
                   "uint8_t, uint16_t, uint32_t or uint64_t.");
     typedef _TaskTypes<decltype(+task)> Types;
     typedef typename Types::clock_t clock_t;
-    _mark_as_executed<Slot::number, Slot::line>();
+    Slot::check_ok();
 
-    const clock_t now = alibvr::clock::now<clock_t>();
     if constexpr (Types::returns_pause) {
       typedef _State<Slot, clock_t> State;
-      if (static_cast<clock_t>(now - State::start) >= State::pause) {
+      typedef typename State::wide_t wide_t;
+      const wide_t now = alibvr::clock::now<wide_t>();
+      if (static_cast<wide_t>(now - State::start) >= State::pause) {
         State::start = now;
-        State::pause = task(now);
+        State::pause = task(static_cast<clock_t>(now));
       }
     } else {
-      task(now);
+      task(alibvr::clock::now<clock_t>());
     }
   }
 }
@@ -151,9 +151,11 @@ inline void _exec() {
 * `task` is a constant.  This is a normal function call, and small functions are
   inlined.
 * `_exec` is a template.  Every slot has its own function, and therefore its own
-  static variables `start` and `pause`.  They have the type your task has asked
-  for.  A task with `uint8_t` needs 2 bytes of RAM, a task with `uint32_t` needs
-  8 bytes, and a `void` task doesn't need any.  (In the old version all tasks
+  static variables `start` and `pause`.  `pause` has the type your task has asked
+  for, and `start` is one size bigger.  (Otherwise a task which is checked too late might
+  be skipped, because the clock has already wrapped around.)  A task with `uint8_t` needs
+  3 bytes of RAM, a task with `uint16_t` 6 bytes, a task with `uint32_t` needs 8 bytes, and
+  a `void` task doesn't need any.  (In the old version all tasks
   used the type of the "biggest" one.)
 
 The result is the same as if you had written all calls by hand.
@@ -242,10 +244,11 @@ starts again.  And again.  This is hard to find, so alibvr lets the linker check
 it.
 
 `ALIBVR_IRQ_TASK` uses a symbol which is only defined by `ALIBVR_IRQS`.  The name
-of the symbol is the error message:
+of the symbol is the error message.  The assembler allows nearly everything in a name, if
+it is written in quotes:
 
 ```
-undefined reference to `ALIBVR_IRQS_is_missing__add_it_to_the_end_of_your_main_file'
+undefined reference to `ALIBVR_IRQS() is missing: add it to the end of your main file'
 ```
 
 The same trick is used by `Adc::init()`, if you want to use noise reduction or
@@ -264,18 +267,33 @@ file, which is not copied to the avr:
 ```C++
 #define _ALIBVR_LINK_CHECK(name) \
   asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
-      ".word " #name "\n\t" \
+      ".word \"" name "\"\n\t" \
       ".popsection")
 ```
 <!-- end snippet -->
 
-`ALIBVR_TASK` and `ALIBVR_IRQ_TASK` do the same.  Their symbol contains the line and the number of the
-slot, and is defined by the function which executes this slot.  If
-`ALIBVR_EXEC_TASKS()` doesn't know a task, nobody defines its symbol:
+`ALIBVR_TASK` and `ALIBVR_IRQ_TASK` do the same.  Their symbol contains the name of the file
+and the line.  It is defined by `check_ok()` of the slot, which is only called by the function
+which executes this slot:
+
+<!-- snippet: src/internal/meta.h cpp_link_check_ok -->
+```C++
+#define _ALIBVR_LINK_CHECK_OK(name) \
+  asm volatile(".ifndef \"" name "\"\n\t" \
+               ".weak \"" name "\"\n\t" \
+               ".set \"" name "\", 0\n\t" \
+               ".endif")
+```
+<!-- end snippet -->
+
+If `ALIBVR_EXEC_TASKS()` doesn't know a task, nobody defines its symbol:
 
 ```
-undefined reference to `ALIBVR_TASK_in_line_42_must_be_above_ALIBVR_EXEC_TASKS__number_5'
+undefined reference to `line 42 of main.cpp must be above ALIBVR_EXEC_TASKS()'
 ```
+
+This also works if the header with the task is included by more than one `.cpp` file:  one of
+them has to execute it.  (Two files with the same name in different directories are mixed up.)
 
 
 ## Rules

@@ -280,3 +280,36 @@ uint8_t x = PORTB = 3;  // warning: using value of assignment with 'volatile'-qu
 
 It isn't clear if `PORTB` is read again.  Use two lines.  `PORTB |= 1` is fine
 with avr-gcc 14.
+
+
+### volatile isn't atomic
+
+`PORTB |= 1` reads the register, changes a bit, and writes everything back.  If an irq handler
+changes another bit in between, its change is lost.  The avr has the instructions `sbi` and `cbi`,
+which set or clear one bit at once, and gcc uses them.  But this is an optimization, and nobody
+guarantees it: with `-Og` there are three instructions.
+
+If a single instruction is necessary the only safe way is to write it:
+
+<!-- snippet: src/ports.h cpp_io_bit -->
+```C++
+const _IoBit& operator=(bool value) const {
+  if constexpr (io == IOReg::PINx) {
+    // Writing 1 to a PINx bit toggles the output, writing 0 does nothing.
+    // Must not be |=, which would toggle all pins which are currently high.
+    if (value) _reg<port, io>() = _BV(bit);
+  } else {
+    // `reg |= _BV(bit);` is the same instruction, but only with -Os, -O1,...
+    // Otherwise it consists of 3 instructions, and changes made by an irq handler
+    // in between would be lost.
+    if (value) asm volatile("sbi %0, %1" :: "I" (_io_address<port, io>()), "I" (bit));
+    else asm volatile("cbi %0, %1" :: "I" (_io_address<port, io>()), "I" (bit));
+  }
+  return *this;
+}
+```
+<!-- end snippet -->
+
+`"I"` means that the argument must be a constant from 0 to 63.  Because port and bit are template
+arguments this is always true.  Everything longer than one instruction needs an `ATOMIC_BLOCK`
+of avr-libc, or [`std::atomic`](#stdatomic).

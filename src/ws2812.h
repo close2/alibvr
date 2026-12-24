@@ -6,6 +6,7 @@
 
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <span>
@@ -33,10 +34,6 @@
  * See Irqs.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Code for WS2812 leds is in this namespace.
@@ -278,5 +275,3 @@ namespace alibvr::ws2812 {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

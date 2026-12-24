@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "pulse_uart.h"
 
 // [pulse_uart_ex]

@@ -9,6 +9,7 @@
 #include "pin_irqs.h"
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -26,10 +27,6 @@
  * doesn't have to wait.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Distance sensor related code is in this namespace.
@@ -209,5 +206,3 @@ namespace alibvr::sonar {
  **/
 #define ALIBVR_SONAR(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

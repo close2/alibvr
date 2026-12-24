@@ -17,12 +17,14 @@ int main() {
   if (Rtc::has_lost_time()) {
     // Good enough, if the program is started immediately after compiling it.
     if (Rtc::set(ds3231::build_time(__DATE__, __TIME__)) != twi::Result::Ok) {
-      Serial::print("no clock\r\n");
+      Serial::print("can't set the clock\r\n");
     }
   }
   for (;;) {
     if (const auto t = Rtc::now()) {
       Serial::print(t->day, '.', t->month, '.', t->year, ' ', t->hour, ':', t->minute, "\r\n");
+    } else {
+      Serial::print("no clock\r\n");
     }
     _delay_ms(1000);
   }
@@ -75,7 +77,10 @@ bool is_open(const ds3231::DateTime& now) {
 <!-- end snippet -->
 
 `has_lost_time()` returns true if the clock was stopped since the last `set()`: it is new,
-or the battery is empty.
+or the battery is empty.  It returns false if the clock doesn't answer, so that a bad
+connection never causes a correct time to be replaced.
+
+`now()` returns nothing if there is no answer, or if the result isn't a valid date.
 
 The clock doesn't know anything about daylight saving time.  It is easier to always use
 winter time or UTC, and add an hour when you show it.

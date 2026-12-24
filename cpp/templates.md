@@ -493,7 +493,6 @@ template <Config config>
 struct Overrides {
   Ref ref = config.ref;
   AnyInput input = config.input;
-  Mode mode = config.mode;
   GlobalIrq global_irq = config.global_irq;
 };
 ```
@@ -602,7 +601,7 @@ That's why a task doesn't need a name any longer:
 ```C++
 ALIBVR_TASK([](uint16_t) -> uint16_t {
   Led::toggle();
-  return clock::ms_to_units<300>();
+  return clock::ms_to_units<200>();
 });
 ```
 <!-- end snippet -->

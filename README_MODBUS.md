@@ -138,6 +138,9 @@ ALIBVR_MODBUS(Modbus);
 uart.  It works together with [sleeping](README_TASKS.md#sleeping).
 
 
+`turn_off()` finishes the current answer, and turns the uart off.
+
+
 ## Size
 
 The example at the top needs 2120 bytes of flash and 291 bytes of RAM.  256 of

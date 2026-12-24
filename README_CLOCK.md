@@ -5,7 +5,10 @@ When `clock.h` is included `Timer0` is used as system clock.
 This system clock is also used in some other parts of `alibvr`,
 where `clock.h` is then automatically included.
 
-The `Timer0` prescaler is set to clkIO/64 and global irqs are enabled.
+The `Timer0` prescaler is set to clkIO/64 and global irqs are enabled before `main`
+starts.  If you don't want this, compile everything with `-DALIBVR_NO_GLOBAL_IRQ` and call
+`sei()` yourself.  (A `#define` in one of your files isn't enough:  the clock is started by
+every `.cpp` file which includes `clock.h`.)
 
 See the [doxygen](http://close2.github.io/alibvr/doxygen/html/namespacealibvr_1_1clock.html)
 documentation for more details.
@@ -21,10 +24,17 @@ been started and are named "units" in `alibvr`.
 
 <!-- snippet: doc/code/src/clock_examples.cpp clock_basic -->
 ```C++
-uint16_t previous = Clock;
-while(!duration_passed(previous, ms_to_units<5000>()));
+uint32_t previous = Clock;
+while (!duration_passed(previous, ms_to_units<5000>()));
 ```
 <!-- end snippet -->
+
+
+The type of `previous` must be able to store the duration.  `ms_to_units<5000>()` is
+625'000 at 8 MHz:  this is too much for `uint16_t`.  Compiling fails in this case.
+
+An `uint16_t` is faster and smaller, and can be used for up to 262 ms at 16 MHz, 524 ms
+at 8 MHz and 4.2 s at 1 MHz.  An `uint8_t` is only useful for about one ms.
 
 
 ### Conversion to and from ms or µs
@@ -33,8 +43,8 @@ Functions to convert "units" to and from ms or µs are provided:
 <!-- snippet: doc/code/src/clock_examples.cpp clock_conversion -->
 ```C++
 // If the type is too small the compiler will warn us.
-const uint16_t durationInUnits = ms_to_units<300>();
-const uint8_t duration2InUnits = us_to_units<1500>();
+const uint16_t durationInUnits = ms_to_units<200>();
+const uint8_t duration2InUnits = us_to_units<900>();
 const uint8_t durationConvToMs = units_to_ms<50>();
 const uint32_t durationConvToUs = units_to_us<10000>();
 
@@ -45,8 +55,8 @@ uint16_t measured = clockEnd - clockStart;
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-uint8_t measuredTimeInMs = units_to_ms(measured);
-uint8_t measuredTimeInUs = units_to_us(measured);
+uint16_t measuredTimeInMs = units_to_ms(measured);
+uint32_t measuredTimeInUs = units_to_us(measured);
 
 // userMs and userUs might come from rs232.
 // If code size and calculation speed doesn't matter to you
@@ -75,14 +85,14 @@ To find out if a time duration has passed two functions are provided:
 <!-- snippet: doc/code/src/clock_examples.cpp clock_duration -->
 ```C++
 previous = Clock;
-while(!duration_passed(previous, ms_to_units<5000>()));
+while (!duration_passed(previous, ms_to_units<5000>()));
 
 // The simpler version above is equivalent to
-// duration_passed(previous, now<uint16_t>(), ...);
+// duration_passed(previous, now<uint32_t>(), ...);
 
 previous = Clock;
 for (;;) {
-  uint16_t current = Clock;
+  uint32_t current = Clock;
   if (duration_passed(previous, current, ms_to_units<150>())) Led1::PORT = 1;
   if (duration_passed(previous, current, ms_to_units<220>())) Led2::PORT = 1;
   if (duration_passed(previous, current, ms_to_units<270>())) {
@@ -116,24 +126,19 @@ function will only work correctly if the time difference between the
 call to the function and `target_clock` is below the values listed
 below.
 
-At 1 MHz and if `target_clock` is:
-* `uint8_t`: ~8.5 ms
-* `uint16_t`: ~2 s
-* `uint32_t`: ~38 hours
-* `uint64_t`: ~18'000'000 years
+| `target_clock` | 1 MHz | 8 MHz | 16 MHz |
+| --- | --- | --- | --- |
+| `uint8_t` | 8.2 ms | 1.0 ms | 0.5 ms |
+| `uint16_t` | 2.1 s | 0.26 s | 0.13 s |
+| `uint32_t` | 38 hours | 4.8 hours | 2.4 hours |
+| `uint64_t` | 18'700'000 years | 2'300'000 years | 1'200'000 years |
 
-At 8 MHz and if `target_clock` is:
-* `uint8_t`: ~1 ms
-* `uint16_t`: ~0.25 s
-* `uint32_t`: ~4.7 hours
-* `uint64_t`: ~2'300'000 years
-
-If for instance you want to wait 1.8 seconds at 1 MHz an `uint16_t`
-works fine: `uint16_t target = now<uint16_t>() + ms_to_units<1800>();`.
+**The compiler can't warn you if the type is too small.**  Use `uint32_t` if you are not
+sure:  with `uint16_t` the following example would wait for the wrong time at 8 MHz.
 
 <!-- snippet: doc/code/src/clock_examples.cpp clock_reached1 -->
 ```C++
-uint16_t target_clock = now<uint16_t>() + ms_to_units<1000>();
+uint32_t target_clock = now<uint32_t>() + ms_to_units<1000>();
 while (!clock_reached(target_clock)) {}
 ```
 <!-- end snippet -->
@@ -151,22 +156,34 @@ values:
 This function will only work correctly if the time difference between
 `previous_clock` and `clock` is kept below the limits listed below:
 
-At 1 MHz and if `target_clock` is:
-* `uint8_t`: 16.384 ms
-* `uint16_t`: 4.194304 s
-* `uint32_t`: ~76 hours
-* `uint64_t`: ~37'410'690 years
-
-At 8 MHz and if `target_clock` is:
-* `uint8_t`: 2.048 ms
-* `uint16_t`: 0.524288 s
-* `uint32_t`: ~9.5 hours
-* `uint64_t`: ~4'654'596 years
+| `target_clock` | 1 MHz | 8 MHz | 16 MHz |
+| --- | --- | --- | --- |
+| `uint8_t` | 16.4 ms | 2.0 ms | 1.0 ms |
+| `uint16_t` | 4.2 s | 0.52 s | 0.26 s |
+| `uint32_t` | 76 hours | 9.5 hours | 4.8 hours |
+| `uint64_t` | 37'400'000 years | 4'700'000 years | 2'300'000 years |
 
 <!-- snippet: doc/code/src/clock_examples.cpp clock_reached2 -->
 ```C++
-uint16_t previous_clock = Clock;
-uint16_t next_clock = previous_clock + ms_to_units<3000>();
-while (!clock_reached(now<uint16_t>(), previous_clock, next_clock)) {}
+uint32_t previous_clock = Clock;
+uint32_t next_clock = previous_clock + ms_to_units<3000>();
+while (!clock_reached(now<uint32_t>(), previous_clock, next_clock)) {}
 ```
 <!-- end snippet -->
+
+
+## Accuracy
+
+* The precision is one unit: 4 µs at 16 MHz, 8 µs at 8 MHz and 64 µs at 1 MHz.
+* The clock is as accurate as the clock of your avr:  the internal oscillator might be 10%
+  too fast or too slow.
+* If irqs are disabled for longer than 256 units (1 ms at 16 MHz) an overflow of `Timer0`
+  is lost, and the clock is slow.
+* The clock stands still during [power down](README_WATCHDOG.md).
+
+
+## What was tested
+
+The clock was tested in a simulator with 1, 8, 16 and 20 MHz:  that it never decreases, even
+if irqs are disabled while `Timer0` overflows, the carry through all 7 bytes, the conversions and
+the examples of this page.  It hasn't been tested on a real avr since it was converted to C++20.

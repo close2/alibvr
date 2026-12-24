@@ -154,12 +154,13 @@ namespace alibvr::ds3231 {
   public:
     [[nodiscard]] static bool is_present() { return Device::is_present(); }
 
-    /// @brief Returns the time, or nothing if the clock doesn't answer.
+    /// @brief Returns the time, or nothing if the clock doesn't answer, or if the
+    /// answer isn't a valid time.
     [[nodiscard]] static std::optional<DateTime> now() {
       // The clock copies all registers at the start.  They always belong together.
       uint8_t bytes[7];
       if (Device::read_registers(0, bytes) != Result::Ok) return {};
-      return DateTime{
+      const DateTime time{
         .year = uint16_t(2000 + _from_bcd(bytes[6])),
         .month = _from_bcd(bytes[5] & 0x1F),
         .day = _from_bcd(bytes[4] & 0x3F),
@@ -167,6 +168,9 @@ namespace alibvr::ds3231 {
         .minute = _from_bcd(bytes[1] & 0x7F),
         .second = _from_bcd(bytes[0] & 0x7F)
       };
+      // If the connection breaks, all bytes are 0xFF.
+      if (!time.is_valid()) return {};
+      return time;
     }
 
     /// @brief Sets the time.  It must be valid.  See DateTime::is_valid().
@@ -183,11 +187,13 @@ namespace alibvr::ds3231 {
     /**
      * @brief Was the clock stopped since the last set()?
      *
-     * This happens if the battery is empty or was changed.  Also returns true if the
-     * clock doesn't answer.
+     * This happens if the battery is empty or was changed.
+     *
+     * Returns false if the clock doesn't answer:  a bad connection must not be a reason to
+     * overwrite the correct time.  In this case now() returns nothing.
      **/
     [[nodiscard]] static bool has_lost_time() {
-      return Device::read_register(status_register).value_or(osf) & osf;
+      return Device::read_register(status_register).value_or(0) & osf;
     }
 
     /// @brief In 1/4 °C.  Measured every 64 seconds.  The precision is +-3 °C.

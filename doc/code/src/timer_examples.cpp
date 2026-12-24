@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "timers.h"
 
 using namespace alibvr::timers;

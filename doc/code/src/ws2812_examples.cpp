@@ -1,5 +1,3 @@
-#define F_CPU 16000000
-
 #include "clock.h"
 #include "ws2812.h"
 

@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "ports.h"
 #include "clock.h"
 #include "tasks.h"
@@ -14,7 +12,7 @@ void init() {
   Led::setDD(DataDirection::Output);
 }
 
-inline uint16_t blinkLed(uint16_t) {
+inline uint32_t blinkLed(uint32_t) {
   static uint8_t state = 0;
   Led::toggle();
   state++;

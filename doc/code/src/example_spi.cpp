@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "spi.h"
 
 // [spi_ex]

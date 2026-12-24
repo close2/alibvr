@@ -53,6 +53,9 @@ The pins are switched by an irq handler.  Whenever another irq handler is execut
 the same time (for instance the one of the system clock), the pulse gets a few µs longer
 or shorter.  Most servos don't notice it.
 
+If irqs are disabled for longer, the current pulse gets longer by this time.  The next ones start
+later, but have the correct length.
+
 If yours trembles, and two are enough: with [timers.h](README_TIMERS.md#pwm) the pins
 are switched by the hardware.
 
@@ -61,5 +64,6 @@ are switched by the hardware.
 
 ## What was tested?
 
-The length of the pulses was measured in the simulator.  Nothing has been tested on a
+The length of the pulses was measured in the simulator, also while irqs are disabled for some
+time.  Nothing has been tested on a
 real avr yet.

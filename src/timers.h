@@ -9,6 +9,7 @@
 #include "ports.h"
 #include "internal/clock_select.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 
@@ -35,10 +36,6 @@
  * This file doesn't start the system clock.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Timer and pwm related code is in this namespace.
@@ -342,12 +339,17 @@ namespace alibvr::timers {
       static value_t get() { return read(reg()); }
 
       /// @brief The pin is again controlled by the normal PORT register.
-      static void disconnect() { Hw::tccra() &= ~(0b11 << (is_a ? COM1A0 : COM1B0)); }
+      static void disconnect() {
+        // Unit A and B share this register.
+        ATOMIC_BLOCK(ATOMIC_RESTORESTATE) Hw::tccra() &= ~(0b11 << (is_a ? COM1A0 : COM1B0));
+      }
 
       /// @brief Undo disconnect().
       static void connect() {
-        Hw::tccra() |= static_cast<uint8_t>(is_a ? config.output_a : config.output_b)
-                       << (is_a ? COM1A0 : COM1B0);
+        ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+          Hw::tccra() |= static_cast<uint8_t>(is_a ? config.output_a : config.output_b)
+                         << (is_a ? COM1A0 : COM1B0);
+        }
       }
     };
 
@@ -435,12 +437,17 @@ namespace alibvr::timers {
       }
     }
 
-    /// @brief How often the counter is incremented in µs.  Calculated at compile
-    /// time.
+    /// @brief The value for `A::set()` or `B::set()`, if the pin should be on for `us`.
+    /// Calculated at compile time.
+    ///
+    /// Usually this is how often the counter is incremented in this time.  The phase
+    /// correct modes count up and down, and the pin is on in both directions.  In those
+    /// modes it is half of it.
     template <uint32_t us>
     static consteval value_t us_to_ticks() {
       static_assert(!_is_external(prescale), "The frequency of an external clock is not known.");
-      constexpr uint64_t divisor = uint64_t(1000000) * static_cast<uint16_t>(prescale);
+      constexpr uint64_t divisor = uint64_t(1000000) * static_cast<uint16_t>(prescale) *
+                                   (_counts_up_and_down(config.mode) ? 2 : 1);
       constexpr uint64_t ticks = (us * uint64_t(F_CPU) + divisor / 2) / divisor;
       static_assert(ticks <= calculated.top, "This is longer than the period of the timer.");
       return ticks;
@@ -489,5 +496,3 @@ namespace alibvr::timers {
 #define ALIBVR_TIMER(...) \
   static_assert(__VA_ARGS__::has_task, "Only register timers with tasks."); \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "ws2812.h"
 
 #include <util/delay.h>

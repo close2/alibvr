@@ -130,6 +130,8 @@ Turn off what you don't need.  This makes the program smaller.
   level: add about 12 hPa per 100 m.
 * The sensor itself has an error of up to 1 hPa, 1 °C and 3 %.  Differences are much more
   precise: one floor of a house is about 0.35 hPa.
+* If only the sensor loses its power for a short time it forgets the settings, and the humidity is
+  wrong until you call `init()` again.  `read()` can't detect this.
 * Never connect the sensor with 5V, unless there is a voltage regulator on the board.  If the
   avr runs with 5V, set `.internal_pull_up = false` for the bus.
 

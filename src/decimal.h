@@ -21,12 +21,18 @@
 namespace alibvr::text {
 
   /// @brief The result of decimal().  Can be used like a normal string.
+  ///
+  /// It contains the text.  `const char* s = decimal<1>(x);` doesn't compile, because
+  /// the text would be gone in the next line.  Write `const auto s = decimal<1>(x);`
+  /// instead.  c_str() of a temporary object is only valid until the end of the line.
   template <uint8_t size>
   struct Decimal {
     char chars[size] = {};
     uint8_t first = size - 1;
 
-    constexpr operator const char*() const { return chars + first; }
+    constexpr const char* c_str() const { return chars + first; }
+    constexpr operator const char*() const & { return c_str(); }
+    constexpr operator const char*() const && = delete;
   };
 
   /**

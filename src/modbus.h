@@ -8,6 +8,7 @@
 #include "tasks.h"
 #include "uart.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -27,10 +28,6 @@
  * ALIBVR_EXEC_TASKS.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Modbus related code is in this namespace.
@@ -375,7 +372,9 @@ namespace alibvr::modbus {
     static inline constinit volatile uint16_t length = 0;
     static inline constinit volatile bool is_broken = false;
     /// @brief When the last byte was received.  Only Rtu.
-    static inline constinit volatile uint16_t last_byte = 0;
+    ///
+    /// 16 bits aren't enough, if the main program is busy for a longer time.
+    static inline constinit volatile uint32_t last_byte = 0;
     /// @brief The next byte (Rtu) or character (Ascii) which is sent.
     static inline constinit uint16_t position = 0;
     /// @brief Half of a byte.  Only Ascii.
@@ -409,9 +408,9 @@ namespace alibvr::modbus {
     static void on_byte(uint8_t c) {
       if (state > State::Receiving) return;
       if constexpr (is_rtu) {
-        const uint16_t now = alibvr::clock::now<uint16_t>();
+        const uint32_t now = alibvr::clock::now<uint32_t>();
         // If the previous message hasn't been executed until now, it is too late.
-        if (state == State::Idle || uint16_t(now - last_byte) > silence()) start_message();
+        if (state == State::Idle || now - last_byte > silence()) start_message();
         last_byte = now;
         store(c);
       } else {
@@ -436,7 +435,7 @@ namespace alibvr::modbus {
 
     static void on_error(alibvr::uart::Error) {
       is_broken = true;
-      if constexpr (is_rtu) last_byte = alibvr::clock::now<uint16_t>();
+      if constexpr (is_rtu) last_byte = alibvr::clock::now<uint32_t>();
     }
 
     static char to_hex(uint8_t digit) { return digit < 10 ? '0' + digit : 'A' - 10 + digit; }
@@ -530,6 +529,12 @@ namespace alibvr::modbus {
       Uart::init();
     }
 
+    /// @brief Finishes the current answer, and turns the uart off.
+    static void turn_off() {
+      Uart::turn_off();
+      state = State::Idle;
+    }
+
     /// @brief The task, which is registered by ALIBVR_MODBUS.
     static void poll(uint8_t) {
       if constexpr (is_rtu) {
@@ -537,7 +542,7 @@ namespace alibvr::modbus {
         bool is_complete = false;
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
           if (state == State::Receiving &&
-              uint16_t(alibvr::clock::now<uint16_t>() - last_byte) > silence()) {
+              alibvr::clock::now<uint32_t>() - last_byte > silence()) {
             state = State::Complete;
             is_complete = true;
           }
@@ -564,5 +569,3 @@ namespace alibvr::modbus {
 #define ALIBVR_MODBUS(...) \
   ALIBVR_UART(__VA_ARGS__::Uart); \
   ALIBVR_TASK(__VA_ARGS__::poll)
-
-#pragma pop_macro("F_CPU")

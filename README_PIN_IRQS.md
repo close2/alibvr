@@ -93,5 +93,5 @@ ALIBVR_PIN_IRQ(Encoder);
 
 ## What was tested?
 
-`External` and `Change` are tested in the simulator, except for `Edge::Low` and
-`Edge::Rising`.  Nothing has been tested on a real avr yet.
+`External` and `Change` are tested in the simulator, except for `Edge::Low`.
+Nothing has been tested on a real avr yet.

@@ -8,7 +8,9 @@
 #include "ports.h"
 #include "irqs.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 
 /**
@@ -28,10 +30,6 @@
  **/
 
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief ADC related code is in this namespace.
@@ -73,7 +71,7 @@ namespace alibvr::adc {
     SingleConversion   = 0xFF,
     FreeRunning        = 0b000,
     TriggerAnalogComp  = 0b001,
-    TriggerPCInt0      = 0b010,
+    TriggerInt0        = 0b010,
     TriggerTimer0CompA = 0b011,
     TriggerTimer0OvF   = 0b100,
     TriggerTimer1CompB = 0b101,
@@ -178,8 +176,8 @@ namespace alibvr::adc {
    * @brief Controls if `init()` turns on global irqs with `sei()`.
    **/
   enum class GlobalIrq {
-    /// @brief If `Adc` has a `.task`, global irqs are turned
-    /// on.  Otherwise equivalent to `NoChange`.
+    /// @brief If `Adc` has a `.task`, global irqs are turned on, unless
+    /// `ALIBVR_NO_GLOBAL_IRQ` is defined.  Otherwise equivalent to `NoChange`.
     Auto,
     /// @brief Global irqs will be turned on.
     TurnOn,
@@ -211,13 +209,12 @@ namespace alibvr::adc {
   // [adc_config]
   
   /// @brief The template argument of Adc::init().  Everything which isn't set
-  /// has the value of the Adc.
+  /// has the value of the Adc.  The mode can't be changed, use a second Adc.
   // [cpp_overrides]
   template <Config config>
   struct Overrides {
     Ref ref = config.ref;
     AnyInput input = config.input;
-    Mode mode = config.mode;
     GlobalIrq global_irq = config.global_irq;
   };
   // [cpp_overrides]
@@ -303,7 +300,8 @@ namespace alibvr::adc {
      * the input use the other version: `init<PIN_ADC3>()`.
      * 
      * If power consumption is a concern you have to turn the adc
-     * subsystem off after having used it.  See turn_off().
+     * subsystem off after having used it.  See turn_off().  This is also
+     * necessary for ALIBVR_SLEEP_IF_IDLE.
      * 
      * Simply call init() another time to turn it on again.
      * 
@@ -319,15 +317,15 @@ namespace alibvr::adc {
       static_assert(settings.input.bit != Input::Temperature::bit || settings.ref == Ref::V1_1,
                     "If input is temperature only V1_1 gives meaningful results.");
       
-      PRR &= ~(_BV(PRADC)); // disable Power Reduction ADC
+      alibvr::internal::turn_on_power(_BV(PRADC));
       
       ADMUX = static_cast<uint8_t>(settings.ref) << REFS0  // set ref
               | settings.input.bit << MUX0;                 // set source
       
       uint8_t adcsra = _BV(ADEN)                    // turn ADC power on
                        | _calc_prescaler() << ADPS0; // set prescaler
-      if constexpr (settings.mode != Mode::SingleConversion) {
-        ADCSRB = (ADCSRB & ~(0b111 << ADTS0)) | static_cast<uint8_t>(settings.mode) << ADTS0;
+      if constexpr (config.mode != Mode::SingleConversion) {
+        ADCSRB = (ADCSRB & ~(0b111 << ADTS0)) | static_cast<uint8_t>(config.mode) << ADTS0;
         adcsra |= _BV(ADATE); // start conversions automatically
       }
       if constexpr (has_task) {
@@ -336,8 +334,13 @@ namespace alibvr::adc {
       }
       ADCSRA = adcsra;
       
+#     if defined ALIBVR_NO_GLOBAL_IRQ
+        constexpr bool auto_on = false;
+#     else
+        constexpr bool auto_on = has_task;
+#     endif
       constexpr GlobalIrq global_irq = settings.global_irq;
-      if constexpr (global_irq == GlobalIrq::TurnOn || (global_irq == GlobalIrq::Auto && has_task)) sei();
+      if constexpr (global_irq == GlobalIrq::TurnOn || (global_irq == GlobalIrq::Auto && auto_on)) sei();
       if constexpr (global_irq == GlobalIrq::TurnOff) cli();
     }
     
@@ -357,7 +360,7 @@ namespace alibvr::adc {
     static void turn_off() {
       // disable ADC interrupts and turn off power for ADC
       ADCSRA &= ~(_BV(ADIE) | _BV(ADEN));
-      PRR |= _BV(PRADC); // enable Power Reduction ADC
+      alibvr::internal::turn_off_power(_BV(PRADC));
     }
     
     /**
@@ -517,5 +520,3 @@ namespace alibvr::adc {
  *   the name of a `typedef`.
  **/
 #define ALIBVR_ADC(...) ALIBVR_IRQ_TASK(ADC, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

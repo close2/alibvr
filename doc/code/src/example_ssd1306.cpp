@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "ssd1306.h"
 
 // [ssd1306_ex]

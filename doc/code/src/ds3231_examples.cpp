@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "ds3231.h"
 #include "pin_irqs.h"
 #include "power.h"

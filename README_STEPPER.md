@@ -128,6 +128,9 @@ Positions are counted in steps, and may be negative.  The first one is 0.
 You may change the target while the motor is moving.  If necessary it slows down, and
 comes back.
 
+`Motors::turn_off()` stops everything immediately, turns the power of all motors off, and also the
+timer.  `init()` turns it on again.
+
 The avr doesn't know the position of the motor after a reset.  This is usually solved with
 a switch:
 
@@ -181,7 +184,7 @@ If you don't need fast motors reduce it:  `Motors<{.tick_frequency = 2000}, ...>
   per second makes a step after 2 or 3 ticks.  The average is correct.  For quiet motors
   `max_speed` should be much lower than the `tick_frequency`.
 * The real `max_speed` is up to 3% lower than your setting, the acceleration up to 12%.
-  (Less precise below 100 steps per second.)
+  Below 100 steps per second it is less precise, up to 7%.  A lower `tick_frequency` helps.
 * If other irq handlers (or disabled irqs) need longer than one tick, a tick is lost and
   the motor gets slower, but no steps are lost.
 

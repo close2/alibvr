@@ -5,6 +5,7 @@
 
 #include "twi.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <array>
@@ -22,10 +23,6 @@
  * Nothing waits for a measurement: start() returns immediately.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Code for the BME280 is in this namespace.
@@ -291,5 +288,3 @@ namespace alibvr::bme280 {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

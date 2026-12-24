@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "analog_comparator.h"
 #include "input_capture.h"
 

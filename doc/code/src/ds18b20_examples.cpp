@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "decimal.h"
 #include "ds18b20.h"
 #include "uart.h"

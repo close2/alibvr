@@ -1,8 +1,8 @@
 # Status
 
 All subsystems are finished, and tested in a simulator
-([simavr](https://github.com/buserror/simavr)).  Nothing has been tested on a real avr
-since the library was converted to C++20.  The READMEs of the drivers list what was
+([simavr](https://github.com/buserror/simavr)), with 1, 8, 16 and 20 MHz.  Nothing has been
+tested on a real avr since the library was converted to C++20.  Every README lists what was
 tested.
 
 The API might still change.
@@ -15,12 +15,19 @@ The API might still change.
   which are a git submodule:  `git submodule update --init`
 
 ```sh
-avr-gcc -std=c++20 -Os -mmcu=atmega328p -fno-exceptions -fno-rtti \
-  -fno-threadsafe-statics -fwhole-program \
+avr-gcc -std=c++20 -Os -mmcu=atmega328p -DF_CPU=16000000UL \
+  -fno-exceptions -fno-rtti -fno-threadsafe-statics -fwhole-program \
   -I alibvr/src -I alibvr/third_party/avr-libstdcpp/include main.cpp
 ```
 
-There is a `Makefile` in [project_template/src](project_template/src).
+* **`F_CPU` is the frequency of your avr in Hz**, and must always be defined.  All times and baud
+  rates depend on it: 16000000 for an arduino, 8000000 for the internal oscillator.  A new chip
+  runs with 1000000, until you change its fuses.
+* `-fwhole-program` is only possible for programs with a single `.cpp` file.  With several files
+  use `-flto` instead.
+
+[project_template](project_template) is a small program with a `Makefile`, which does all of
+this.  Copy it to start your own one.
 
 
 # Goal of this library:
@@ -139,6 +146,29 @@ typedef alibvr::uart::Uart<{.baud = 9600, .tx_buffer = 32}> Serial;
   wrong.
 
 
+## Conventions
+
+Most classes only have static functions with the same names:
+
+* `init()` must be called first.  It configures the pins and enables the irqs of this class.
+  Displays and sensors on the I2C bus return a `Result`.
+* `turn_off()` is the opposite, wherever there is something to turn off.  Exceptions: a
+  `Timer` has `start()` and `stop()`, pin irqs `enable()` and `disable()`.
+* `start()` starts one measurement and doesn't wait for it.
+* Functions which might fail return a `Result`, which must be used, or a `std::optional`.
+* Classes which need irqs have a macro `ALIBVR_...` to register them.  Linking fails if you
+  forget it.
+* **Global irqs are turned on** by `init()` of everything which needs irqs, and even before
+  `main` by the [system clock](README_CLOCK.md).  If you want to do this yourself, compile _all_
+  files with `-DALIBVR_NO_GLOBAL_IRQ`, and call `sei()`.
+* Your functions (`task`, `on_...`) are executed in an irq handler, and must be short.  The
+  exceptions are buttons and modbus, which use `ALIBVR_EXEC_TASKS`.
+* Buses and sensors turn on the pull up resistors of the avr if they are strong enough:
+  `internal_pull_up` is `true` for I2C, the DHT22 and encoders, but not for 1-Wire.
+* Writing a single pin (`PIN_B1::PORT = 1`) is always possible, even if an irq handler uses
+  other pins of the same port.
+
+
 # Converting old programs
 
 This library used C++11 until 2026.  Those are the differences:
@@ -174,8 +204,8 @@ this case).
 
 # Tests
 
-`test/run_tests.py` compiles all examples and runs the tests in a simulator.
-It needs avr-gcc, avr-libc, gcc, libsimavr (Debian: `libsimavr-dev`) and python 3.
+`test/run_tests.py` compiles all examples, and runs them and the tests in a simulator.
+It needs avr-gcc, avr-libc, gcc, make, libsimavr (Debian: `libsimavr-dev`) and python 3.
 
 The code in this documentation is copied from files which are compiled by the
 tests.  The start and the end of a snippet are marked with the same line, for
@@ -233,11 +263,11 @@ int main(void) {
 ## [Use the system clock to measure your reaction speed](doc/code/src/example_clock_reaction.cpp)
 <!-- snippet: doc/code/src/example_clock_reaction.cpp clock_react -->
 ```C++
-const uint16_t fastReaction = ms_to_units<100>();
-uint16_t startTimer = Clock;
+const uint32_t fastReaction = ms_to_units<100>();
+const uint32_t startTimer = Clock;
 Led::PORT = 1;
 while (Button::PIN != 1);
-uint16_t stopTimer = Clock;
+const uint32_t stopTimer = Clock;
 if ((stopTimer - startTimer) < fastReaction) {
   FastLed::PORT = 1;
 }
@@ -296,7 +326,7 @@ ALIBVR_IRQS();
 ```C++
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
-  return alibvr::clock::ms_to_units<300>();
+  return alibvr::clock::ms_to_units<200>();
 }
 ALIBVR_TASK(toggleLed1);
 

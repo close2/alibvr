@@ -2,10 +2,12 @@
 
 #include <stdint.h>
 #include <avr/io.h>
+#include <util/atomic.h>
 
 #include "ports.h"
 #include "text.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 
@@ -21,10 +23,6 @@
  * functions wait long enough.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief LCD related code is in this namespace.
@@ -71,8 +69,11 @@ namespace alibvr::lcd {
     template <alibvr::ports::IOReg io>
     static void set_data_pins(uint8_t value) {
       using alibvr::ports::PinOf;
-      alibvr::ports::set_pins<io, PinOf<config.d7>, PinOf<config.d6>,
-                                  PinOf<config.d5>, PinOf<config.d4>>(value);
+      // An irq handler might change other pins of the same port.
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        alibvr::ports::set_pins<io, PinOf<config.d7>, PinOf<config.d6>,
+                                    PinOf<config.d5>, PinOf<config.d4>>(value);
+      }
     }
 
     static void send_nibble(uint8_t nibble) {
@@ -86,7 +87,7 @@ namespace alibvr::lcd {
     static void send(uint8_t c) {
       send_nibble(c >> 4);
       send_nibble(c & 0xF);
-      wait<50>();
+      wait<60>();  // Typically 37 us, but the slowest displays need 53 us.
     }
 
     static void put(char c) { write(static_cast<uint8_t>(c)); }
@@ -111,7 +112,7 @@ namespace alibvr::lcd {
       send_nibble(0b0011);
       wait<150>();
       send_nibble(0b0010);  // 4 bits
-      wait<50>();
+      wait<60>();
 
       command(config.rows == 1 ? 0b00100000 : 0b00101000);
       command(0b00000110);  // Move the cursor to the right after every character.
@@ -128,7 +129,7 @@ namespace alibvr::lcd {
     /// @brief Removes everything, and moves the cursor to the start.
     static void clear() {
       command(0b00000001);
-      wait<2000>();
+      wait<2500>();
     }
 
     /// @brief The display is on after init().
@@ -179,5 +180,3 @@ namespace alibvr::lcd {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

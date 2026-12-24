@@ -10,11 +10,15 @@ They use the [twi driver](README_TWI.md) and this bus:
 ```C++
 using namespace alibvr;
 
-typedef twi::Master<{.frequency = F_CPU / 80}> Bus;  // 100 kHz at 8 MHz
+// The PCF8574 doesn't allow more than 100 kHz.  With 1 MHz the avr isn't fast enough.
+typedef twi::Master<{.frequency = std::min<uint32_t>(100000, F_CPU / 16)}> Bus;
 ```
 <!-- end snippet -->
 
-Call `Bus::init();` first.
+Call `Bus::init();` first.  The PCF8574 doesn't support more than 100 kHz.
+
+There is only one bus, and all devices share its frequency: it must be the one of the slowest
+chip.  Only use one `Bus` type in your program, also for the drivers of alibvr.
 
 | Chip | |
 | ---- | - |
@@ -140,6 +144,9 @@ twi::Result eeprom_read(uint8_t address, std::span<uint8_t> bytes) {
 | 24C32, 24C64 | 4096, 8192 | 32 | 2 bytes |
 | 24C128, 24C256 | 16384, 32768 | 64 | 2 bytes |
 | 24C512 | 65536 | 128 | 2 bytes |
+
+24C04, 24C08 and 24C16 aren't possible with those functions:  they use some bits of the I2C
+address as address of the byte.
 
 The address with two bytes:
 

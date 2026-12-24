@@ -187,16 +187,26 @@ namespace alibvr::max7219 {
     /// @brief The segments of the previous digit, if a point can be added.
     static inline constinit uint8_t previous = 0;
 
+    static void write_digit(uint8_t number, uint8_t segments) {
+      if (number >= count) return;
+      const uint8_t module = number / config.digits;
+      Chain::write(config.first_is_right ? config.count - 1 - module : module,
+                   Chain::digit(config.digits - 1 - number % config.digits), segments);
+    }
+
     static void put(char c) {
-      if ((c == '.' || c == ',') && !(previous & 0x80)) {
-        write_segments(position - 1, previous | 0x80);
+      const bool is_point = c == '.' || c == ',';
+      if (is_point && !(previous & 0x80)) {
+        write_digit(position - 1, previous | 0x80);
         previous = 0x80;
         return;
       }
-      const uint8_t segments = c == '.' || c == ',' ? 0x80 : _segments(c);
-      write_segments(position, segments);
-      previous = segments;
-      if (position < count) position++;
+      if (position >= count) {
+        previous = 0x80;  // A point belongs to this character, and is ignored as well.
+        return;
+      }
+      previous = is_point ? 0x80 : _segments(c);
+      write_digit(position++, previous);
     }
 
   public:
@@ -227,10 +237,8 @@ namespace alibvr::max7219 {
     /// @brief Turns the segments of one digit on or off.  Bit 7 is the point, 6 - 0 the
     /// segments A - G.
     static void write_segments(uint8_t position, uint8_t segments) {
-      if (position >= count) return;
-      const uint8_t module = position / config.digits;
-      Chain::write(config.first_is_right ? config.count - 1 - module : module,
-                   Chain::digit(config.digits - 1 - position % config.digits), segments);
+      previous = 0x80;  // The next point doesn't belong to an older digit.
+      write_digit(position, segments);
     }
 
     /// @brief print() continues at this position.

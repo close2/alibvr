@@ -60,6 +60,10 @@ struct Config {
 
   /// @brief Compiling fails if the baud rate isn't possible with this
   /// precision (in 1/1000).
+  ///
+  /// Both sides together may only differ by 3 - 4%.  The datasheet recommends that each side
+  /// is better than 1.5 - 2%.  The default is higher, because it is common to use 115200 with
+  /// 16 MHz (2.1%).  This works if the other side is precise.
   uint16_t max_baud_error = 25;
 };
 ```
@@ -68,6 +72,10 @@ struct Config {
 The compiler calculates the registers for the baud rate.  If the difference is
 more than 2.5% you get an error.  At 8 MHz 38400 is a good choice, 57600 has an
 error of 2.1%, and 115200 is impossible (3.5%).
+
+The datasheet recommends at most 2% (1.5% with a parity bit), and this includes the error of the
+other side and of your oscillator.  With the internal oscillator, which isn't precise, choose
+a baud rate with a small error, for instance `.max_baud_error = 5` (0.5%).
 
 
 ## With or without buffers
@@ -209,6 +217,8 @@ ALIBVR_TASK(report);
 
 * `write()` and `print()` must not be used in an irq handler, if your program
   uses them as well.  The same is true for `read()`.
+* After `turn_off()` the pin `PIN_TXD` has a pull up, so that the other side doesn't receive
+  noise.
 * Call `flush()` or `turn_off()` before you use a sleep mode deeper than idle.
 
 

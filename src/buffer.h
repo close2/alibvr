@@ -92,6 +92,8 @@ private:
     return c;
   }
 
+  void _clear() { tail.store(head.load(std::memory_order_acquire), std::memory_order_release); }
+
 public:
   constexpr Buffer() = default;
 
@@ -152,7 +154,14 @@ public:
   bool is_full() const { return next(head.load(std::memory_order_acquire)) == tail.load(std::memory_order_acquire); }
 
   /// @brief Removes everything.  Has the same restrictions as pop().
-  void clear() { tail.store(head.load(std::memory_order_acquire), std::memory_order_release); }
+  void clear() {
+    if constexpr (config.overwrite_if_full) {
+      // push() may modify tail as well.
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) { _clear(); }
+    } else {
+      _clear();
+    }
+  }
 };
 
 /// @brief A buffer without any memory, which is empty and full.

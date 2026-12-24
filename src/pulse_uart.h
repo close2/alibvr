@@ -10,6 +10,7 @@
 #include "ports.h"
 #include "text.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -41,10 +42,6 @@
  * Inspired by http://www.romanblack.com/RF/cheapRFmodules.htm
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Pulse uart related code is in this namespace.
@@ -86,7 +83,8 @@ namespace alibvr::pulse_uart {
   /**
    * @brief The transmitter.  Has only static functions.
    *
-   * Waits until everything has been sent.
+   * Waits until everything has been sent.  Never returns if irqs are disabled, because the
+   * clock then stands still.
    *
    * @tparam Pin The output.
    * @tparam config The settings.  See TxConfig.
@@ -153,7 +151,8 @@ namespace alibvr::pulse_uart {
     typedef Static_Buffer<config.rx_buffer, Rx> rx_buffer;
 
     static inline constinit bool was_high = true;
-    static inline constinit uint16_t last_edge = 0;
+    /// @brief 16 bits aren't enough:  there might be a long pause between two bytes.
+    static inline constinit uint32_t last_edge = 0;
     static inline constinit uint8_t byte = 0;
     /// @brief The number of missing bits.  0: waits for the start of a byte.
     static inline constinit uint8_t missing = 0;
@@ -164,8 +163,8 @@ namespace alibvr::pulse_uart {
       was_high = is_high;
       // Falling edges, and changes of other pins on the same port
       if (!is_rising) return;
-      const uint16_t now = alibvr::clock::now<uint16_t>();
-      const uint16_t duration = now - last_edge;
+      const uint32_t now = alibvr::clock::now<uint32_t>();
+      const uint32_t duration = now - last_edge;
       last_edge = now;
 
       if (duration >= 2 * zero + zero / 4) {  // sync
@@ -215,5 +214,3 @@ namespace alibvr::pulse_uart {
  **/
 #define ALIBVR_PULSE_UART(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

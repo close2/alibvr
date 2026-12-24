@@ -1,4 +1,3 @@
-#define F_CPU 1000000
 #include <util/delay.h>
 #include "ports.h"
 #include "clock.h"
@@ -23,11 +22,11 @@ int main(void) {
   
 
   // [clock_react]
-  const uint16_t fastReaction = ms_to_units<100>();
-  uint16_t startTimer = Clock;
+  const uint32_t fastReaction = ms_to_units<100>();
+  const uint32_t startTimer = Clock;
   Led::PORT = 1;
   while (Button::PIN != 1);
-  uint16_t stopTimer = Clock;
+  const uint32_t stopTimer = Clock;
   if ((stopTimer - startTimer) < fastReaction) {
     FastLed::PORT = 1;
   }

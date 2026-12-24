@@ -89,6 +89,8 @@ struct RxConfig {
   bytes.  Always send an address and a checksum.
 * Most modules need some time to adjust to the signal.  Send a few additional bytes
   first.
+* `write()` and `print()` never return if irqs are disabled, because then the clock doesn't
+  run.  Don't use them in irq handlers.
 * Time is measured with the [system clock](README_CLOCK.md).  At 1 MHz `zero_us` must be
   at least 512, at 8 MHz 64.
 

@@ -6,6 +6,7 @@
 #include "ports.h"
 #include "spi.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <array>
@@ -24,10 +25,6 @@
  * no answer.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Code for the nRF24L01+ is in this namespace.
@@ -325,14 +322,15 @@ namespace alibvr::nrf24 {
     /// @brief Uses less than 1 uA.  All settings are kept.
     static void turn_off() {
       stop();
-      is_listening = false;
       write(Register::Config, power_up & ~0b10);
     }
 
-    /// @brief Only necessary after turn_off().  Takes 5 ms.
+    /// @brief Only necessary after turn_off().  Takes 5 ms.  Listens again, if this was the
+    /// case before.
     static void turn_on() {
       write(Register::Config, power_up);
       wait<5000>();  // Datasheet: 1.5 ms, but many modules need more
+      if constexpr (pipes != 0) if (is_listening) listen();
     }
 
     /// @brief Starts to receive.  send() interrupts it only for a short time.
@@ -429,5 +427,3 @@ namespace alibvr::nrf24 {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

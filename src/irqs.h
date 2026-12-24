@@ -21,8 +21,8 @@
  * It generates the interrupt handlers for all irqs with at least one irq
  * task.  All irq tasks must be registered above it, in the same file or in a
  * header file included by it.  Otherwise linking fails with:
- * `undefined reference to ALIBVR_IRQS_is_missing__add_it_...` or
- * `undefined reference to ALIBVR_IRQ_TASK_in_line_..._must_be_above_...`
+ * `undefined reference to ALIBVR_IRQS() is missing: ...` or
+ * `undefined reference to line ... of ... must be above ALIBVR_IRQS()`
  *
  * Irqs without any irq task are handled by avr-libc, which by default
  * jumps to address 0.  See `BADISR_vect` in the documentation of avr-libc
@@ -69,7 +69,7 @@ namespace alibvr::irqs {
   };
   inline constexpr uint8_t _irq_count = 25;
   static_assert(_VECTORS_SIZE / 4 == _irq_count + 1,
-                "alibvr only supports the Atmega 328.  Use -mmcu=atmega328p.");
+                "alibvr only supports the Atmega 328.  Use -mmcu=atmega328p or atmega328.");
 
   /// @brief More than one irq.  Allows a subsystem to handle all its irqs with
   /// a single irq task.
@@ -112,23 +112,11 @@ namespace alibvr::irqs {
     else return false;
   }
 
-  /// @brief Defines the symbol, which is needed by ALIBVR_IRQ_TASK.  See
-  /// alibvr::tasks::_mark_as_executed().
-  template <unsigned N, unsigned line>
-  [[gnu::always_inline]] inline void _mark_as_handled() {
-    asm volatile(
-      ".ifndef ALIBVR_IRQ_TASK_in_line_%c1_must_be_above_ALIBVR_IRQS__number_%c0\n\t"
-      ".weak ALIBVR_IRQ_TASK_in_line_%c1_must_be_above_ALIBVR_IRQS__number_%c0\n\t"
-      ".set ALIBVR_IRQ_TASK_in_line_%c1_must_be_above_ALIBVR_IRQS__number_%c0, 0\n\t"
-      ".endif"
-      :: "n" (N), "n" (line));
-  }
-
   template <Irq irq, typename Slot>
   inline void _exec() {
     if constexpr (_handles<Slot>(irq)) {
       constexpr auto f = Slot::task;
-      _mark_as_handled<Slot::number, Slot::line>();
+      Slot::check_ok();
       static_assert(IrqTask<f>, "An irq task must be callable as f() or f(Irq).");
       if constexpr (requires { f(irq); }) f(irq);
       else f();
@@ -237,16 +225,17 @@ namespace alibvr::irqs {
 #define _ALIBVR_IRQ_TASK(...) _ALIBVR_IRQ_SLOT(__VA_ARGS__)
 
 #define _ALIBVR_IRQ_SLOT(n, l, i, ...) \
-  _ALIBVR_LINK_CHECK(ALIBVR_IRQS_is_missing__add_it_to_the_end_of_your_main_file); \
-  _ALIBVR_LINK_CHECK(ALIBVR_IRQ_TASK_in_line_##l##_must_be_above_ALIBVR_IRQS__number_##n); \
+  _ALIBVR_LINK_CHECK("ALIBVR_IRQS() is missing: add it to the end of your main file"); \
+  _ALIBVR_LINK_CHECK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_IRQS()")); \
   template <> \
   struct alibvr::irqs::_Slot<alibvr::internal::here, n> { \
     static constexpr bool used = true; \
     static constexpr bool remember_irqs = false; \
-    static constexpr unsigned number = n; \
-    static constexpr unsigned line = l; \
     static constexpr auto irq = i; \
     static constexpr auto task = __VA_ARGS__; \
+    [[gnu::always_inline]] static inline void check_ok() { \
+      _ALIBVR_LINK_CHECK_OK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_IRQS()")); \
+    } \
   }
 
 /**
@@ -256,8 +245,8 @@ namespace alibvr::irqs {
  * registered.  (I.e. at the end of your main .cpp file.)
  **/
 #define ALIBVR_IRQS() \
-  asm(".global ALIBVR_IRQS_is_missing__add_it_to_the_end_of_your_main_file\n\t" \
-      ".set ALIBVR_IRQS_is_missing__add_it_to_the_end_of_your_main_file, 0"); \
+  asm(".global \"ALIBVR_IRQS() is missing: add it to the end of your main file\"\n\t" \
+      ".set \"ALIBVR_IRQS() is missing: add it to the end of your main file\", 0"); \
   static_assert(alibvr::irqs::_generate_vectors<alibvr::internal::here>( \
     std::make_index_sequence<__COUNTER__>(), \
     std::make_index_sequence<alibvr::irqs::_irq_count>()))

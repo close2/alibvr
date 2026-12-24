@@ -108,6 +108,8 @@ void show_heart() {
 ```
 <!-- end snippet -->
 
+Don't forget `PROGMEM`: `draw` always reads the flash, and shows random pixels without it.
+
 The compiler converts the text.  The avr only needs 7 bytes of flash for this heart.
 
 `x` is any pixel, but vertically an image always starts at a row (every 8 pixels).

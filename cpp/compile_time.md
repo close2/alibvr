@@ -67,7 +67,7 @@ stop with an error:
 ```C++
 template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
 consteval uint32_t ms_to_units() {
-  return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
+  return _to_units<F_CPU, 1000 * uint64_t(prescale), time>();
 }
 ```
 <!-- end snippet -->
@@ -125,12 +125,27 @@ no order: the value is already there when the program starts.
 `constinit` is also useful for static variables _inside_ of functions.  If the
 first value isn't a constant, the compiler needs a second variable to remember
 if it has already been initialized, and must check it with every call.  With
-`constinit` this can't happen by accident.  In `tasks.h` every task has such
-variables:
+`constinit` this can't happen by accident.
 
+In `tasks.h` every task has two variables.  `inline` makes it possible to write them directly
+into the class, see [inline variables](headers.md#inline-variables):
+
+<!-- snippet: src/tasks.h cpp_state -->
 ```C++
-static constinit clock_t start = 0;
+template <typename Slot, Tick clock_t>
+struct _State {
+  // One size bigger.  Otherwise the clock might wrap around before somebody
+  // notices that the pause is over.
+  typedef std::conditional_t<sizeof(clock_t) == 1, uint16_t,
+          std::conditional_t<sizeof(clock_t) == 2, uint32_t, clock_t>> wide_t;
+  static inline constinit wide_t start = 0;
+  static inline constinit clock_t pause = 0;
+};
 ```
+<!-- end snippet -->
+
+`std::conditional_t<condition, A, B>` is either the type `A` or the type `B`.  It is the
+`if constexpr` for types.
 
 
 ## if constexpr
@@ -182,11 +197,13 @@ template <Tick T>
     bool overflow_pending;
     ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
       __builtin_memcpy(bytes.overflows, _overflows, sizeof(T) - 1);
-      bytes.counter = TCNT0;
       // The timer might have overflowed, but the irq handler couldn't run
-      // yet, because irqs are disabled.  If the counter is still 255 it
+      // yet, because irqs are disabled.
+      overflow_pending = TIFR0 & _BV(TOV0);
+      bytes.counter = TCNT0;
+      // Or it has overflowed since the last line.  If the counter is 255 it
       // overflowed after we have read the counter.
-      overflow_pending = (TIFR0 & _BV(TOV0)) && bytes.counter != 0xFF;
+      if ((TIFR0 & _BV(TOV0)) && bytes.counter != 0xFF) overflow_pending = true;
     }
     const T units = std::bit_cast<T>(bytes);
     return overflow_pending ? units + 256 : units;
@@ -217,13 +234,13 @@ program doesn't compile:
 
 <!-- snippet: doc/code/src/cpp20_examples.cpp ex_static_assert -->
 ```C++
-static_assert(clock::ms_to_units<1000>() == 125'000);  // 8 MHz / 64
+static_assert(clock::ms_to_units<1000>() == F_CPU / 64);
 static_assert(clock::duration_passed<uint8_t>(250, 4, 9));  // 250 → 4 are 10 units
 ```
 <!-- end snippet -->
 
-(`125'000` is the same as `125000`.  The `'` is ignored and allowed since
-C++14.)
+(One unit are 64 cycles.  Long numbers may be written as `125'000`.  The `'` is ignored and
+allowed since C++14.)
 
 `static_assert` is the best place for a readable error message.  That's why
 the library still uses it, although [concepts](templates.md#concepts) could
@@ -233,3 +250,48 @@ often do the same check.  Only `static_assert` can explain what to do:
 error: static assertion failed: A task must be a function `void f(T)` or `T f(T)`,
 where T is uint8_t, uint16_t, uint32_t or uint64_t.
 ```
+
+
+## Errors without static_assert
+
+`static_assert` needs a constant, and the arguments of a normal function never are, even if
+everybody can see that they are:
+
+```C++
+uint8_t start = Clock;
+while (!duration_passed(start, ms_to_units<5>()));  // 625 at 8 MHz: never true
+```
+
+There are two extensions of gcc for this case.  `__builtin_constant_p(x)` is true if the
+optimizer knows the value of `x`.  And a function with the attribute `gnu::error` must not be
+called: if the call still exists after the optimization, compiling fails with this text.
+
+<!-- snippet: src/clock.h cpp_too_long -->
+```C++
+/// @brief Never defined.  The compiler prints the text if it isn't able to remove
+/// the call.
+[[gnu::error("this duration is too long for the type of previous_clock: "
+             "use uint16_t, uint32_t or uint64_t")]]
+void _duration_is_too_long();
+```
+<!-- end snippet -->
+<!-- snippet: src/clock.h cpp_duration_passed -->
+```C++
+template <Tick T, typename U>
+[[gnu::always_inline]] constexpr bool duration_passed(T previous_clock, T current_clock, U duration) {
+  if (__builtin_constant_p(duration) && duration >= std::numeric_limits<T>::max()) {
+    _duration_is_too_long();
+  }
+  // The cast is necessary, because C++ calculates with int if T is uint8_t:
+  // 4 - 250 would be -246 instead of 10.
+  return static_cast<T>(current_clock - previous_clock) > duration;
+}
+```
+<!-- end snippet -->
+
+If the duration is short enough, or only known while the program is running, the optimizer
+removes the call, and nothing remains of the check.  This only works if the function is inlined,
+which is why it is `gnu::always_inline`.
+
+It isn't as good as `static_assert`:  it depends on the optimizer, and only finds mistakes
+in code which is really used.  Prefer template arguments, `consteval` and `static_assert`.

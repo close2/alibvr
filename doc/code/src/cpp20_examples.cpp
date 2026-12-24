@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 // Code for the documentation in cpp/
 #include <algorithm>
 #include <array>
@@ -16,7 +14,7 @@ using namespace alibvr;
 typedef PIN_C2 Led;
 
 // [ex_static_assert]
-static_assert(clock::ms_to_units<1000>() == 125'000);  // 8 MHz / 64
+static_assert(clock::ms_to_units<1000>() == F_CPU / 64);
 static_assert(clock::duration_passed<uint8_t>(250, 4, 9));  // 250 → 4 are 10 units
 // [ex_static_assert]
 
@@ -30,7 +28,7 @@ static_assert(std::chrono::duration_cast<Units>(100ms).count() ==
 // [ex_lambda_task]
 ALIBVR_TASK([](uint16_t) -> uint16_t {
   Led::toggle();
-  return clock::ms_to_units<300>();
+  return clock::ms_to_units<200>();
 });
 // [ex_lambda_task]
 

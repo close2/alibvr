@@ -57,7 +57,9 @@ namespace alibvr::internal {
 // [cpp_here]
 
 /**
- * @brief Linking fails if nothing defines the symbol `name`.
+ * @brief Linking fails if nothing defines the symbol `name` (a string).
+ *
+ * The name is the error message.  In quotes it may contain spaces.
  *
  * The reference is stored in a section which isn't copied to the avr.
  * ("R" = retain:  otherwise -Wl,--gc-sections would remove the check.)
@@ -65,6 +67,24 @@ namespace alibvr::internal {
 // [cpp_link_check]
 #define _ALIBVR_LINK_CHECK(name) \
   asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
-      ".word " #name "\n\t" \
+      ".word \"" name "\"\n\t" \
       ".popsection")
 // [cpp_link_check]
+
+/**
+ * @brief Defines the symbol for _ALIBVR_LINK_CHECK.  Doesn't generate any code.
+ *
+ * It might be defined several times:  the compiler may duplicate the code
+ * (.ifndef), or there is more than one object file (.weak).
+ **/
+// [cpp_link_check_ok]
+#define _ALIBVR_LINK_CHECK_OK(name) \
+  asm volatile(".ifndef \"" name "\"\n\t" \
+               ".weak \"" name "\"\n\t" \
+               ".set \"" name "\", 0\n\t" \
+               ".endif")
+// [cpp_link_check_ok]
+
+/// @brief The file and the line of a registration, as error message.
+#define _ALIBVR_MUST_BE_ABOVE(line, name) \
+  "line " #line " of " __FILE_NAME__ " must be above " name

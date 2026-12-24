@@ -8,7 +8,9 @@
 #include "irqs.h"
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 
 /**
@@ -30,10 +32,6 @@
  * servos are enough, use timers.h: there the pins are switched by the hardware.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Servo related code is in this namespace.
@@ -99,9 +97,15 @@ namespace alibvr::servo {
       return result;
     }
 
+    /// @brief Until the irq handler has read the time.  In ticks.
+    static constexpr uint16_t normal_delay = to_ticks(10) + 100 / prescale;
+
     static void next_pulse() {
       uint8_t number = current;
       uint16_t now = OCR1A;
+      // The planned time is more precise than the counter.  But if irqs were disabled for too
+      // long, the next pulse would be too short, or its end would already be in the past.
+      if (uint16_t(TCNT1 - now) > normal_delay) now = TCNT1;
       if (number == count) {
         start = now;
         number = 0;
@@ -112,7 +116,9 @@ namespace alibvr::servo {
       while (number < count && ticks[number] == 0) number++;
       current = number;
       if (number == count) {
-        OCR1A = start + uint16_t(period);
+        // All pulses together might have needed too much time.
+        const uint16_t passed = TCNT1 - start;
+        OCR1A = passed < period - normal_delay ? start + uint16_t(period) : TCNT1 + normal_delay;
       } else {
         set_pin(number, true);
         OCR1A = now + ticks[number];
@@ -129,7 +135,7 @@ namespace alibvr::servo {
      **/
     static void init() {
       alibvr::irqs::_reserve_timer<1, alibvr::irqs::_TimerUser::Servos>();
-      PRR &= ~_BV(PRTIM1);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRTIM1));
       ((Pins::PORT = 0), ...);
       ((Pins::DDR = alibvr::ports::DataDirection::Output), ...);
       current = count;
@@ -194,5 +200,3 @@ namespace alibvr::servo {
  **/
 #define ALIBVR_SERVOS(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

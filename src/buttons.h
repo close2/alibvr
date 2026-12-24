@@ -6,6 +6,7 @@
 #include "ports.h"
 #include "tasks.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 
@@ -24,10 +25,6 @@
  * (port 0 is B, 1 is C and 2 is D).
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Button related code is in this namespace.
@@ -71,7 +68,7 @@ namespace alibvr::buttons {
   // [button_config]
 
   consteval uint16_t _samples(uint16_t ms) {
-    return ms <= sample_ms ? 1 : (ms + sample_ms - 1) / sample_ms;
+    return ms <= sample_ms ? 1 : (uint32_t(ms) + sample_ms - 1) / sample_ms;
   }
 
   /// @brief The reference is resolved by _mark_as_registered().
@@ -110,7 +107,8 @@ namespace alibvr::buttons {
 
     /// @brief Without on_click and on_long_press the duration isn't needed.
     static constexpr bool measures_duration = internal::is_set<config.on_click> || internal::is_set<config.on_long_press>;
-    typedef std::conditional_t<long_press < 255, uint8_t, uint16_t> duration_t;
+    /// @brief Counts up to long_press + repeat.
+    typedef std::conditional_t<long_press + repeat <= 255, uint8_t, uint16_t> duration_t;
 
     static inline constinit bool pressed = false;
     static inline constinit uint8_t changed_for = 0;
@@ -288,5 +286,3 @@ namespace alibvr::buttons {
  * of `typedef`s.
  **/
 #define ALIBVR_BUTTONS(...) ALIBVR_TASK(alibvr::buttons::_sample_all<__VA_ARGS__>)
-
-#pragma pop_macro("F_CPU")

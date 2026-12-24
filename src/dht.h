@@ -6,6 +6,7 @@
 
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -24,10 +25,6 @@
  * during the important part.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief DHT22 and DHT11 related code is in this namespace.
@@ -117,7 +114,8 @@ namespace alibvr::dht {
       if constexpr (config.internal_pull_up) Pin::PORT = 1;
 
       // The sensor answers after 20 - 200 us with 80 us low and 80 us high.
-      wait<5>();
+      // With a long cable the pull up needs some time until the line is high.
+      wait<15>();
       if (!wait_for<false, 250>() || !wait_for<true, 120>() || !wait_for<false, 120>()) return false;
 
       for (uint8_t i = 0; i < 40; i++) {
@@ -168,5 +166,3 @@ namespace alibvr::dht {
     }
   };
 }
-
-#pragma pop_macro("F_CPU")

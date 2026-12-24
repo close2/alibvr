@@ -43,7 +43,7 @@
  * T1      OC0B     5   D5   DIP_11 ┃   ┃ DIP_18   12   B4   MISO
  * AIN0    OC0A     6   D6   DIP_12 ┃   ┃ DIP_17   11   B3   MOSI   OC2A
  * AIN1             7   D7   DIP_13 ┃   ┃ DIP_16   10   B2   SS     OC1B
- * ICP1    CLK0     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A
+ * ICP1    CLKO     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A
  *                                  ┗━━━┛
  * ```
  **/
@@ -130,6 +130,14 @@ namespace alibvr::ports {
   }
   // [cpp_reg]
   
+  /// @brief The address of the same register, for the instructions `sbi` and `cbi`.
+  template <Port port, IOReg io>
+  consteval uint8_t _io_address() {
+    // PINB, DDRB, PORTB, PINC, DDRC,...
+    return 0x03 + 3 * static_cast<uint8_t>(port) +
+           (io == IOReg::PINx ? 0 : io == IOReg::DDRx ? 1 : 2);
+  }
+  
   
   /**
    * @brief One bit of a DDRx, PORTx or PINx register, which can be used as
@@ -157,18 +165,22 @@ namespace alibvr::ports {
       return static_cast<PullUp>(bool(*this));
     }
     
+    // [cpp_io_bit]
     const _IoBit& operator=(bool value) const {
-      auto& reg = _reg<port, io>();
       if constexpr (io == IOReg::PINx) {
         // Writing 1 to a PINx bit toggles the output, writing 0 does nothing.
         // Must not be |=, which would toggle all pins which are currently high.
-        if (value) reg = _BV(bit);
+        if (value) _reg<port, io>() = _BV(bit);
       } else {
-        if (value) reg |= _BV(bit);
-        else reg &= ~_BV(bit);
+        // `reg |= _BV(bit);` is the same instruction, but only with -Os, -O1,...
+        // Otherwise it consists of 3 instructions, and changes made by an irq handler
+        // in between would be lost.
+        if (value) asm volatile("sbi %0, %1" :: "I" (_io_address<port, io>()), "I" (bit));
+        else asm volatile("cbi %0, %1" :: "I" (_io_address<port, io>()), "I" (bit));
       }
       return *this;
     }
+    // [cpp_io_bit]
     
     const _IoBit& operator=(DataDirection value) const requires (io == IOReg::DDRx) {
       return *this = static_cast<bool>(value);
@@ -220,8 +232,8 @@ namespace alibvr::ports {
    * change the output!  You would need to switch to input first
    * (`DDR = DataDirection::Input;`).
    * 
-   * With optimizations setting one bit is a single instruction (`sbi` or
-   * `cbi`) and can't be interrupted.
+   * Setting one bit is a single instruction (`sbi` or `cbi`) and can't be
+   * interrupted.  An irq handler may therefore change other pins of the same port.
    **/
   template <Port p, int8_t b>
   struct Pin {
@@ -378,7 +390,7 @@ typedef PIN_DIP_9  PIN_TOSC1;
 typedef PIN_DIP_10 PIN_TOSC2;
 
 // System clock
-typedef PIN_DIP_14 PIN_CLK0;
+typedef PIN_DIP_14 PIN_CLKO; // Clock output
 
 // SPI
 typedef PIN_DIP_17 PIN_MOSI;

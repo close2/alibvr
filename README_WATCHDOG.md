@@ -54,6 +54,9 @@ After a restart by the watchdog it is _still running_, with a timeout of 16 ms. 
 program needs longer until the first `reset()`, the avr is restarted forever.  Including
 `watchdog.h` prevents this: the watchdog is turned off before `main`.
 
+`restart()` uses the watchdog as well: `reset_cause().watchdog` is also true afterwards.  If you
+have to know the difference, remember it in the [eeprom](README_EEPROM.md) before.
+
 `reset_cause()` is stored in the register `GPIOR2`.  Some boot loaders delete the
 information.
 
@@ -117,6 +120,8 @@ Only those irqs wake the avr:
 
 ## Rules
 
+* The fuse `WDTON` must not be programmed (it isn't in new chips).  Otherwise the watchdog can't
+  be turned off, and restarts the avr instead of waking it.
 * The system clock and all timers stand still.  Tasks are executed later than
   expected.
 * Call `flush()` of your [uart](README_UART.md) first.

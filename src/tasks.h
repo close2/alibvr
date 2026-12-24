@@ -48,7 +48,9 @@
  * @snippet{trimleft} task_examples.cpp one_sec_task
  * 
  * If the task is not executed in time (because other tasks take too long)
- * it is executed as soon as possible.
+ * it is executed as soon as possible.  This only works, if ALIBVR_EXEC_TASKS isn't
+ * blocked for longer than 0.26 s at 16 MHz (`uint8_t` tasks), or 4.8 hours (all
+ * others).
  * 
  * Tasks must be registered in your main .cpp file or in a header file which
  * is included by it.  How this works is explained in
@@ -100,28 +102,17 @@ namespace alibvr::tasks {
   
   /// @brief When the task was started and how long it wants to pause.
   /// Every Slot has its own variables.
+  // [cpp_state]
   template <typename Slot, Tick clock_t>
   struct _State {
-    static inline constinit clock_t start = 0;
+    // One size bigger.  Otherwise the clock might wrap around before somebody
+    // notices that the pause is over.
+    typedef std::conditional_t<sizeof(clock_t) == 1, uint16_t,
+            std::conditional_t<sizeof(clock_t) == 2, uint32_t, clock_t>> wide_t;
+    static inline constinit wide_t start = 0;
     static inline constinit clock_t pause = 0;
   };
-  
-  /**
-   * @brief Defines the symbol, which is needed by ALIBVR_TASK.
-   * 
-   * If a task isn't executed this function isn't called for its Slot, and
-   * linking fails.
-   **/
-  template <unsigned N, unsigned line>
-  [[gnu::always_inline]] inline void _mark_as_executed() {
-    // .ifndef, because the compiler may duplicate this code.
-    asm volatile(
-      ".ifndef ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0\n\t"
-      ".weak ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0\n\t"
-      ".set ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0, 0\n\t"
-      ".endif"
-      :: "n" (N), "n" (line));
-  }
+  // [cpp_state]
   
   /// @brief Executes one task if it is due.
   // [cpp_exec]
@@ -134,17 +125,18 @@ namespace alibvr::tasks {
                     "uint8_t, uint16_t, uint32_t or uint64_t.");
       typedef _TaskTypes<decltype(+task)> Types;
       typedef typename Types::clock_t clock_t;
-      _mark_as_executed<Slot::number, Slot::line>();
+      Slot::check_ok();
       
-      const clock_t now = alibvr::clock::now<clock_t>();
       if constexpr (Types::returns_pause) {
         typedef _State<Slot, clock_t> State;
-        if (static_cast<clock_t>(now - State::start) >= State::pause) {
+        typedef typename State::wide_t wide_t;
+        const wide_t now = alibvr::clock::now<wide_t>();
+        if (static_cast<wide_t>(now - State::start) >= State::pause) {
           State::start = now;
-          State::pause = task(now);
+          State::pause = task(static_cast<clock_t>(now));
         }
       } else {
-        task(now);
+        task(alibvr::clock::now<clock_t>());
       }
     }
   }
@@ -157,11 +149,11 @@ namespace alibvr::tasks {
     if constexpr (Slot::used) {
       typedef _TaskTypes<decltype(+Slot::task)> Types;
       if constexpr (Types::returns_pause) {
-        typedef typename Types::clock_t clock_t;
-        typedef _State<Slot, clock_t> State;
-        const clock_t elapsed = alibvr::clock::now<clock_t>() - State::start;
+        typedef _State<Slot, typename Types::clock_t> State;
+        typedef typename State::wide_t wide_t;
+        const wide_t elapsed = alibvr::clock::now<wide_t>() - State::start;
         if (elapsed >= State::pause) return 0;
-        const clock_t remaining = State::pause - elapsed;
+        const wide_t remaining = State::pause - elapsed;
         return remaining > 255 ? 255 : remaining;
       }
     }
@@ -176,6 +168,11 @@ namespace alibvr::tasks {
    * 
    * The overflow irq of `Timer0` wakes the avr regularly.  The second
    * compare unit of `Timer0` (OCR0B) is used if a task is due earlier.
+   * 
+   * If the adc is turned on, entering the sleep mode starts a conversion (chapter
+   * "Idle Mode" of the datasheet).  The task of the adc would get results nobody
+   * has asked for, and wake the avr again.  Therefore we only sleep if the adc is
+   * turned off, or already busy.
    **/
   template <typename... Slots>
   inline void _sleep() {
@@ -201,7 +198,8 @@ namespace alibvr::tasks {
     
     // Has the time already passed while we have been calculating?
     const bool is_due = static_cast<uint8_t>(TCNT0 - before) >= units;
-    if (!is_due && !alibvr::irqs::_has_occurred()) {
+    const bool would_start_adc = (ADCSRA & (_BV(ADEN) | _BV(ADSC))) == _BV(ADEN);
+    if (!is_due && !would_start_adc && !alibvr::irqs::_has_occurred()) {
       SMCR = _BV(SE);  // Mode idle: only the cpu is stopped.
       // The instruction after sei() is always executed before any irq.  An
       // irq can therefore not sneak in between and be missed.
@@ -244,14 +242,15 @@ namespace alibvr::tasks {
 #define _ALIBVR_TASK(...) _ALIBVR_TASK_SLOT(__VA_ARGS__)
 
 #define _ALIBVR_TASK_SLOT(n, l, ...) \
-  _ALIBVR_LINK_CHECK(ALIBVR_TASK_in_line_##l##_must_be_above_ALIBVR_EXEC_TASKS__number_##n); \
+  _ALIBVR_LINK_CHECK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_EXEC_TASKS()")); \
   template <> \
   struct alibvr::tasks::_Slot<alibvr::internal::here, n> { \
     static constexpr bool used = true; \
     static constexpr bool sleep_if_idle = false; \
-    static constexpr unsigned number = n; \
-    static constexpr unsigned line = l; \
     static constexpr auto task = __VA_ARGS__; \
+    [[gnu::always_inline]] static inline void check_ok() { \
+      _ALIBVR_LINK_CHECK_OK(_ALIBVR_MUST_BE_ABOVE(l, "ALIBVR_EXEC_TASKS()")); \
+    } \
   }
 // [cpp_alibvr_task]
 
@@ -270,6 +269,9 @@ namespace alibvr::tasks {
  *   to irqs.  (See the description of this file.)
  * - The avr is never asleep for longer than one `Timer0` overflow: 256
  *   units (2ms at 8MHz).
+ * - The avr doesn't sleep while the adc is turned on, but idle:  entering the sleep
+ *   mode would start a conversion.  Call `turn_off()` of your Adc after the last
+ *   conversion.
  * - Your own `ISR(...)`s wake the avr too, but if one of them occurs
  *   exactly between the last void task and going to sleep, the void
  *   tasks are only executed after the next irq.  This can't happen with
@@ -299,7 +301,7 @@ namespace alibvr::tasks {
  * 
  * Tasks which are registered after this line, or in another .cpp file,
  * can't be executed.  In this case linking fails with:
- * `undefined reference to ALIBVR_TASK_in_line_..._must_be_above_...`
+ * `undefined reference to line ... of ... must be above ALIBVR_EXEC_TASKS()`
  * 
  * This has to be a macro, because `__COUNTER__` must be evaluated here.
  **/

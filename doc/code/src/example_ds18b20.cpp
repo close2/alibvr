@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "decimal.h"
 #include "ds18b20.h"
 #include "tasks.h"
@@ -13,6 +11,7 @@ typedef ds18b20::Sensors<Bus> Sensor;
 typedef uart::Uart<{}> Serial;
 
 uint32_t measure(uint32_t) {
+  if (!Sensor::is_finished()) return clock::ms_to_units<10>();
   // The result of the measurement which was started last time
   if (const auto temperature = Sensor::read()) {
     Serial::print(text::decimal<1>(temperature->tenths()), " C\r\n");

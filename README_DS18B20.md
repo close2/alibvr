@@ -11,6 +11,7 @@ typedef ds18b20::Sensors<Bus> Sensor;
 typedef uart::Uart<{}> Serial;
 
 uint32_t measure(uint32_t) {
+  if (!Sensor::is_finished()) return clock::ms_to_units<10>();
   // The result of the measurement which was started last time
   if (const auto temperature = Sensor::read()) {
     Serial::print(text::decimal<1>(temperature->tenths()), " C\r\n");
@@ -38,7 +39,8 @@ possible, and more than one sensor can be connected to the same pin.
 A measurement needs up to 750 ms.  Your program doesn't have to wait:
 
 * `start()` starts a measurement.
-* `is_finished()` compares the time with the [system clock](README_CLOCK.md).
+* `is_finished()` compares the time with the [system clock](README_CLOCK.md).  A task which
+  returns `measurement_units` is started again after the measurement has finished.
 * `read()` returns a `std::optional`: either the temperature, or nothing.
 
 There is no temperature if the measurement hasn't finished, if there is no sensor, or if

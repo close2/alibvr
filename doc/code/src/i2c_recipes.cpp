@@ -1,17 +1,15 @@
 // Also tested by test/sim/i2c_recipes.cpp
-#ifndef F_CPU
-#  define F_CPU 8000000
-#endif
-
 #include "text.h"
 #include "twi.h"
 
+#include <algorithm>
 #include <util/delay.h>
 
 // [recipe_bus]
 using namespace alibvr;
 
-typedef twi::Master<{.frequency = F_CPU / 80}> Bus;  // 100 kHz at 8 MHz
+// The PCF8574 doesn't allow more than 100 kHz.  With 1 MHz the avr isn't fast enough.
+typedef twi::Master<{.frequency = std::min<uint32_t>(100000, F_CPU / 16)}> Bus;
 // [recipe_bus]
 
 // [recipe_pcf8574]

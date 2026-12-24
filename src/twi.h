@@ -7,7 +7,9 @@
 #include "irqs.h"
 #include "ports.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 #include <array>
 #include <optional>
@@ -27,10 +29,6 @@
  * Bus with more than one master aren't supported.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief TWI / I2C related code is in this namespace.
@@ -90,7 +88,7 @@ namespace alibvr::twi {
    * @brief The avr is the master of the bus.  Has only static functions.
    *
    * Addresses always have 7 bits.  (Some datasheets include the read / write
-   * bit: 0xA0 is the address 0x50.)
+   * bit: 0xA0 is the address 0x50.)  For higher values the result is NoDevice.
    *
    * @tparam config The settings.  See Config.
    **/
@@ -99,7 +97,8 @@ namespace alibvr::twi {
     static constexpr _BitRate bit_rate = _bit_rate(config.frequency);
     static_assert(bit_rate.is_possible,
                   "This frequency isn't possible.  The highest one is F_CPU / 16.");
-    static_assert(config.timeout_us > 0);
+    static_assert(config.timeout_us * uint64_t(config.frequency) >= 18000000,
+                  "timeout_us is too short.  One byte needs 9 / frequency, and devices may be slow.");
 
     // The values of TWSR
     static constexpr uint8_t started = 0x08;
@@ -175,7 +174,7 @@ namespace alibvr::twi {
 
   public:
     static void init() {
-      PRR &= ~_BV(PRTWI);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRTWI));
       using alibvr::ports::PullUp;
       const PullUp pull_up = config.internal_pull_up ? PullUp::On : PullUp::Off;
       PIN_SDA::setToInput(pull_up);
@@ -187,23 +186,26 @@ namespace alibvr::twi {
 
     static void turn_off() {
       TWCR = 0;
-      PRR |= _BV(PRTWI);
+      alibvr::internal::turn_off_power(_BV(PRTWI));
     }
 
     /// @brief Sends bytes to a device.
     static Result write(uint8_t address, std::span<const uint8_t> bytes) {
+      if (address > 0x7F) return Result::NoDevice;
       return stop(send(address, bytes));
     }
 
     /// @brief Receives bytes from a device.  There must be at least one, because
     /// the device already starts to send the first one.
     static Result read(uint8_t address, std::span<uint8_t> bytes) {
+      if (address > 0x7F) return Result::NoDevice;
       return stop(receive(address, bytes));
     }
 
     /// @brief Sends and then receives bytes, without giving up the bus in
     /// between.  This is how registers are read.
     static Result write_read(uint8_t address, std::span<const uint8_t> tx, std::span<uint8_t> rx) {
+      if (address > 0x7F) return Result::NoDevice;
       Result result = send(address, tx);
       if (result == Result::Ok) result = receive(address, rx);
       return stop(result);
@@ -341,7 +343,7 @@ namespace alibvr::twi {
   public:
     /// @brief Enables global irqs, unless `ALIBVR_NO_GLOBAL_IRQ` is defined.
     static void init() {
-      PRR &= ~_BV(PRTWI);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRTWI));
       using alibvr::ports::PullUp;
       const PullUp pull_up = config.internal_pull_up ? PullUp::On : PullUp::Off;
       PIN_SDA::setToInput(pull_up);
@@ -405,5 +407,3 @@ namespace alibvr::twi {
  **/
 #define ALIBVR_TWI_SLAVE(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

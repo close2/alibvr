@@ -9,7 +9,9 @@
 #include "ports.h"
 #include "internal/clock_select.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 #include <optional>
 
@@ -30,10 +32,6 @@
  * InputCapture::us_to_units().
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Input capture related code is in this namespace.
@@ -171,8 +169,8 @@ namespace alibvr::input_capture {
       if (TIFR1 & _BV(TOV1)) {
         TIFR1 = _BV(TOV1);
         on_overflow();
-        // A big value was stored before the overflow.
-        if (value & 0x8000) return on_edge(uint32_t(uint16_t(overflows - 1)) << 16 | value);
+        // The timer has already passed this value again?  Then it was stored before the overflow.
+        if (value > TCNT1) return on_edge(uint32_t(uint16_t(overflows - 1)) << 16 | value);
       }
       on_edge(uint32_t(overflows) << 16 | value);
     }
@@ -220,9 +218,12 @@ namespace alibvr::input_capture {
 
     /// @brief The current time.  Irqs must be disabled.
     static uint32_t current() {
-      const uint16_t counter = TCNT1;
+      uint16_t counter = TCNT1;
       uint16_t high = overflows;
-      if ((TIFR1 & _BV(TOV1)) && !(counter & 0x8000)) high++;
+      if (TIFR1 & _BV(TOV1)) {
+        counter = TCNT1;  // The first value might be from before the overflow.
+        high++;
+      }
       return uint32_t(high) << 16 | counter;
     }
 
@@ -234,7 +235,7 @@ namespace alibvr::input_capture {
      **/
     static void init() {
       alibvr::irqs::_reserve_timer<1, alibvr::irqs::_TimerUser::InputCapture>();
-      PRR &= ~_BV(PRTIM1);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRTIM1));
       PIN_ICP1::setToInput(config.pull_up);
       TIMSK1 = 0;
       TCCR1A = 0;
@@ -325,5 +326,3 @@ namespace alibvr::input_capture {
  **/
 #define ALIBVR_INPUT_CAPTURE(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

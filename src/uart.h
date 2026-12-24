@@ -10,7 +10,9 @@
 #include "ports.h"
 #include "text.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
+#include "internal/power_reduction.h"
 
 #include <optional>
 
@@ -32,10 +34,6 @@
  * `ALIBVR_IRQS();` must be added after your main.  Otherwise linking fails.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Uart related code is in this namespace.
@@ -86,6 +84,10 @@ namespace alibvr::uart {
 
     /// @brief Compiling fails if the baud rate isn't possible with this
     /// precision (in 1/1000).
+    ///
+    /// Both sides together may only differ by 3 - 4%.  The datasheet recommends that each side
+    /// is better than 1.5 - 2%.  The default is higher, because it is common to use 115200 with
+    /// 16 MHz (2.1%).  This works if the other side is precise.
     uint16_t max_baud_error = 25;
   };
   // [uart_config]
@@ -125,7 +127,7 @@ namespace alibvr::uart {
                   "data_bits must be 5 - 8, stop_bits 1 or 2.");
     static constexpr _BaudRate baud_rate = _baud_rate(config.baud);
     static_assert(baud_rate.error <= config.max_baud_error,
-                  "This baud rate isn't possible with this F_CPU.  Choose a lower one, "
+                  "This baud rate isn't possible with this F_CPU.  Choose another one, "
                   "or increase max_baud_error.");
 
     static constexpr bool has_source = internal::is_set<config.tx_source>;
@@ -223,19 +225,20 @@ namespace alibvr::uart {
      * @brief Starts the receiver and the transmitter.
      *
      * The internal pull up of RXD is enabled, so that nothing is received if it
-     * isn't connected.
+     * isn't connected.  The one of TXD is only active after turn_off().
      *
      * If irqs are needed global irqs are enabled, unless
      * `ALIBVR_NO_GLOBAL_IRQ` is defined.
      **/
     static void init() {
-      PRR &= ~_BV(PRUSART0);  // disable Power Reduction
+      alibvr::internal::turn_on_power(_BV(PRUSART0));
       UBRR0 = baud_rate.ubrr;
       UCSR0A = baud_rate.double_speed ? _BV(U2X0) : 0;
       UCSR0C = static_cast<uint8_t>(config.parity) << UPM00 |
                (config.stop_bits - 1) << USBS0 |
                (config.data_bits - 5) << UCSZ00;
       PIN_RXD::PORT = alibvr::ports::PullUp::On;
+      PIN_TXD::PORT = alibvr::ports::PullUp::On;
       UCSR0B = _BV(RXEN0) | _BV(TXEN0) | (rx_irq ? _BV(RXCIE0) : 0) |
                (has_active_task ? _BV(TXCIE0) : 0);
 
@@ -252,7 +255,7 @@ namespace alibvr::uart {
       flush();
       UCSR0B = 0;
       has_sent = false;
-      PRR |= _BV(PRUSART0);
+      alibvr::internal::turn_off_power(_BV(PRUSART0));
     }
 
     /// @brief Can write() store a byte without waiting?
@@ -383,5 +386,3 @@ namespace alibvr::uart {
 #define ALIBVR_UART(...) \
   static_assert(__VA_ARGS__::needs_irq, "Without buffers and rx_task there is nothing to register."); \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

@@ -42,6 +42,8 @@ namespace alibvr::power {
   /**
    * @brief Sleeps until is_finished returns true.  It is tested after every irq.
    *
+   * If the adc is just busy, its conversion is lost.
+   *
    * is_finished is called with disabled irqs.  An irq can't be missed, even if it
    * occurs just before the avr goes to sleep.  Global irqs are enabled
    * afterwards.
@@ -61,7 +63,9 @@ namespace alibvr::power {
       sleep_cpu();
       sleep_disable();
     }
-    ADCSRA = adc;
+    // Writing 1 to ADIF would delete a result which hasn't been handled yet, and
+    // writing 1 to ADSC would start another conversion.
+    ADCSRA = adc & ~(_BV(ADIF) | _BV(ADSC));
     sei();
   }
 
@@ -71,6 +75,9 @@ namespace alibvr::power {
    * Uses the watchdog.  If it is enabled, its settings are restored afterwards.
    *
    * The system clock stands still.  Tasks are executed later than expected.
+   *
+   * Doesn't work if the fuse WDTON is programmed:  the watchdog then always restarts the
+   * avr.
    *
    * @param timeout The duration.  The precision is about 10%.
    **/

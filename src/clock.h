@@ -8,6 +8,7 @@
 #include "irqs.h"
 #include "internal/clock_prescale.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 
@@ -30,26 +31,29 @@
  * Instead of (both examples in pseudocode):
  * 
  * ```
- * uint8_t clock1 = Clock;
+ * uint16_t clock1 = Clock;
  * // do something
- * uint8_t duration = Clock - clock1;
+ * uint16_t duration = uint16_t(Clock) - clock1;
  * if (units_to_ms(duration) > 5) // work took more than 5 ms
- * 
  * ```
  * 
  * write
  * 
  * ```
- * uint8_t clock1 = Clock;
+ * uint16_t clock1 = Clock;
  * // do something
- * uint8_t duration = Clock - clock1;
+ * uint16_t duration = uint16_t(Clock) - clock1;
  * if (duration > ms_to_units<5>()) // work took more than 5 ms
  * ```
+ * 
+ * The type of the variables must be big enough for the duration.  See the table
+ * of now().
  * 
  * _Global irqs are enabled unless the macro:
  * `ALIBVR_CLOCK_NO_GLOBAL_IRQ` or `ALIBVR_NO_GLOBAL_IRQ` is
  * defined!_  By including this header directly or indirectly global
  * irqs are enabled because of a constructor function in this file!
+ * The macro must be defined for all files: `-DALIBVR_NO_GLOBAL_IRQ`.
  * 
  * The clock is incremented inside the `Timer0` overflow irq handler.
  * To activate the registered irq handler add `ALIBVR_IRQS();`
@@ -57,10 +61,6 @@
  **/
 
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 
 /**
@@ -120,12 +120,12 @@ namespace alibvr::clock {
    * 
    * Assuming a prescale of 1/64 the returned value overflows every:
    * 
-   * |          | 1MHz             | 8MHz            |
-   * | -------- | ---------------- | --------------- |
-   * | uint8_t  | 16'384µs         | 2'048µs         |
-   * | uint16_t | 4'194'304µs      | 524'288µs       |
-   * | uint32_t | 76 hours         | 9.5 hours       |
-   * | uint64_t | 37'410'690 years | 4'654'596 years |
+   * |          | 1MHz             | 8MHz            | 16MHz           |
+   * | -------- | ---------------- | --------------- | --------------- |
+   * | uint8_t  | 16'384µs         | 2'048µs         | 1'024µs         |
+   * | uint16_t | 4'194'304µs      | 524'288µs       | 262'144µs       |
+   * | uint32_t | 76 hours         | 9.5 hours       | 4.8 hours       |
+   * | uint64_t | 37'410'690 years | 4'676'336 years | 2'338'168 years |
    * 
    * It is therefore not guaranteed that the returned value increases
    * when calling this function multiple times.
@@ -135,7 +135,8 @@ namespace alibvr::clock {
    * will give you a correct time difference (in "units").
    * 
    * Also works if irqs are disabled or inside irq handlers, as long as
-   * irqs aren't disabled for longer than one `Timer0` overflow.
+   * irqs aren't disabled for longer than 256 units.  (Otherwise an overflow is
+   * lost, and the clock is slow.)
    **/
   // [cpp_now]
   template <Tick T>
@@ -147,11 +148,13 @@ namespace alibvr::clock {
       bool overflow_pending;
       ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
         __builtin_memcpy(bytes.overflows, _overflows, sizeof(T) - 1);
-        bytes.counter = TCNT0;
         // The timer might have overflowed, but the irq handler couldn't run
-        // yet, because irqs are disabled.  If the counter is still 255 it
+        // yet, because irqs are disabled.
+        overflow_pending = TIFR0 & _BV(TOV0);
+        bytes.counter = TCNT0;
+        // Or it has overflowed since the last line.  If the counter is 255 it
         // overflowed after we have read the counter.
-        overflow_pending = (TIFR0 & _BV(TOV0)) && bytes.counter != 0xFF;
+        if ((TIFR0 & _BV(TOV0)) && bytes.counter != 0xFF) overflow_pending = true;
       }
       const T units = std::bit_cast<T>(bytes);
       return overflow_pending ? units + 256 : units;
@@ -200,7 +203,8 @@ namespace alibvr::clock {
   typedef alibvr::internal::clock_select::ClockSelect ClockSelect;
   
   /**
-   * @brief `value * numerator / denominator` calculated without overflow.
+   * @brief `value * numerator / denominator`.  Only the result must fit into
+   * 32 bits.
    * 
    * The fraction is reduced at compile time.  If possible the slow 64bit
    * division is avoided.
@@ -221,6 +225,22 @@ namespace alibvr::clock {
   }
   // [cpp_scale]
   
+  /// @brief The same for constants.  Verifies the result.
+  template <uint64_t numerator, uint64_t denominator, uint32_t value>
+  consteval uint32_t _scale_constant() {
+    static_assert(value * numerator / denominator <= std::numeric_limits<uint32_t>::max(),
+                  "This duration is too long.  The result doesn't fit into 32 bits.");
+    return _scale<numerator, denominator>(value);
+  }
+  
+  /// @brief A duration must not become 0 by accident.
+  template <uint64_t numerator, uint64_t denominator, uint32_t time>
+  consteval uint32_t _to_units() {
+    static_assert(time == 0 || time * numerator >= denominator,
+                  "This duration is shorter than one unit of the clock (64 cycles).");
+    return _scale_constant<numerator, denominator, time>();
+  }
+  
   /**
    * @brief Convert ms to "units".
    * 
@@ -229,7 +249,12 @@ namespace alibvr::clock {
    * time.
    * 
    * If the result doesn't fit into the type of your variable the compiler
-   * will warn you.
+   * will warn you:
+   * 
+   * `uint16_t pause = ms_to_units<1000>();` is too long for 8 MHz.
+   * 
+   * Compiling fails if the result doesn't fit into 32 bits, or if the duration is
+   * shorter than one unit.
    * 
    * @tparam time The time duration in ms, which should be converted.
    * @tparam prescale The prescale for `Timer0`.
@@ -237,7 +262,7 @@ namespace alibvr::clock {
   // [cpp_ms_to_units]
   template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
   consteval uint32_t ms_to_units() {
-    return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
+    return _to_units<F_CPU, 1000 * uint64_t(prescale), time>();
   }
   // [cpp_ms_to_units]
   
@@ -249,7 +274,7 @@ namespace alibvr::clock {
    **/
   template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
   consteval uint32_t us_to_units() {
-    return _scale<F_CPU, 1000000 * uint64_t(prescale)>(time);
+    return _to_units<F_CPU, 1000000 * uint64_t(prescale), time>();
   }
   
   /**
@@ -260,7 +285,7 @@ namespace alibvr::clock {
    **/
   template <uint32_t units, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
   consteval uint32_t units_to_ms() {
-    return _scale<1000 * uint64_t(prescale), F_CPU>(units);
+    return _scale_constant<1000 * uint64_t(prescale), F_CPU, units>();
   }
   
   /**
@@ -271,12 +296,14 @@ namespace alibvr::clock {
    **/
   template <uint32_t units, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
   consteval uint32_t units_to_us() {
-    return _scale<1000000 * uint64_t(prescale), F_CPU>(units);
+    return _scale_constant<1000000 * uint64_t(prescale), F_CPU, units>();
   }
   
 #define _ALIBVR_USE_TEMPLATE_VERSION \
   "If possible use the template version.  " \
   "This function probably bloats your code and might be very slow"
+  
+  // Those versions can't verify if the result fits into 32 bits.
   
   /**
    * @brief Convert ms to "units".
@@ -336,13 +363,24 @@ namespace alibvr::clock {
 #undef _ALIBVR_USE_TEMPLATE_VERSION
   
   
+  // [cpp_too_long]
+  /// @brief Never defined.  The compiler prints the text if it isn't able to remove
+  /// the call.
+  [[gnu::error("this duration is too long for the type of previous_clock: "
+               "use uint16_t, uint32_t or uint64_t")]]
+  void _duration_is_too_long();
+  // [cpp_too_long]
+  
   /**
    * @brief Calculate if the difference between previous_clock and
    *   current_clock is bigger than duration.
    * 
    * This function will return a correct result, even if Clock has
-   * wrapped around.  It is however up to the caller to make sure that
-   * the clock type T is big enough.
+   * wrapped around.  The clock type T must be big enough:  a `uint8_t` can never
+   * be bigger than 1000.  Compiling fails if duration is a constant, and too long.
+   * 
+   * Call it often enough:  after T has wrapped around completely, the function
+   * returns false again.
    * 
    * Unless you have multiple comparisons with different durations,
    * use the simpler duration_passed function, which only requires
@@ -357,28 +395,34 @@ namespace alibvr::clock {
    * @param duration The duration in "units" which should pass since
    *   previous_clock.  See ms_to_units and us_to_units.
    **/
+  // [cpp_duration_passed]
   template <Tick T, typename U>
-  constexpr bool duration_passed(T previous_clock, T current_clock, U duration) {
+  [[gnu::always_inline]] constexpr bool duration_passed(T previous_clock, T current_clock, U duration) {
+    if (__builtin_constant_p(duration) && duration >= std::numeric_limits<T>::max()) {
+      _duration_is_too_long();
+    }
     // The cast is necessary, because C++ calculates with int if T is uint8_t:
     // 4 - 250 would be -246 instead of 10.
     return static_cast<T>(current_clock - previous_clock) > duration;
   }
+  // [cpp_duration_passed]
   
   /**
    * @brief Calculate if duration has passed since previous_clock.
    * 
    * This function will return a correct result, even if Clock has
-   * wrapped around.  It is however up to the caller to make sure that
-   * the clock type T is big enough.
+   * wrapped around.  See duration_passed(T, T, U) for the type of
+   * previous_clock.
+   * 
+   * To wait: `uint16_t prev = Clock; while (!duration_passed(prev, duration));`
    * 
    * @param previous_clock The clock value (in "units") to which
-   *   duration is added.  It is ok if previous_clock is the current
-   *   Clock: `uint16_t prev = Clock; while (!duration_passed(prev, duration)) prev = Clock;`
+   *   duration is added.
    * @param duration The duration in "units" which should pass since
    *   previous_clock.  See ms_to_units and us_to_units.
    **/
   template <Tick T, typename U>
-  inline bool duration_passed(T previous_clock, U duration) {
+  [[gnu::always_inline]] inline bool duration_passed(T previous_clock, U duration) {
     return duration_passed(previous_clock, now<T>(), duration);
   }
   
@@ -394,17 +438,12 @@ namespace alibvr::clock {
    * The maximum values uint8_t, uint16_t, uint32_t and uint64_t can
    * represent are:
    * 
-   * At 1 MHz:
-   * * uint8_t: 16.384 ms
-   * * uint16_t: 4.194304 s
-   * * uint32_t: ~76 hours
-   * * uint64_t: ~37'410'690 years
-   * 
-   * At 8 MHz:
-   * * uint8_t: 2.048 ms
-   * * uint16_t: 0.524288 s
-   * * uint32_t: ~9.5 hours
-   * * uint64_t: ~4'654'596 years
+   * |          | 1MHz             | 8MHz            | 16MHz           |
+   * | -------- | ---------------- | --------------- | --------------- |
+   * | uint8_t  | 16.384 ms        | 2.048 ms        | 1.024 ms        |
+   * | uint16_t | 4.19 s           | 0.52 s          | 0.26 s          |
+   * | uint32_t | 76 hours         | 9.5 hours       | 4.8 hours       |
+   * | uint64_t | 37'410'690 years | 4'676'336 years | 2'338'168 years |
    * 
    * The previous_clock is necessary because all clock operations
    * assume that the system clock may wrap.
@@ -466,8 +505,12 @@ namespace alibvr::clock {
    * E.g. if T is uint8_t the current system clock minus 128 is used
    * as previous clock.
    * 
-   * The type of target_clock must be big enough.  See
-   * clock_reached(T clock, T previous_clock, T target_clock) for details.
+   * The type of target_clock must be big enough:  the target must be closer than
+   * _half_ of the durations listed at
+   * clock_reached(T clock, T previous_clock, T target_clock).
+   * 
+   * The compiler can't verify this:  `now<uint16_t>() + ms_to_units<1000>()` is
+   * wrong for 8 MHz, but there is no warning.  Use `uint32_t` if in doubt.
    * 
    * @tparam T The type size used for clock comparisons.
    * @param target_clock The target system clock value.
@@ -479,5 +522,3 @@ namespace alibvr::clock {
     return clock_reached(current, previous, target_clock);
   }
 }
-
-#pragma pop_macro("F_CPU")

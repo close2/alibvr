@@ -164,7 +164,8 @@ In mode `FastPwm` the pin is on for `value + 1` ticks: `set(0)` still creates a
 very short pulse.  To turn an led really off use `MyTimer::A::disconnect()`, which
 gives the pin back to `PORT`, and later `MyTimer::A::connect()`.
 
-`us_to_ticks` converts a time to a value for `set`.  This controls two servos:
+`us_to_ticks` converts a time to a value for `set`.  (It also knows that the phase correct modes
+count up and down, and only need half of it.)  This controls two servos:
 
 <!-- snippet: doc/code/src/timer_examples.cpp timer_servo -->
 ```C++
@@ -223,16 +224,16 @@ void flash();  // The timer needs the function, and the function the timer.
 typedef timers::Timer<0, {.task_a = flash}> Mini;
 ALIBVR_TIMER(Mini);
 
-// 200 us on, 1800 us off
+// 200 us on, 800 us off
 void flash() {
   const bool on = !PIN_C1::PORT;
   PIN_C1::PORT = on;
-  Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks<200>() : Mini::us_to_ticks<1800>()));
+  Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks<200>() : Mini::us_to_ticks<800>()));
 }
 ```
 <!-- end snippet -->
 
-The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used by
+The longest pause is 255 ticks: 1 ms at 16 MHz, 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used by
 `ALIBVR_SLEEP_IF_IDLE`.
 
 
@@ -248,5 +249,6 @@ The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used b
 
 The simulator tests check the registers of all modes against the
 datasheet, and the frequency of tasks.  The pulses of the servo example were
-measured in the simulator as well (1501 µs every 20 ms).  Nothing has been tested
+measured in the simulator as well.  It doesn't support the phase correct modes, only their
+registers were tested.  Nothing has been tested
 on a real avr yet.

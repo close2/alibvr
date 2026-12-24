@@ -10,6 +10,7 @@
 #include "ports.h"
 #include "timers.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 #include <optional>
@@ -34,10 +35,6 @@
  * modules change the length of the pulses.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Infrared related code is in this namespace.
@@ -342,5 +339,3 @@ namespace alibvr::infrared {
  **/
 #define ALIBVR_INFRARED(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

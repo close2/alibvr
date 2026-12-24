@@ -64,18 +64,23 @@ namespace alibvr::eeprom {
     }
     static_assert(detects_empty_eeprom(), "Bad luck.  Please use another version.");
 
+    static Bytes read_bytes() {
+      Bytes bytes;
+      eeprom_read_block(bytes.data(), pointer(0), sizeof(T));
+      return bytes;
+    }
+
     static uint8_t* pointer(uint16_t offset) { return reinterpret_cast<uint8_t*>(address + offset); }
 
   public:
     static constexpr uint16_t address = address_;
     /// @brief The first address, which isn't used by this variable.
     static constexpr uint16_t end = address + sizeof(T) + 2;
-    static_assert(end <= E2END + 1, "The eeprom only has 1024 bytes.");
+    static_assert(uint32_t(address) + sizeof(T) + 2 <= E2END + 1, "The eeprom only has 1024 bytes.");
 
     /// @brief Returns nothing if there isn't a valid value.
     [[nodiscard]] static std::optional<T> load() {
-      Bytes bytes;
-      eeprom_read_block(bytes.data(), pointer(0), sizeof(T));
+      const Bytes bytes = read_bytes();
       const uint16_t expected = eeprom_read_word(reinterpret_cast<uint16_t*>(pointer(sizeof(T))));
       if (checksum(bytes) != expected) return {};
       return std::bit_cast<T>(bytes);
@@ -95,8 +100,7 @@ namespace alibvr::eeprom {
 
     /// @brief load() will return nothing.
     static void erase() {
-      eeprom_update_word(reinterpret_cast<uint16_t*>(pointer(sizeof(T))),
-                         ~eeprom_read_word(reinterpret_cast<uint16_t*>(pointer(sizeof(T)))));
+      eeprom_update_word(reinterpret_cast<uint16_t*>(pointer(sizeof(T))), ~checksum(read_bytes()));
     }
   };
 }

@@ -10,6 +10,7 @@
 #include "ports.h"
 #include "timers.h"
 #include "internal/config.h"
+#include "internal/f_cpu.h"
 #include "internal/meta.h"
 
 
@@ -33,10 +34,6 @@
  * Steps are only possible at a tick:  the time between two steps varies by one tick.
  **/
 
-#pragma push_macro("F_CPU")
-#ifndef F_CPU
-#  include "internal/default_f_cpu.h"
-#endif
 
 /**
  * @brief Stepper motor related code is in this namespace.
@@ -191,7 +188,10 @@ namespace alibvr::stepper {
       if (change == 0 || change * period >= 0x10000) return {};
       count = max / change;  // might be higher, because change was rounded down
       const uint64_t brake = change * period * (count * (count - 1) / 2);
-      return {uint16_t(period), uint16_t(change), uint16_t(count * change), brake >> 16 < 0x7FFF};
+      // The motor only looks at the target once per period.  Until then it continues, and might
+      // even become faster.
+      const uint64_t distance = brake + 2 * count * change * period + change * period;
+      return {uint16_t(period), uint16_t(change), uint16_t(count * change), distance >> 16 < 0x7FFF};
     }
     return {};
   }
@@ -327,6 +327,12 @@ namespace alibvr::stepper {
       set_power(release_after_ms == 0);
     }
 
+    /// @brief Used by Motors.
+    static void _turn_off() {
+      emergency_stop();
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) set_power(false);
+    }
+
     /// @brief Starts to move to this position.  Doesn't wait.
     ///
     /// It is possible to change the position while the motor is moving.
@@ -435,6 +441,13 @@ namespace alibvr::stepper {
       Timer::_init();
     }
 
+    /// @brief Stops the timer, and turns the motors off.  They stop immediately.  Call init()
+    /// to continue.
+    static void turn_off() {
+      Timer::stop();
+      (All::_turn_off(), ...);
+    }
+
     /// @brief Is at least one motor moving?
     [[nodiscard]] static bool is_moving() { return (All::is_moving() || ...); }
 
@@ -455,5 +468,3 @@ namespace alibvr::stepper {
  **/
 #define ALIBVR_STEPPER(...) \
   _ALIBVR_IRQ_TASK(__COUNTER__, __LINE__, __VA_ARGS__::irqs, __VA_ARGS__::handle)
-
-#pragma pop_macro("F_CPU")

@@ -1,5 +1,3 @@
-#define F_CPU 8000000
-
 #include "pin_irqs.h"
 #include "power.h"
 #include "uart.h"

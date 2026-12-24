@@ -66,7 +66,10 @@ struct Config {
 <!-- end snippet -->
 
 
-All 6 pins must be set.
+All 6 pins must be set.  Irq handlers may use other pins of the same ports.
+
+Some displays with 16 x 1 characters internally have two rows with 8: use `.columns = 8,
+.rows = 2`, and `move_to(0, 1)` for the right half.
 
 
 If your display has a small board with only 4 pins (I2C) on its back, use this
@@ -103,7 +106,7 @@ void show_temperature(int8_t celsius) {
 ```
 <!-- end snippet -->
 
-All functions wait until the display is ready: about 50 µs for every character, 2 ms
+All functions wait until the display is ready: about 60 µs for every character, 2.5 ms
 for `clear()`, and 60 ms for `init()`.  To avoid flickering, overwrite text instead of
 using `clear()`.
 
