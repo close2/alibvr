@@ -1,7 +1,4 @@
 var searchData=
 [
-  ['deprecated_20list_0',['Deprecated List',['../deprecated.html',1,'']]],
-  ['digital_20conversion_1',['Analog to digital conversion',['../md_README__ADC.html',1,'']]],
-  ['down_2',['Watchdog and power down',['../md_README__WATCHDOG.html',1,'']]],
-  ['during_20compile_20time_3',['Calculating during compile time',['../md_cpp_2compile__time.html',1,'']]]
+  ['7_20segment_20displays_20and_20led_20matrices_0',['MAX7219: 7-segment displays and led matrices',['../md_README__MAX7219.html',1,'']]]
 ];

@@ -1,4 +1,6 @@
 var searchData=
 [
-  ['mode_0',['mode',['../namespacealibvr_1_1adc.html#ad280fa5b2d9f3ee860e013cd1c20ec4c',1,'alibvr::adc::Mode'],['../namespacealibvr_1_1timers.html#a9df8711679348a0f8ac6efe4af18a6c2',1,'alibvr::timers::Mode']]]
+  ['ioreg_0',['IOReg',['../namespacealibvr_1_1ports.html#af054f3bb9a31f2a646970e2d459e9300',1,'alibvr::ports']]],
+  ['irq_1',['Irq',['../namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c',1,'alibvr::irqs']]],
+  ['irqs_2',['Irqs',['../namespacealibvr_1_1ws2812.html#aaf3a4cf9c142209706ddd9ec9f66d4a1',1,'alibvr::ws2812']]]
 ];

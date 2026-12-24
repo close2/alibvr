@@ -1,7 +1,4 @@
 var searchData=
 [
-  ['pin_5firqs_2eh_0',['pin_irqs.h',['../pin__irqs_8h.html',1,'']]],
-  ['ports_2eh_1',['ports.h',['../ports_8h.html',1,'']]],
-  ['power_2eh_2',['power.h',['../power_8h.html',1,'']]],
-  ['pulse_5fuart_2eh_3',['pulse_uart.h',['../pulse__uart_8h.html',1,'']]]
+  ['lcd_2eh_0',['lcd.h',['../lcd_8h.html',1,'']]]
 ];

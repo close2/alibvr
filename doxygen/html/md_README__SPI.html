@@ -130,7 +130,7 @@ $(document).ready(function(){initNavTree('md_README__SPI.html',''); initResizabl
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">any   </td><td class="markdownTableBodyNone">your choice   </td><td class="markdownTableBodyNone">CS, SS, CE,... of one device   </td></tr>
 </table>
-<h1><a class="anchor" id="settings-6"></a>
+<h1><a class="anchor" id="settings-14"></a>
 Settings</h1>
 <p>Every device has its own settings. They are applied when it is selected:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -161,7 +161,7 @@ Transferring bytes</h1>
 <div class="line">  flash.read(destination);</div>
 <div class="line">}</div>
 </div><!-- fragment --><p>All those functions wait. There is no version with irqs: at F_CPU / 2 a byte is transferred in 16 cycles, but an irq handler needs more than 30.</p>
-<h1><a class="anchor" id="rules-4"></a>
+<h1><a class="anchor" id="rules-9"></a>
 Rules</h1>
 <ul>
 <li>Call <code>init()</code> of <em>all</em> devices before you select the first one.</li>
@@ -207,7 +207,7 @@ The avr as slave</h1>
 <div class="ttc" id="astructalibvr_1_1spi_1_1SlaveConfig_html"><div class="ttname"><a href="structalibvr_1_1spi_1_1SlaveConfig.html">alibvr::spi::SlaveConfig</a></div><div class="ttdoc">The settings of a Slave. Use either on_byte or the buffers.</div><div class="ttdef"><b>Definition</b> spi.h:169</div></div>
 </div><!-- fragment --><p>The master must not be faster than F_CPU / 4, and it has to wait between two bytes until the irq handler has finished: 100 cycles are usually enough, but the irq handlers of the clock or the uart may delay it.</p>
 <p><code>is_selected()</code> returns the state of pin 10. If you need to know when a new message starts, use a <a class="el" href="md_README__PIN__IRQS.html">pin irq</a> for it.</p>
-<h1><a class="anchor" id="what-was-tested-7"></a>
+<h1><a class="anchor" id="what-was-tested-20"></a>
 What was tested?</h1>
 <p>Master and slave are tested in the simulator, which ignores mode and frequency. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

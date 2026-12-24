@@ -114,13 +114,13 @@ $(document).ready(function(){initNavTree('md_README__BUTTONS.html',''); initResi
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:290</div></div>
 <div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:104</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
 <div class="ttc" id="anamespacealibvr_1_1buttons_html"><div class="ttname"><a href="namespacealibvr_1_1buttons.html">alibvr::buttons</a></div><div class="ttdoc">Button related code is in this namespace.</div><div class="ttdef"><b>Definition</b> buttons.h:35</div></div>
 <div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
 <div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
 </div><!-- fragment --><p>The contacts of a button bounce: pressing it once creates many short pulses. All pins are therefore read every 5 ms, and a button must have the same state for <code>debounce_ms</code> before anything happens.</p>
 <p><code><a class="el" href="buttons_8h.html" title="Buttons and keypads.">buttons.h</a></code> uses the <a class="el" href="md_README__CLOCK.html">system clock</a> and <a class="el" href="md_README__TASKS.html">tasks</a>. No irqs or timers are needed for the buttons themselves. All your functions are executed by <code>ALIBVR_EXEC_TASKS</code>, and not in an irq handler: you may do whatever you want, and don't need <code>volatile</code>.</p>
-<h1><a class="anchor" id="settings-2"></a>
+<h1><a class="anchor" id="settings-4"></a>
 Settings</h1>
 <p>Only list those you want to change, in this order:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -205,7 +205,10 @@ Registration</h1>
 <h1><a class="anchor" id="together-with-sleeping"></a>
 Together with sleeping</h1>
 <p>Works with <a href="md_README__TASKS.html#sleeping"><code>ALIBVR_SLEEP_IF_IDLE</code></a>: the avr wakes up every 5 ms to read the pins.</p>
-<h1><a class="anchor" id="what-was-tested"></a>
+<h1><a class="anchor" id="rotary-encoders"></a>
+Rotary encoders</h1>
+<p>The push button of a <a class="el" href="md_README__ENCODER.html">rotary encoder</a> is a normal button.</p>
+<h1><a class="anchor" id="what-was-tested-2"></a>
 What was tested?</h1>
 <p>Buttons and a keypad are tested in the simulator, including bouncing contacts. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

@@ -116,7 +116,7 @@ $(document).ready(function(){initNavTree('md_README__TWI.html',''); initResizabl
 <div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
 <div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
 </div><!-- fragment --><p>"Two wire interface" is the name Atmel uses for I2C. All devices are connected with the same two pins: <code>PIN_SDA</code> (18, C4) and <code>PIN_SCL</code> (19, C5). Both need a pull up resistor. The internal ones are often good enough for short cables and 100 kHz. Otherwise use 4.7 kOhm.</p>
-<h1><a class="anchor" id="settings-8"></a>
+<h1><a class="anchor" id="settings-17"></a>
 Settings</h1>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>Config {</div>
@@ -129,6 +129,7 @@ Settings</h1>
 </div><!-- fragment --><p>The highest possible frequency is F_CPU / 16: an avr with 1 MHz can't reach 100 kHz.</p>
 <h1><a class="anchor" id="devices-with-registers"></a>
 Devices with registers</h1>
+<p><a class="el" href="md_README__I2C__RECIPES.html">Recipes for I2C chips</a> contains examples for many chips.</p>
 <p>This is nearly every sensor. <code>Device&lt;Bus, address&gt;</code> has the functions:</p>
 <ul>
 <li><code>read_register&lt;type&gt;(number)</code> returns a <code>std::optional</code>: either the value, or nothing if there was an error. Without <code>&lt;type&gt;</code> it is a <code>uint8_t</code>.</li>
@@ -216,7 +217,7 @@ The avr as slave</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p>The master automatically waits until the irq handler has finished. There are no problems if your program disables irqs for a short time.</p>
 <p>An avr can't be master and slave at the same time, and a second master on the same bus isn't supported.</p>
-<h1><a class="anchor" id="what-was-tested-9"></a>
+<h1><a class="anchor" id="what-was-tested-24"></a>
 What was tested?</h1>
 <p>The master is tested in the simulator with an eeprom. Only the logic of the slave is tested (which function is called for which status), because the simulator doesn't support it well enough. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

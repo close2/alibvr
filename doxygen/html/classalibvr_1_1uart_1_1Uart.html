@@ -123,7 +123,7 @@ Static Public Member Functions</h2></td></tr>
 <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>start_sending</b> ()</td></tr>
 <tr class="memdesc:a465ec227eba4d8f974987181e44b96a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">tx_source has a new byte. <br /></td></tr>
 <tr class="separator:a465ec227eba4d8f974987181e44b96a6"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac6ab7412e23e14e1e51adc56f5fea2ad" id="r_ac6ab7412e23e14e1e51adc56f5fea2ad"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#ac6ab7412e23e14e1e51adc56f5fea2ad">print</a> (auto... <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">values</a>)</td></tr>
+<tr class="memitem:ac6ab7412e23e14e1e51adc56f5fea2ad" id="r_ac6ab7412e23e14e1e51adc56f5fea2ad"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">void</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#ac6ab7412e23e14e1e51adc56f5fea2ad">print</a> (auto... values)</td></tr>
 <tr class="memdesc:ac6ab7412e23e14e1e51adc56f5fea2ad"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sends text.  <br /></td></tr>
 <tr class="separator:ac6ab7412e23e14e1e51adc56f5fea2ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab25227a3131cf30eddd7058e89cad0d1" id="r_ab25227a3131cf30eddd7058e89cad0d1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> std::optional&lt; <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">uint8_t</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1uart_1_1Uart.html#ab25227a3131cf30eddd7058e89cad0d1">read</a> ()</td></tr>
@@ -138,7 +138,7 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:acd2dafa58b2c6e471e1262d50088a21a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Waits until everything has been sent, including the last stop bit. <br /></td></tr>
 <tr class="separator:acd2dafa58b2c6e471e1262d50088a21a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9fbe326635119ea224cf743639d9c20b" id="r_a9fbe326635119ea224cf743639d9c20b"><td class="memItemLeft" align="right" valign="top"><a id="a9fbe326635119ea224cf743639d9c20b" name="a9fbe326635119ea224cf743639d9c20b"></a>
-<a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>handle</b> (<a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">irq</a>)</td></tr>
+<a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">static</a> <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>handle</b> (<a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> irq)</td></tr>
 <tr class="memdesc:a9fbe326635119ea224cf743639d9c20b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The irq handler, which is registered by ALIBVR_UART. <br /></td></tr>
 <tr class="separator:a9fbe326635119ea224cf743639d9c20b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -307,13 +307,12 @@ template&lt;<a class="el" href="structalibvr_1_1uart_1_1Config.html">Config</a> 
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= [] {</div>
-<div class="line">      <a class="code hl_struct" href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a> <a class="code hl_function" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">result</a>;</div>
-<div class="line">      <span class="keywordflow">if</span> (rx_irq) <a class="code hl_function" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">result</a>.add(alibvr::irqs::Irq::IRQ_USART_RX);</div>
-<div class="line">      <span class="keywordflow">if</span> (tx_irq) <a class="code hl_function" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">result</a>.add(alibvr::irqs::Irq::IRQ_USART_UDRE);</div>
-<div class="line">      <span class="keywordflow">if</span> (has_active_task) <a class="code hl_function" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">result</a>.add(alibvr::irqs::Irq::IRQ_USART_TX);</div>
-<div class="line">      <span class="keywordflow">return</span> <a class="code hl_function" href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">result</a>;</div>
+<div class="line">      <a class="code hl_struct" href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a> result;</div>
+<div class="line">      <span class="keywordflow">if</span> (rx_irq) result.add(alibvr::irqs::Irq::IRQ_USART_RX);</div>
+<div class="line">      <span class="keywordflow">if</span> (tx_irq) result.add(alibvr::irqs::Irq::IRQ_USART_UDRE);</div>
+<div class="line">      <span class="keywordflow">if</span> (has_active_task) result.add(alibvr::irqs::Irq::IRQ_USART_TX);</div>
+<div class="line">      <span class="keywordflow">return</span> result;</div>
 <div class="line">    }()</div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html_a75603ab05732343862356ff15c675001"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html#a75603ab05732343862356ff15c675001">alibvr::uart::Uart::init</a></div><div class="ttdeci">static void init()</div><div class="ttdoc">Starts the receiver and the transmitter.</div><div class="ttdef"><b>Definition</b> uart.h:231</div></div>
 <div class="ttc" id="astructalibvr_1_1irqs_1_1Irqs_html"><div class="ttname"><a href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a></div><div class="ttdoc">More than one irq. Allows a subsystem to handle all its irqs with a single irq task.</div><div class="ttdef"><b>Definition</b> irqs.h:76</div></div>
 </div><!-- fragment -->
 <p>The irqs which are needed. </p>

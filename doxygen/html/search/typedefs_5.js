@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['task_0',['Task',['../namespacealibvr_1_1adc.html#ab16a07c42bf7609569a9842cb8cd29cf',1,'alibvr::adc']]]
+  ['register_0',['Register',['../namespacealibvr_1_1modbus.html#a683dcf89cf28addb5351572dedcf6abc',1,'alibvr::modbus']]]
 ];

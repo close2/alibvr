@@ -1,5 +1,8 @@
 var searchData=
 [
-  ['end_0',['end',['../classalibvr_1_1eeprom_1_1Variable.html#a530877f5a337e7a8f5fc87468aa6c495',1,'alibvr::eeprom::Variable']]],
-  ['error_5ftask_1',['error_task',['../structalibvr_1_1uart_1_1Config.html#a895658491989ee75d21f9855e520d889',1,'alibvr::uart::Config']]]
+  ['ddr_0',['DDR',['../structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547',1,'alibvr::ports::Pin']]],
+  ['debounce_5fms_1',['debounce_ms',['../structalibvr_1_1buttons_1_1Config.html#a6c12e7e3bbeca990e582c0527d619101',1,'alibvr::buttons::Config']]],
+  ['decimals_2',['decimals',['../structalibvr_1_1max7219_1_1Field.html#a8cff634b645404f7dd990d6cf3922ddb',1,'alibvr::max7219::Field']]],
+  ['digits_3',['digits',['../structalibvr_1_1max7219_1_1DigitsConfig.html#a6af9a0b23fdbb5bc4747b1243dccd4b7',1,'alibvr::max7219::DigitsConfig']]],
+  ['duration_5fms_4',['duration_ms',['../classalibvr_1_1bme280_1_1Sensor.html#aca90ce16501d719a475fc167135cdfb3',1,'alibvr::bme280::Sensor']]]
 ];

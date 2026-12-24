@@ -7,6 +7,9 @@ var concepts =
       [ "irqs", "namespacealibvr_1_1irqs.html", [
         [ "IrqTask", "conceptalibvr_1_1irqs_1_1IrqTask.html", null ]
       ] ],
+      [ "nrf24", "namespacealibvr_1_1nrf24.html", [
+        [ "Payload", "conceptalibvr_1_1nrf24_1_1Payload.html", null ]
+      ] ],
       [ "ports", "namespacealibvr_1_1ports.html", [
         [ "IsPin", "conceptalibvr_1_1ports_1_1IsPin.html", null ]
       ] ],

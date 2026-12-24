@@ -121,22 +121,59 @@ Documentation:</h1>
 <p>I find doxygen documentations hard to read and hope that most use cases are covered through examples in the READMEs, but the doxygen comments are <em>far</em> more detailed.</p>
 <h1><a class="anchor" id="subsystems"></a>
 Subsystems:</h1>
-<p><a class="el" href="md_README__PORTS.html">Ports</a></p>
-<p><a class="el" href="md_README__ADC.html">Analog to digital conversion</a></p>
-<p><a class="el" href="md_README__CLOCK.html">System clock</a></p>
-<p><a class="el" href="md_README__TASKS.html">Tasks</a></p>
-<p><a class="el" href="md_README__TIMERS.html">Timers and pwm</a></p>
-<p><a class="el" href="md_README__UART.html">Uart (serial interface)</a></p>
-<p><a class="el" href="md_README__SPI.html">SPI</a></p>
-<p><a class="el" href="md_README__TWI.html">TWI / I2C</a></p>
-<p><a class="el" href="md_README__BUTTONS.html">Buttons and keypads</a></p>
-<p><a class="el" href="md_README__PIN__IRQS.html">Pin irqs</a></p>
-<p><a class="el" href="md_README__LCD.html">LCD</a></p>
-<p><a class="el" href="md_README__SERVO.html">Servos</a></p>
-<p><a class="el" href="md_README__MODBUS.html">Modbus</a></p>
-<p><a class="el" href="md_README__PULSE__UART.html">Pulse uart (433 MHz)</a></p>
-<p><a class="el" href="md_README__EEPROM.html">Eeprom</a></p>
-<p><a class="el" href="md_README__WATCHDOG.html">Watchdog and power down</a></p>
+<p>The parts of the avr:</p>
+<ul>
+<li><a class="el" href="md_README__PORTS.html">Ports</a></li>
+<li><a class="el" href="md_README__PIN__IRQS.html">Pin irqs</a></li>
+<li><a class="el" href="md_README__CLOCK.html">System clock</a></li>
+<li><a class="el" href="md_README__TASKS.html">Tasks</a></li>
+<li><a class="el" href="md_README__TIMERS.html">Timers and pwm</a></li>
+<li><a class="el" href="md_README__INPUT__CAPTURE.html">Input capture</a>: measures frequencies and pulses</li>
+<li><a class="el" href="md_README__ADC.html">Analog to digital conversion</a></li>
+<li><a class="el" href="md_README__ANALOG__COMPARATOR.html">Analog comparator</a></li>
+<li><a class="el" href="md_README__UART.html">Uart (serial interface)</a></li>
+<li><a class="el" href="md_README__SPI.html">SPI</a></li>
+<li><a class="el" href="md_README__TWI.html">TWI / I2C</a></li>
+<li><a class="el" href="md_README__EEPROM.html">Eeprom</a></li>
+<li><a class="el" href="md_README__WATCHDOG.html">Watchdog and power down</a></li>
+</ul>
+<p>Input:</p>
+<ul>
+<li><a class="el" href="md_README__BUTTONS.html">Buttons and keypads</a></li>
+<li><a class="el" href="md_README__ENCODER.html">Rotary encoders</a></li>
+<li><a class="el" href="md_README__INFRARED.html">Infrared remote controls (NEC)</a>, also as sender</li>
+</ul>
+<p>Sensors:</p>
+<ul>
+<li><a class="el" href="md_README__DS18B20.html">DS18B20 (temperature) and 1-Wire</a></li>
+<li><a class="el" href="md_README__DHT.html">DHT22, DHT11 (temperature and humidity)</a></li>
+<li><a class="el" href="md_README__BME280.html">BME280 (temperature, pressure and humidity)</a></li>
+<li><a class="el" href="md_README__SONAR.html">HC-SR04 (distance)</a></li>
+</ul>
+<p>Displays and leds:</p>
+<ul>
+<li><a class="el" href="md_README__LCD.html">LCD</a></li>
+<li><a class="el" href="md_README__SSD1306.html">SSD1306 (oled)</a></li>
+<li><a class="el" href="md_README__MAX7219.html">MAX7219 (7-segment digits and led matrices)</a></li>
+<li><a class="el" href="md_README__WS2812.html">WS2812 (RGB leds, NeoPixel)</a></li>
+</ul>
+<p>Motors:</p>
+<ul>
+<li><a class="el" href="md_README__SERVO.html">Servos</a></li>
+<li><a class="el" href="md_README__STEPPER.html">Stepper motors</a></li>
+</ul>
+<p>Radio and bus:</p>
+<ul>
+<li><a class="el" href="md_README__NRF24.html">nRF24L01+ (2.4 GHz)</a></li>
+<li><a class="el" href="md_README__PULSE__UART.html">Pulse uart (433 MHz)</a></li>
+<li><a class="el" href="md_README__MODBUS.html">Modbus</a></li>
+</ul>
+<p>Other chips:</p>
+<ul>
+<li><a class="el" href="md_README__SHIFT__REGISTER.html">74HC595 (more outputs)</a></li>
+<li><a class="el" href="md_README__DS3231.html">DS3231 (clock with battery)</a></li>
+<li><a class="el" href="md_README__I2C__RECIPES.html">Recipes for I2C chips</a>: PCF8574, MCP23017, LM75, 24C02, BH1750, ADS1115, MCP4725, INA219, MPU6050</li>
+</ul>
 <h1><a class="anchor" id="how-does-it-work"></a>
 How does it work?</h1>
 <p>The library uses many features of C++14, C++17 and C++20. <a class="el" href="md_cpp_2overview.html">Modern C++ in alibvr</a> explains them, with examples from this library.</p>
@@ -178,7 +215,7 @@ Converting old programs</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>#include REGISTER_IRQS</code>   </td><td class="markdownTableBodyNone"><code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code>    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">adc task <code>void f(const uint16_t&amp;)</code>   </td><td class="markdownTableBodyNone"><code>void f(uint16_t)</code> (the old one still works)    </td></tr>
+<td class="markdownTableBodyNone">adc task <code>void f(const uint16_t&amp;)</code>   </td><td class="markdownTableBodyNone"><code>void f(uint16_t)</code>    </td></tr>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><code>set_8_byte</code>, <code>set_4_nibble</code>   </td><td class="markdownTableBodyNone"><code>set_pins&lt;IOReg::PORTx, ...&gt;(value)</code>, the last pin is bit 0    </td></tr>
 <tr class="markdownTableRowOdd">
@@ -285,7 +322,7 @@ Examples:</h1>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:290</div></div>
 <div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:104</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
 <div class="ttc" id="anamespacealibvr_1_1buttons_html"><div class="ttname"><a href="namespacealibvr_1_1buttons.html">alibvr::buttons</a></div><div class="ttdoc">Button related code is in this namespace.</div><div class="ttdef"><b>Definition</b> buttons.h:35</div></div>
 <div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="count-pulses-in-an-irq-handlerhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_pin_irqcpp"></a>
@@ -363,7 +400,7 @@ Examples:</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(on_button);</div>
-<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:228</div></div>
+<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:233</div></div>
 <div class="ttc" id="atasks_8h_html_a013f99c9051d95d307fdbfedc217e0b0"><div class="ttname"><a href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0">ALIBVR_SLEEP_IF_IDLE</a></div><div class="ttdeci">#define ALIBVR_SLEEP_IF_IDLE()</div><div class="ttdoc">ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.</div><div class="ttdef"><b>Definition</b> tasks.h:280</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="change-the-brightness-of-an-ledhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_pwmcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_pwm.cpp" &gt;Change the brightness of an led&lt;/a&gt;</h2>

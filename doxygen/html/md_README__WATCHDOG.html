@@ -153,7 +153,7 @@ Power down</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
 </div><!-- fragment --><p><code>power_down_for(timeout)</code> uses the watchdog to wake up. You need <code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code>, because it is used with an irq.</p>
 <p><code>power_down_until(function)</code> waits for something else:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -177,7 +177,7 @@ Power down</h1>
 <li>the address of a <a href="md_README__TWI.html#the-avr-as-slave-1">twi slave</a></li>
 <li>the watchdog</li>
 </ul>
-<h1><a class="anchor" id="rules-7"></a>
+<h1><a class="anchor" id="rules-14"></a>
 Rules</h1>
 <ul>
 <li>The system clock and all timers stand still. Tasks are executed later than expected.</li>
@@ -185,7 +185,7 @@ Rules</h1>
 <li>The adc is turned off, and on again afterwards.</li>
 <li>To reach less than 1 µA every input needs a defined state (a pull up is enough).</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-11"></a>
+<h1><a class="anchor" id="what-was-tested-26"></a>
 What was tested?</h1>
 <p>Restarting, <code>reset_cause()</code> and <code>power_down_for()</code> are tested in the simulator, which doesn't stop the timers. Nothing has been tested on a real avr yet, and the current was not measured: all numbers are from the datasheet. </p>
 </div></div><!-- contents -->

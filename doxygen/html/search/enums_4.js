@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['ioreg_0',['IOReg',['../namespacealibvr_1_1ports.html#af054f3bb9a31f2a646970e2d459e9300',1,'alibvr::ports']]],
-  ['irq_1',['Irq',['../namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c',1,'alibvr::irqs']]]
+  ['globalirq_0',['GlobalIrq',['../namespacealibvr_1_1adc.html#abc8c5bc390ea1f25326d4f43297988ba',1,'alibvr::adc']]]
 ];

@@ -147,7 +147,7 @@ template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92
 <tr class="memdesc:ab49ba4fec56f4de4a879649f59a51773"><td class="mdescLeft">&#160;</td><td class="mdescRight">How often the counter is incremented in µs. Calculated at compile time. <br /></td></tr>
 <tr class="separator:ab49ba4fec56f4de4a879649f59a51773"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a348212a8b3b9ee6c7a724f0e20ab43c7" id="r_a348212a8b3b9ee6c7a724f0e20ab43c7"><td class="memItemLeft" align="right" valign="top"><a id="a348212a8b3b9ee6c7a724f0e20ab43c7" name="a348212a8b3b9ee6c7a724f0e20ab43c7"></a>
-<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>handle</b> (<a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">irq</a>)</td></tr>
+<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>handle</b> (<a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> irq)</td></tr>
 <tr class="memdesc:a348212a8b3b9ee6c7a724f0e20ab43c7"><td class="mdescLeft">&#160;</td><td class="mdescRight">The irq handler, which is registered by ALIBVR_TIMER. <br /></td></tr>
 <tr class="separator:a348212a8b3b9ee6c7a724f0e20ab43c7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -233,13 +233,12 @@ template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">= [] {</div>
-<div class="line">      <a class="code hl_struct" href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a> <a class="code hl_function" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">result</a>;</div>
-<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_a&gt;) <a class="code hl_function" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">result</a>.add(Hw::irq_a);</div>
-<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_b&gt;) <a class="code hl_function" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">result</a>.add(Hw::irq_b);</div>
-<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_overflow&gt;) <a class="code hl_function" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">result</a>.add(Hw::irq_overflow);</div>
-<div class="line">      <span class="keywordflow">return</span> <a class="code hl_function" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">result</a>;</div>
+<div class="line">      <a class="code hl_struct" href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a> result;</div>
+<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_a&gt;) result.add(Hw::irq_a);</div>
+<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_b&gt;) result.add(Hw::irq_b);</div>
+<div class="line">      <span class="keywordflow">if</span> (internal::is_set&lt;config.task_overflow&gt;) result.add(Hw::irq_overflow);</div>
+<div class="line">      <span class="keywordflow">return</span> result;</div>
 <div class="line">    }()</div>
-<div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html_a038e4b06c92c669b82c80db369a5fdc8"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">alibvr::timers::Timer::init</a></div><div class="ttdeci">static void init()</div><div class="ttdoc">Starts the timer, and configures the pins as outputs.</div><div class="ttdef"><b>Definition</b> timers.h:367</div></div>
 <div class="ttc" id="astructalibvr_1_1irqs_1_1Irqs_html"><div class="ttname"><a href="structalibvr_1_1irqs_1_1Irqs.html">alibvr::irqs::Irqs</a></div><div class="ttdoc">More than one irq. Allows a subsystem to handle all its irqs with a single irq task.</div><div class="ttdef"><b>Definition</b> irqs.h:76</div></div>
 </div><!-- fragment -->
 <p>The irqs for which this timer has a task. </p>

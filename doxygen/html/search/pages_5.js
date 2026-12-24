@@ -1,5 +1,7 @@
 var searchData=
 [
-  ['header_20only_20libraries_0',['Header only libraries',['../md_cpp_2headers.html',1,'']]],
-  ['how_20tasks_20and_20irqs_20are_20registered_1',['How tasks and irqs are registered',['../md_cpp_2registration.html',1,'']]]
+  ['battery_20ds3231_0',['Clock with battery (DS3231)',['../md_README__DS3231.html',1,'']]],
+  ['bme280_20bmp280_1',['Temperature, pressure and humidity (BME280, BMP280)',['../md_README__BME280.html',1,'']]],
+  ['bmp280_2',['Temperature, pressure and humidity (BME280, BMP280)',['../md_README__BME280.html',1,'']]],
+  ['buttons_20and_20keypads_3',['Buttons and keypads',['../md_README__BUTTONS.html',1,'']]]
 ];

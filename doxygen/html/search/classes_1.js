@@ -13,5 +13,6 @@ var searchData=
   ['buffer_10',['Buffer',['../classalibvr_1_1Buffer.html',1,'alibvr']]],
   ['buffer_3c_200_2c_20config_20_3e_11',['Buffer&lt; 0, config &gt;',['../classalibvr_1_1Buffer_3_010_00_01config_01_4.html',1,'alibvr']]],
   ['buffer_3c_20buffer_5fsize_2c_20_7b_7d_20_3e_12',['Buffer&lt; buffer_size, {} &gt;',['../classalibvr_1_1Buffer.html',1,'alibvr']]],
-  ['button_13',['Button',['../classalibvr_1_1buttons_1_1Button.html',1,'alibvr::buttons']]]
+  ['bus_13',['Bus',['../classalibvr_1_1onewire_1_1Bus.html',1,'alibvr::onewire']]],
+  ['button_14',['Button',['../classalibvr_1_1buttons_1_1Button.html',1,'alibvr::buttons']]]
 ];

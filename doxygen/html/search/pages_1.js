@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['buttons_20and_20keypads_0',['Buttons and keypads',['../md_README__BUTTONS.html',1,'']]]
+  ['2_204_20ghz_20radio_0',['nRF24L01+ (2.4 GHz radio)',['../md_README__NRF24.html',1,'']]]
 ];

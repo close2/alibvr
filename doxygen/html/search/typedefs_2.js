@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['inputregister_0',['InputRegister',['../namespacealibvr_1_1modbus.html#a23bcac4ec43fcf1b2b9431cb1a3b33dc',1,'alibvr::modbus']]]
+  ['fourwires_0',['FourWires',['../namespacealibvr_1_1stepper.html#a2f61ea79b6a5b7fbbe4feebe7265bc17',1,'alibvr::stepper']]]
 ];

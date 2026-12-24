@@ -120,6 +120,7 @@ Settings</h1>
 <h1><a class="anchor" id="input-selection"></a>
 Input selection</h1>
 <p>In addition to input pins (see <code>PIN_ADC*</code> <code>typedef</code>s in <a class="el" href="md_README__PORTS.html">README_PORTS.md</a> <code>Input::Temperature</code>, <code>Input::V1_1</code> and <code>Input::Gnd</code> are allowed inputs.</p>
+<p>The <a class="el" href="md_README__ANALOG__COMPARATOR.html">analog comparator</a> turns the adc off, if it uses one of the <code>PIN_ADC*</code>.</p>
 <p>If you want to choose the input later, don't set it, and use <code>init&lt;PIN_ADC3&gt;()</code>.</p>
 <h1><a class="anchor" id="reference-voltages"></a>
 Reference voltages</h1>
@@ -166,7 +167,7 @@ Synchronous conversions</h1>
 <div class="line"><span class="comment">// ...</span></div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:519</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:253</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
 </div><!-- fragment --><p>Your program will not link if you don't register a handler. The error contains <code>alibvr_no_irq_task_registered_for_vector_21</code>.</p>
 <h1><a class="anchor" id="background-conversions"></a>
 Background conversions</h1>

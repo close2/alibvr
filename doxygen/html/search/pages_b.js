@@ -1,8 +1,7 @@
 var searchData=
 [
-  ['pin_20irqs_0',['Pin irqs',['../md_README__PIN__IRQS.html',1,'']]],
-  ['ports_1',['Ports',['../md_README__PORTS.html',1,'']]],
-  ['power_20down_2',['Watchdog and power down',['../md_README__WATCHDOG.html',1,'']]],
-  ['pulse_20uart_3',['Pulse uart',['../md_README__PULSE__UART.html',1,'']]],
-  ['pwm_4',['Timers and PWM',['../md_README__TIMERS.html',1,'']]]
+  ['hc_20sr04_0',['Distance sensor (HC-SR04)',['../md_README__SONAR.html',1,'']]],
+  ['header_20only_20libraries_1',['Header only libraries',['../md_cpp_2headers.html',1,'']]],
+  ['how_20tasks_20and_20irqs_20are_20registered_2',['How tasks and irqs are registered',['../md_cpp_2registration.html',1,'']]],
+  ['humidity_20bme280_20bmp280_3',['Temperature, pressure and humidity (BME280, BMP280)',['../md_README__BME280.html',1,'']]]
 ];

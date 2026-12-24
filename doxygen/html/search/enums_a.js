@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['wait_0',['Wait',['../namespacealibvr_1_1adc.html#a2eb2a396ba6d97632179b25e30ecee75',1,'alibvr::adc']]]
+  ['status_0',['Status',['../namespacealibvr_1_1sonar.html#a8636997ece1f9ce6696b122f66b51b1a',1,'alibvr::sonar']]]
 ];

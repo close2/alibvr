@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['pinof_0',['PinOf',['../namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493',1,'alibvr::ports']]]
+  ['inputregister_0',['InputRegister',['../namespacealibvr_1_1modbus.html#a23bcac4ec43fcf1b2b9431cb1a3b33dc',1,'alibvr::modbus']]]
 ];
