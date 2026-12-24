@@ -168,6 +168,18 @@ namespace alibvr::irqs {
       :: "n" (for_sleeping), "n" (!for_sleeping));
   }
 
+  /// @brief The same for `Timer1`, which is needed by servo::Servos and
+  /// `timers::Timer<1, ...>`.
+  template <bool for_servos>
+  [[gnu::always_inline]] inline void _reserve_timer1() {
+    asm volatile(
+      ".ifdef alibvr_timer1_%c1\n\t"
+      ".error \"Timer1 is needed by alibvr::servo::Servos.  Use another timer.\"\n\t"
+      ".endif\n\t"
+      ".set alibvr_timer1_%c0, 1"
+      :: "n" (for_servos), "n" (!for_servos));
+  }
+
 #pragma GCC diagnostic push
   // gcc wants handlers to be called __vector_*.  See the asm code below.
 #pragma GCC diagnostic ignored "-Wmisspelled-isr"

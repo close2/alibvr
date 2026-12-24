@@ -242,6 +242,17 @@ the specialisation "extracts" the types:
 pointer.  Without it every lambda would have a different type.
 
 
+### Function, variable or array?
+
+The data of `modbus.h` may be `&variable`, `&array` or a function.  Specialisations find
+out what it is.  The most special one which fits is used, and `requires` excludes
+pointers to functions from the second:
+
+```C++
++++CPP_VARIABLE+++
+```
+
+
 ### Is there a function?
 
 Many settings are functions, and `nullptr` means that there is none.  The obvious
@@ -342,6 +353,19 @@ expression and `auto` they become short enough to be useful:
 `put` is the function which sends one character.  It is a
 [template argument](#auto-template-arguments) as well, so that the same code can be
 used for an lcd.
+
+
+### Example: find something
+
+Which of your registers has the address, that was sent by the modbus master?  The list of
+data is a template argument.  `||` stops at the first lambda which returns `true`:
+
+```C++
++++CPP_FIND+++
+```
+
+`f` is a lambda with a template argument.  This is the only way to call it:
+`f.template operator()<Data>(index)`.
 
 
 ## Lambdas

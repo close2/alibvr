@@ -42,3 +42,9 @@ Any number of pins.  The irq handler has to find out what has changed:
   `volatile`.  Reading something bigger than one byte needs an `ATOMIC_BLOCK`.
 * Two `Change` classes on the same port share the irq: both functions are
   executed.
+
+
+## What was tested?
+
+`External` and `Change` are tested in the simulator, except for `Edge::Low` and
+`Edge::Rising`.  Nothing has been tested on a real avr yet.

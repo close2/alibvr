@@ -84,6 +84,8 @@ gives the pin back to `PORT`, and later `MyTimer::A::connect()`.
 +++TIMER_SERVO+++
 ```
 
+If you have more, use [servo.h](README_SERVO.md).
+
 
 ## Regular tasks
 
@@ -103,6 +105,19 @@ which are shared with your program `volatile`.
 In mode `Ctc` `task_a` is executed once in every period, and `task_b` when the
 counter has reached the value of unit B.  `task_overflow` is for the other
 modes.
+
+
+### Without an additional timer
+
+`Timer0` is needed by the [system clock](README_CLOCK.md), but its two units are
+still available.  Such a task sets the time of its next execution itself:
+
+```C++
++++TIMER_MINI_TASK+++
+```
+
+The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used by
+`ALIBVR_SLEEP_IF_IDLE`.
 
 
 ## Other functions

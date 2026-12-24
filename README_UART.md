@@ -47,6 +47,14 @@ struct Config {
   /// called by read().
   void (*error_task)(Error) = nullptr;
 
+  /// @brief Instead of a tx_buffer: returns the next byte, or nothing if
+  /// there isn't one.  Executed in the irq handler after start_sending().
+  std::optional<uint8_t> (*tx_source)() = nullptr;
+  /// @brief Executed with true before the first byte, and with false after the
+  /// last stop bit.  Needs a tx_buffer or tx_source.  Made for RS485
+  /// transceivers, which can't send and receive at the same time.
+  void (*tx_active_task)(bool) = nullptr;
+
   /// @brief Compiling fails if the baud rate isn't possible with this
   /// precision (in 1/1000).
   uint16_t max_baud_error = 25;
@@ -122,6 +130,47 @@ tells you about it, and about bytes which were lost because your program was
 too slow.
 
 
+## RS485
+
+Transceivers for RS485 either send or receive.  `tx_active_task` is executed with
+`true` before the first byte, and with `false` after the last stop bit.  Between
+bytes the transmitter stays on:
+
+```C++
+typedef uart::Uart<uart::Config{
+  .tx_buffer = 32,
+  .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
+}> Rs485;
+```
+
+For Modbus there is [modbus.h](README_MODBUS.md).
+
+
+## Without a copy
+
+If the bytes are already in an array, or can be calculated, a `tx_buffer` is a waste
+of RAM.  Use `tx_source` instead: this function returns the next byte, or nothing at
+the end.  It is executed in the irq handler after you have called
+`start_sending()`:
+
+```C++
+uint8_t frame[100];
+uint8_t position = sizeof(frame);
+
+typedef uart::Uart<uart::Config{
+  .tx_source = []() -> std::optional<uint8_t> {
+    if (position == sizeof(frame)) return {};
+    return frame[position++];
+  }
+}> Sender;
+
+void send_frame() {
+  position = 0;
+  Sender::start_sending();
+}
+```
+
+
 ## Together with tasks
 
 The uart continues to work while the avr is [sleeping](README_TASKS.md#sleeping).
@@ -160,7 +209,7 @@ At 8 MHz, avr-gcc 14.2 with `-Os`:
 | `print("Hello")` | 236 | 6 |
 | `print("Hello "_flash, number)` | 368 | 0 |
 | the same with `printf_P` | 1800 | 20 |
-| the example at the top | 808 | 86 |
+| the example at the top | 816 | 86 |
 
 
 ## What was tested?

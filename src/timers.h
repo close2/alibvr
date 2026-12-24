@@ -377,6 +377,7 @@ namespace alibvr::timers {
         }
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE) Hw::timsk() |= timsk_bits();
       } else {
+        if constexpr (number == 1) alibvr::irqs::_reserve_timer1<false>();
         Hw::tccrb() = tccrb;  // stopped
       }
       Hw::tccra() = tccra;

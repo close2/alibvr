@@ -161,6 +161,8 @@ void center_servos() {
 }
 ```
 
+If you have more, use [servo.h](README_SERVO.md).
+
 
 ## Regular tasks
 
@@ -184,6 +186,28 @@ which are shared with your program `volatile`.
 In mode `Ctc` `task_a` is executed once in every period, and `task_b` when the
 counter has reached the value of unit B.  `task_overflow` is for the other
 modes.
+
+
+### Without an additional timer
+
+`Timer0` is needed by the [system clock](README_CLOCK.md), but its two units are
+still available.  Such a task sets the time of its next execution itself:
+
+```C++
+void flash();  // The timer needs the function, and the function the timer.
+typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
+ALIBVR_TIMER(Mini);
+
+// 200 us on, 1800 us off
+void flash() {
+  const bool on = !PIN_C1::PORT;
+  PIN_C1::PORT = on;
+  Mini::A::set(Mini::A::get() + (on ? Mini::us_to_ticks<200>() : Mini::us_to_ticks<1800>()));
+}
+```
+
+The longest pause is 255 ticks: 2 ms at 8 MHz, 16 ms at 1 MHz.  Unit B is used by
+`ALIBVR_SLEEP_IF_IDLE`.
 
 
 ## Other functions

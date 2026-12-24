@@ -6,7 +6,7 @@
 // are hexadecimal, unless noted otherwise):
 //   SEND abc           sends "abc" to the uart
 //   SENDX 3A 0D        the same with bytes
-//   EXPECT 3A 0D       the next bytes sent by the uart must be those
+//   SENDX 01 = 02 03   additionally the next bytes sent by the uart must be 02 03
 //   PIN D2 0           changes an input
 //   WIRE B1 D3         connects an output with an input
 //   KEY C1 D7          closes a switch between a row (C1) and an input with pull up
@@ -32,6 +32,7 @@
 // - An input with a pull up is reset to 1 if anything is written to its port.
 // - Spi always needs 100 us per byte, and twi 9 us.
 // - Twi as slave is incomplete.
+// - Clearing the display doesn't move the cursor.
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -176,15 +177,16 @@ static void command(void) {
   unsigned number;
   long us;
   uint8_t bytes[128];
-  int used = 0;
   if (strncmp(line, "SEND ", 5) == 0) {
     for (const char *c = line + 5; *c; c++) avr_raise_irq(uart_input, *c);
   } else if (strncmp(line, "SENDX ", 6) == 0) {
     const unsigned count = parse_bytes(line + 6, bytes, sizeof(bytes));
     for (unsigned i = 0; i < count; i++) avr_raise_irq(uart_input, bytes[i]);
-  } else if (strncmp(line, "EXPECT ", 7) == 0) {
-    expect_count = parse_bytes(line + 7, expect, sizeof(expect));
-    expect_position = expect_errors = 0;
+    const char *expected = strchr(line, '=');
+    if (expected) {
+      expect_count = parse_bytes(expected + 1, expect, sizeof(expect));
+      expect_position = expect_errors = 0;
+    }
   } else if (sscanf(line, "PIN %2s %u", a, &number) == 2) {
     avr_raise_irq(pin_irq(a), number);
   } else if (sscanf(line, "WIRE %2s %2s", a, b) == 2) {
@@ -203,9 +205,9 @@ static void command(void) {
     spi_expected_count = expected ? parse_bytes(expected + 1, spi_expect, sizeof(spi_expect)) : 0;
     spi_position = spi_errors = 0;
     avr_cycle_timer_register(avr, avr->frequency / 1000, spi_next, NULL);
-  } else if (sscanf(line, "LCD %u %n", &number, &used) == 1 && used) {
+  } else if (sscanf(line, "LCD %u", &number) == 1 && strlen(line) > 6) {
     static const uint8_t start[] = {0x00, 0x40, 0x14, 0x54};
-    const char *text = line + used;
+    const char *text = line + 6;  // may start with spaces
     report(memcmp(lcd.vram + start[number & 3], text, strlen(text)) == 0, "display: '%.20s'",
            (const char *) lcd.vram + start[number & 3]);
   }

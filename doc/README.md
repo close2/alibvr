@@ -1,13 +1,11 @@
-# INCOMPLETE
+# Status
 
-Ports access, system clock, tasks (including sleep), irqs, adc, timers with pwm,
-uart, spi, twi, buttons and buffers are usable and tested in a simulator ([simavr](https://github.com/buserror/simavr)).
+All subsystems are finished, and tested in a simulator
+([simavr](https://github.com/buserror/simavr)).  Nothing has been tested on a real avr
+since the library was converted to C++20.  The READMEs of the drivers list what was
+tested.
 
-The API is still not fixed.
-
-Everything in [src/experimental](src/experimental) (modbus, lcd, servo,...) is
-unfinished and currently doesn't compile.  See the
-[README](src/experimental/README.md) there.
+The API might still change.
 
 
 # Requirements:
@@ -83,6 +81,18 @@ are _far_ more detailed.
 
 [Pin irqs](README_PIN_IRQS.md)
 
+[LCD](README_LCD.md)
+
+[Servos](README_SERVO.md)
+
+[Modbus](README_MODBUS.md)
+
+[Pulse uart (433 MHz)](README_PULSE_UART.md)
+
+[Eeprom](README_EEPROM.md)
+
+[Watchdog and power down](README_WATCHDOG.md)
+
 
 # How does it work?
 
@@ -113,6 +123,7 @@ This library used C++11 until 2026.  Those are the differences:
 | `FastPwm1<...>`, `Ctc1<...>`,... | `alibvr::timers::Timer<1, Config{...}>` |
 | `Uart<9600, ...>` | `alibvr::uart::Uart<Config{.baud = 9600, ...}>` |
 | `Buffer`, `_buffer::Marker` | `alibvr::Buffer`, `alibvr::buffer::Marker` |
+| `src/modbus.h`, `lcd.h`, `servo.h`,... | rewritten, see the READMEs |
 | `buffer.pop(uint8_t& marked)` | `buffer.pop(bool& marked)` |
 
 `PIN_B1::PIN` is now 0 or 1.  It used to be 0 or the bit in the register (2 in
@@ -185,4 +196,29 @@ The following code snippets are extracted from `example*.cpp` files in
 ## [Use an external analog to digital converter](doc/code/src/example_spi.cpp)
 ```C++
 +++SPI_EX+++
+```
+
+## [Show text on a display](doc/code/src/example_lcd.cpp)
+```C++
++++LCD_EX+++
+```
+
+## [Move servos](doc/code/src/example_servo.cpp)
+```C++
++++SERVO_EX+++
+```
+
+## [Let a modbus master control the avr](doc/code/src/example_modbus.cpp)
+```C++
++++MODBUS_EX+++
+```
+
+## [Remember settings](doc/code/src/example_eeprom.cpp)
+```C++
++++EEPROM_EX+++
+```
+
+## [Use a battery for years](doc/code/src/example_power.cpp)
+```C++
++++POWER_EX+++
 ```

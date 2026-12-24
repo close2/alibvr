@@ -148,3 +148,8 @@ is B, 1 is C and 2 is D).
 
 Works with [`ALIBVR_SLEEP_IF_IDLE`](README_TASKS.md#sleeping): the avr wakes up
 every 5 ms to read the pins.
+
+
+## What was tested?
+
+Buttons and a keypad are tested in the simulator, including bouncing contacts.  Nothing has been tested on a real avr yet.

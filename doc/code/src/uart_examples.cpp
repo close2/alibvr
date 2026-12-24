@@ -38,6 +38,30 @@ uint32_t report(uint32_t) {
 ALIBVR_TASK(report);
 /*¤*/
 
+// «UART_RS485»
+typedef uart::Uart<uart::Config{
+  .tx_buffer = 32,
+  .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
+}> Rs485;
+/*¤*/
+
+// «UART_SOURCE»
+uint8_t frame[100];
+uint8_t position = sizeof(frame);
+
+typedef uart::Uart<uart::Config{
+  .tx_source = []() -> std::optional<uint8_t> {
+    if (position == sizeof(frame)) return {};
+    return frame[position++];
+  }
+}> Sender;
+
+void send_frame() {
+  position = 0;
+  Sender::start_sending();
+}
+/*¤*/
+
 void print_examples() {
   const uint16_t mv = 4870;
   // «UART_PRINT[^  ,]»

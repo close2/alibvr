@@ -78,6 +78,14 @@ namespace alibvr::uart {
     /// called by read().
     void (*error_task)(Error) = nullptr;
 
+    /// @brief Instead of a tx_buffer: returns the next byte, or nothing if
+    /// there isn't one.  Executed in the irq handler after start_sending().
+    std::optional<uint8_t> (*tx_source)() = nullptr;
+    /// @brief Executed with true before the first byte, and with false after the
+    /// last stop bit.  Needs a tx_buffer or tx_source.  Made for RS485
+    /// transceivers, which can't send and receive at the same time.
+    void (*tx_active_task)(bool) = nullptr;
+
     /// @brief Compiling fails if the baud rate isn't possible with this
     /// precision (in 1/1000).
     uint16_t max_baud_error = 25;
@@ -122,8 +130,13 @@ namespace alibvr::uart {
                   "This baud rate isn't possible with this F_CPU.  Choose a lower one, "
                   "or increase max_baud_error.");
 
-    static constexpr bool tx_irq = config.tx_buffer > 0;
+    static constexpr bool has_source = internal::is_set<config.tx_source>;
+    static constexpr bool has_active_task = internal::is_set<config.tx_active_task>;
+    static constexpr bool tx_irq = config.tx_buffer > 0 || has_source;
     static constexpr bool rx_irq = config.rx_buffer > 0 || internal::is_set<config.rx_task>;
+
+    static_assert(!has_source || config.tx_buffer == 0, "Use either tx_buffer or tx_source.");
+    static_assert(!has_active_task || tx_irq, "tx_active_task needs a tx_buffer or a tx_source.");
 
     struct Tx;
     struct Rx;
@@ -132,6 +145,8 @@ namespace alibvr::uart {
 
     /// @brief TXC0 is only set after something has been sent.
     static inline constinit bool has_sent = false;
+    /// @brief The last argument of tx_active_task.
+    static inline constinit volatile bool is_active = false;
 
     static void error(Error e) {
       if constexpr (internal::is_set<config.error_task>) config.error_task(e);
@@ -168,8 +183,39 @@ namespace alibvr::uart {
     /*¤*/
 
     static void send_from_buffer() {
-      if (tx_buffer::is_empty()) UCSR0B &= ~_BV(UDRIE0);
-      else send(tx_buffer::pop());
+      if constexpr (has_source) {
+        if (const auto c = config.tx_source()) send(*c);
+        else UCSR0B &= ~_BV(UDRIE0);
+      } else {
+        if (tx_buffer::is_empty()) UCSR0B &= ~_BV(UDRIE0);
+        else send(tx_buffer::pop());
+      }
+    }
+
+    /// @brief Must be called with disabled irqs.
+    static void enable_tx_irq() {
+      if constexpr (has_active_task) {
+        if (!is_active) {
+          is_active = true;
+          config.tx_active_task(true);
+        }
+      }
+      UCSR0B |= _BV(UDRIE0);
+    }
+
+    /// @brief The last bit of a byte has been sent, and there isn't another one
+    /// in the hardware.
+    static void finish() {
+      // Maybe the irq handler wasn't fast enough, and there is more to send.
+      if (UCSR0B & _BV(UDRIE0)) return;
+      if (is_active) config.tx_active_task(false);
+      is_active = false;
+    }
+
+    /// @brief Does the work of the irq handlers, if irqs are disabled.
+    static void replace_irq_handlers() {
+      if (SREG & _BV(SREG_I)) return;
+      if ((UCSR0B & _BV(UDRIE0)) && (UCSR0A & _BV(UDRE0))) send_from_buffer();
     }
 
     static void put(char c) { write(static_cast<uint8_t>(c)); }
@@ -192,10 +238,12 @@ namespace alibvr::uart {
                (config.stop_bits - 1) << USBS0 |
                (config.data_bits - 5) << UCSZ00;
       PIN_RXD::PORT = alibvr::ports::PullUp::On;
-      UCSR0B = _BV(RXEN0) | _BV(TXEN0) | (rx_irq ? _BV(RXCIE0) : 0);
+      UCSR0B = _BV(RXEN0) | _BV(TXEN0) | (rx_irq ? _BV(RXCIE0) : 0) |
+               (has_active_task ? _BV(TXCIE0) : 0);
 
       if constexpr (rx_irq) alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_USART_RX>();
       if constexpr (tx_irq) alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_USART_UDRE>();
+      if constexpr (has_active_task) alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_USART_TX>();
 #     if !defined ALIBVR_NO_GLOBAL_IRQ
         if constexpr (needs_irq) sei();
 #     endif
@@ -211,7 +259,8 @@ namespace alibvr::uart {
 
     /// @brief Can write() store a byte without waiting?
     static bool can_write() {
-      if constexpr (tx_irq) return !tx_buffer::is_full();
+      if constexpr (has_source) return false;
+      else if constexpr (tx_irq) return !tx_buffer::is_full();
       else return UCSR0A & _BV(UDRE0);
     }
 
@@ -221,17 +270,30 @@ namespace alibvr::uart {
      * Also works if irqs are disabled.  Don't call it inside of an irq
      * handler and in the main program.
      **/
-    static void write(uint8_t c) {
-      if constexpr (tx_irq) {
-        while (!tx_buffer::push(c)) {
+    static void write(uint8_t c) requires (!has_source) {
+      if constexpr (has_active_task) {
+        for (bool stored = false; !stored; ) {
           // Without irqs nobody else would empty the buffer.
-          if (!(SREG & _BV(SREG_I)) && (UCSR0A & _BV(UDRE0))) send_from_buffer();
+          replace_irq_handlers();
+          // Otherwise the irq handler might deactivate the transmitter now.
+          ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+            stored = tx_buffer::push(c);
+            if (stored) enable_tx_irq();
+          }
         }
+      } else if constexpr (tx_irq) {
+        // Without irqs nobody else would empty the buffer.
+        while (!tx_buffer::push(c)) replace_irq_handlers();
         UCSR0B |= _BV(UDRIE0);
       } else {
         while (!can_write());
         send(c);
       }
+    }
+
+    /// @brief tx_source has a new byte.
+    static void start_sending() requires (has_source) {
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) enable_tx_irq();
     }
 
     /**
@@ -241,7 +303,7 @@ namespace alibvr::uart {
      * `text::Hex(number)`.  uint8_t is a number.  Use write() to send bytes.
      **/
     // «CPP_PRINT[^    ,]»
-    static void print(auto... values) {
+    static void print(auto... values) requires (!has_source) {
       (alibvr::text::print<put>(values), ...);
     }
     /*¤*/
@@ -269,10 +331,15 @@ namespace alibvr::uart {
 
     /// @brief Waits until everything has been sent, including the last stop bit.
     static void flush() {
-      while (!tx_buffer::is_empty()) {
-        if (!(SREG & _BV(SREG_I)) && (UCSR0A & _BV(UDRE0))) send_from_buffer();
+      if constexpr (tx_irq) while (UCSR0B & _BV(UDRIE0)) replace_irq_handlers();
+      if constexpr (has_active_task) {
+        // The flag is cleared by the irq handler, wait for the result.
+        while (is_active) {
+          if (!(SREG & _BV(SREG_I)) && (UCSR0A & _BV(TXC0))) finish();
+        }
+      } else {
+        if (has_sent) while (!(UCSR0A & _BV(TXC0)));
       }
-      if (has_sent) while (!(UCSR0A & _BV(TXC0)));
     }
 
     /// @brief The irqs which are needed.
@@ -280,6 +347,7 @@ namespace alibvr::uart {
       alibvr::irqs::Irqs result;
       if (rx_irq) result.add(alibvr::irqs::Irq::IRQ_USART_RX);
       if (tx_irq) result.add(alibvr::irqs::Irq::IRQ_USART_UDRE);
+      if (has_active_task) result.add(alibvr::irqs::Irq::IRQ_USART_TX);
       return result;
     }();
     static constexpr bool needs_irq = irqs.bits != 0;
@@ -298,6 +366,9 @@ namespace alibvr::uart {
       }
       if constexpr (tx_irq) {
         if (irq == alibvr::irqs::Irq::IRQ_USART_UDRE) send_from_buffer();
+      }
+      if constexpr (has_active_task) {
+        if (irq == alibvr::irqs::Irq::IRQ_USART_TX) finish();
       }
     }
   };

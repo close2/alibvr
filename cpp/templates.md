@@ -294,6 +294,32 @@ concept Task = requires { typename _TaskTypes<decltype(+F)>::clock_t; };
 pointer.  Without it every lambda would have a different type.
 
 
+### Function, variable or array?
+
+The data of `modbus.h` may be `&variable`, `&array` or a function.  Specialisations find
+out what it is.  The most special one which fits is used, and `requires` excludes
+pointers to functions from the second:
+
+```C++
+template <typename T>
+struct _Variable {
+  typedef void type;
+  static constexpr uint16_t count = 0;
+};
+template <typename T>
+  requires (!std::is_function_v<T>)
+struct _Variable<T*> {
+  typedef T type;
+  static constexpr uint16_t count = 1;
+};
+template <typename T, unsigned size>
+struct _Variable<T (*)[size]> {
+  typedef T type;
+  static constexpr uint16_t count = size;
+};
+```
+
+
 ### Is there a function?
 
 Many settings are functions, and `nullptr` means that there is none.  The obvious
@@ -437,7 +463,7 @@ C++11 already had functions with any number of arguments.  Together with a fold
 expression and `auto` they become short enough to be useful:
 
 ```C++
-static void print(auto... values) {
+static void print(auto... values) requires (!has_source) {
   (alibvr::text::print<put>(values), ...);
 }
 ```
@@ -445,6 +471,28 @@ static void print(auto... values) {
 `put` is the function which sends one character.  It is a
 [template argument](#auto-template-arguments) as well, so that the same code can be
 used for an lcd.
+
+
+### Example: find something
+
+Which of your registers has the address, that was sent by the modbus master?  The list of
+data is a template argument.  `||` stops at the first lambda which returns `true`:
+
+```C++
+template <Kind kind>
+static bool find(uint16_t address, auto f) {
+  return ([&] {
+    if constexpr (Data::kind == kind) {
+      const uint16_t index = address - Data::address;  // huge if it is smaller
+      if (index < Data::count) return f.template operator()<Data>(index);
+    }
+    return false;
+  }() || ...);
+}
+```
+
+`f` is a lambda with a template argument.  This is the only way to call it:
+`f.template operator()<Data>(index)`.
 
 
 ## Lambdas
