@@ -138,6 +138,7 @@ Functions</h2></td></tr>
 <p>Sleeps for some time. Other irqs don't end the pause. </p>
 <p>Uses the watchdog. If it is enabled, its settings are restored afterwards.</p>
 <p>The system clock stands still. Tasks are executed later than expected.</p>
+<p>Doesn't work if the fuse WDTON is programmed: the watchdog then always restarts the avr.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">timeout</td><td>The duration. The precision is about 10%. </td></tr>
@@ -172,6 +173,7 @@ Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sleeps until is_finished returns true. It is tested after every irq. </p>
+<p>If the adc is just busy, its conversion is lost.</p>
 <p>is_finished is called with disabled irqs. An irq can't be missed, even if it occurs just before the avr goes to sleep. Global irqs are enabled afterwards. </p>
 
 </div>

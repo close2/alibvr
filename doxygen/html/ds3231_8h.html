@@ -174,19 +174,21 @@ Functions</h2></td></tr>
 <div class="line">  <span class="keywordflow">if</span> (Rtc::has_lost_time()) {</div>
 <div class="line">    <span class="comment">// Good enough, if the program is started immediately after compiling it.</span></div>
 <div class="line">    <span class="keywordflow">if</span> (Rtc::set(ds3231::build_time(__DATE__, __TIME__)) != twi::Result::Ok) {</div>
-<div class="line">      Serial::print(<span class="stringliteral">&quot;no clock\r\n&quot;</span>);</div>
+<div class="line">      Serial::print(<span class="stringliteral">&quot;can&#39;t set the clock\r\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">for</span> (;;) {</div>
 <div class="line">    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> t = Rtc::now()) {</div>
 <div class="line">      Serial::print(t-&gt;day, <span class="charliteral">&#39;.&#39;</span>, t-&gt;month, <span class="charliteral">&#39;.&#39;</span>, t-&gt;year, <span class="charliteral">&#39; &#39;</span>, t-&gt;hour, <span class="charliteral">&#39;:&#39;</span>, t-&gt;minute, <span class="stringliteral">&quot;\r\n&quot;</span>);</div>
+<div class="line">    } <span class="keywordflow">else</span> {</div>
+<div class="line">      Serial::print(<span class="stringliteral">&quot;no clock\r\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">    _delay_ms(1000);</div>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1ds3231_1_1Clock_html"><div class="ttname"><a href="classalibvr_1_1ds3231_1_1Clock.html">alibvr::ds3231::Clock</a></div><div class="ttdoc">The clock. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds3231.h:120</div></div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
 </div><!-- fragment --> </div></div><!-- contents -->
 </div><!-- doc-content -->
 <!-- start footer part -->

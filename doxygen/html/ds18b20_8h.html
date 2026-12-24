@@ -105,6 +105,7 @@ $(document).ready(function(){initNavTree('ds18b20_8h.html',''); initResizable();
 <code>#include &quot;<a class="el" href="clock_8h_source.html">clock.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="onewire_8h_source.html">onewire.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 </div>
@@ -155,6 +156,7 @@ constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>alibvr::
 <div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;{}&gt; Serial;</div>
 <div class="line"> </div>
 <div class="line">uint32_t measure(uint32_t) {</div>
+<div class="line">  <span class="keywordflow">if</span> (!Sensor::is_finished()) <span class="keywordflow">return</span> clock::ms_to_units&lt;10&gt;();</div>
 <div class="line">  <span class="comment">// The result of the measurement which was started last time</span></div>
 <div class="line">  <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> temperature = Sensor::read()) {</div>
 <div class="line">    Serial::print(text::decimal&lt;1&gt;(temperature-&gt;tenths()), <span class="stringliteral">&quot; C\r\n&quot;</span>);</div>
@@ -170,12 +172,12 @@ constexpr uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>alibvr::
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1ds18b20_1_1Sensors_html"><div class="ttname"><a href="classalibvr_1_1ds18b20_1_1Sensors.html">alibvr::ds18b20::Sensors</a></div><div class="ttdoc">All sensors on a bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds18b20.h:68</div></div>
-<div class="ttc" id="aclassalibvr_1_1onewire_1_1Bus_html"><div class="ttname"><a href="classalibvr_1_1onewire_1_1Bus.html">alibvr::onewire::Bus</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> onewire.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="aclassalibvr_1_1ds18b20_1_1Sensors_html"><div class="ttname"><a href="classalibvr_1_1ds18b20_1_1Sensors.html">alibvr::ds18b20::Sensors</a></div><div class="ttdoc">All sensors on a bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds18b20.h:65</div></div>
+<div class="ttc" id="aclassalibvr_1_1onewire_1_1Bus_html"><div class="ttname"><a href="classalibvr_1_1onewire_1_1Bus.html">alibvr::onewire::Bus</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> onewire.h:95</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:309</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><p>A measurement needs up to 750 ms. The program doesn't have to wait: start() and read() are two functions. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->

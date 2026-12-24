@@ -102,6 +102,7 @@ $(document).ready(function(){initNavTree('md_README__DS18B20.html',''); initResi
 <div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">uart::Uart</a>&lt;{}&gt; Serial;</div>
 <div class="line"> </div>
 <div class="line">uint32_t measure(uint32_t) {</div>
+<div class="line">  <span class="keywordflow">if</span> (!Sensor::is_finished()) <span class="keywordflow">return</span> clock::ms_to_units&lt;10&gt;();</div>
 <div class="line">  <span class="comment">// The result of the measurement which was started last time</span></div>
 <div class="line">  <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> temperature = Sensor::read()) {</div>
 <div class="line">    Serial::print(text::decimal&lt;1&gt;(temperature-&gt;tenths()), <span class="stringliteral">&quot; C\r\n&quot;</span>);</div>
@@ -117,19 +118,19 @@ $(document).ready(function(){initNavTree('md_README__DS18B20.html',''); initResi
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1ds18b20_1_1Sensors_html"><div class="ttname"><a href="classalibvr_1_1ds18b20_1_1Sensors.html">alibvr::ds18b20::Sensors</a></div><div class="ttdoc">All sensors on a bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds18b20.h:68</div></div>
-<div class="ttc" id="aclassalibvr_1_1onewire_1_1Bus_html"><div class="ttname"><a href="classalibvr_1_1onewire_1_1Bus.html">alibvr::onewire::Bus</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> onewire.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="aclassalibvr_1_1ds18b20_1_1Sensors_html"><div class="ttname"><a href="classalibvr_1_1ds18b20_1_1Sensors.html">alibvr::ds18b20::Sensors</a></div><div class="ttdoc">All sensors on a bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds18b20.h:65</div></div>
+<div class="ttc" id="aclassalibvr_1_1onewire_1_1Bus_html"><div class="ttname"><a href="classalibvr_1_1onewire_1_1Bus.html">alibvr::onewire::Bus</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> onewire.h:95</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:309</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><p>The data pin needs a pull up resistor with 4.7 kOhm (to VCC). Any pin of the avr is possible, and more than one sensor can be connected to the same pin.</p>
 <h1><a class="anchor" id="measuring"></a>
 Measuring</h1>
 <p>A measurement needs up to 750 ms. Your program doesn't have to wait:</p>
 <ul>
 <li><code>start()</code> starts a measurement.</li>
-<li><code>is_finished()</code> compares the time with the <a class="el" href="md_README__CLOCK.html">system clock</a>.</li>
+<li><code>is_finished()</code> compares the time with the <a class="el" href="md_README__CLOCK.html">system clock</a>. A task which returns <code>measurement_units</code> is started again after the measurement has finished.</li>
 <li><code>read()</code> returns a <code>std::optional</code>: either the temperature, or nothing.</li>
 </ul>
 <p>There is no temperature if the measurement hasn't finished, if there is no sensor, or if the checksum is wrong. A sensor which has lost its power would return 85 °C. <code>read()</code> recognizes this and returns nothing.</p>
@@ -159,7 +160,7 @@ More than one sensor</h1>
 <div class="line">  <span class="keyword">const</span> <span class="keyword">auto</span> b = Sensors::read(outside);</div>
 <div class="line">  <span class="keywordflow">return</span> a &amp;&amp; b &amp;&amp; *b &gt; *a;</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1onewire_1_1Address_html"><div class="ttname"><a href="structalibvr_1_1onewire_1_1Address.html">alibvr::onewire::Address</a></div><div class="ttdoc">The unique number of a device.</div><div class="ttdef"><b>Definition</b> onewire.h:80</div></div>
+<div class="ttc" id="astructalibvr_1_1onewire_1_1Address_html"><div class="ttname"><a href="structalibvr_1_1onewire_1_1Address.html">alibvr::onewire::Address</a></div><div class="ttdoc">The unique number of a device.</div><div class="ttdef"><b>Definition</b> onewire.h:77</div></div>
 </div><!-- fragment --><p><code>start(address)</code> only starts one of them.</p>
 <p>The address is stored in the sensor and can't be changed:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -212,7 +213,7 @@ Settings of the bus</h1>
 </div><!-- fragment --><p>The sensor also works without a connection to VCC ("parasite power"). It then takes the power from the data pin, and the avr has to help while the sensor measures:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1onewire_1_1Bus.html">onewire::Bus</a>&lt;<a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_D4</a>, {.parasite_power = <span class="keyword">true</span>}&gt; Bus;</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>This is only good for a few sensors, and nothing else is possible on the bus until the measurement has finished. If you have the choice connect VCC.</p>
 <h1><a class="anchor" id="rules-3"></a>
 Rules</h1>
@@ -223,7 +224,7 @@ Rules</h1>
 <li>Only the DS18B20 (family 0x28) is supported. The old DS18S20 (0x10) has a different format.</li>
 <li>Many cheap sensors are copies. Some of them ignore the resolution: <code>read()</code> then never returns anything, unless you use <code>Resolution::Bits12</code>.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-4"></a>
+<h1><a class="anchor" id="what-was-tested-6"></a>
 What was tested?</h1>
 <p>One, many, wrong and missing sensors were tested in the simulator, with 1, 8 and 16 MHz. The simulated sensors use the shortest and the longest times from the datasheet, and report every pulse with a wrong length. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

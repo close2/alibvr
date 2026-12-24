@@ -187,7 +187,7 @@ template&lt;<a class="el" href="structalibvr_1_1uart_1_1Config.html">Config</a> 
 </div><div class="memdoc">
 
 <p>Starts the receiver and the transmitter. </p>
-<p>The internal pull up of RXD is enabled, so that nothing is received if it isn't connected.</p>
+<p>The internal pull up of RXD is enabled, so that nothing is received if it isn't connected. The one of TXD is only active after <a class="el" href="classalibvr_1_1uart_1_1Uart.html#a921269da6d0fd4d966e0d47ae3ff2665" title="Waits until everything has been sent, and turns the uart off.">turn_off()</a>.</p>
 <p>If irqs are needed global irqs are enabled, unless <code>ALIBVR_NO_GLOBAL_IRQ</code> is defined. </p>
 
 </div>

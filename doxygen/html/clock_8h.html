@@ -108,8 +108,8 @@ $(document).ready(function(){initNavTree('clock_8h.html',''); initResizable(); }
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;internal/clock_prescale.h&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="clock_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -193,16 +193,17 @@ constexpr _Clock&#160;</td><td class="memItemRight" valign="bottom"><b>alibvr::c
 <p>Conversion functions are provided. Try to stay with the template versions, which can be calculated during compile time. Conversion of variables (with values unknown during compile time) will probably include division code, which is both big and slow.</p>
 <p>It is usually possible to compare the difference of 2 time instances with a converted interval value:</p>
 <p>Instead of (both examples in pseudocode):</p>
-<div class="fragment"><div class="line">uint8_t clock1 = Clock;</div>
+<div class="fragment"><div class="line">uint16_t clock1 = Clock;</div>
 <div class="line"><span class="comment">// do something</span></div>
-<div class="line">uint8_t duration = Clock - clock1;</div>
+<div class="line">uint16_t duration = uint16_t(Clock) - clock1;</div>
 <div class="line"><span class="keywordflow">if</span> (units_to_ms(duration) &gt; 5) <span class="comment">// work took more than 5 ms</span></div>
 </div><!-- fragment --><p>write</p>
-<div class="fragment"><div class="line">uint8_t clock1 = Clock;</div>
+<div class="fragment"><div class="line">uint16_t clock1 = Clock;</div>
 <div class="line"><span class="comment">// do something</span></div>
-<div class="line">uint8_t duration = Clock - clock1;</div>
+<div class="line">uint16_t duration = uint16_t(Clock) - clock1;</div>
 <div class="line"><span class="keywordflow">if</span> (duration &gt; ms_to_units&lt;5&gt;()) <span class="comment">// work took more than 5 ms</span></div>
-</div><!-- fragment --><p><em>Global irqs are enabled unless the macro: <code>ALIBVR_CLOCK_NO_GLOBAL_IRQ</code> or <code>ALIBVR_NO_GLOBAL_IRQ</code> is defined!</em> By including this header directly or indirectly global irqs are enabled because of a constructor function in this file!</p>
+</div><!-- fragment --><p>The type of the variables must be big enough for the duration. See the table of now().</p>
+<p><em>Global irqs are enabled unless the macro: <code>ALIBVR_CLOCK_NO_GLOBAL_IRQ</code> or <code>ALIBVR_NO_GLOBAL_IRQ</code> is defined!</em> By including this header directly or indirectly global irqs are enabled because of a constructor function in this file! The macro must be defined for all files: <code>-DALIBVR_NO_GLOBAL_IRQ</code>.</p>
 <p>The clock is incremented inside the <code>Timer0</code> overflow irq handler. To activate the registered irq handler add <code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code> after your <code>main</code> section. </p>
 </div></div><!-- contents -->
 </div><!-- doc-content -->

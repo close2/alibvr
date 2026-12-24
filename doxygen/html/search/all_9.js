@@ -22,7 +22,7 @@ var searchData=
   ['dht11_19',['DHT22 and DHT11',['../md_README__DHT.html',1,'']]],
   ['dht22_20and_20dht11_20',['DHT22 and DHT11',['../md_README__DHT.html',1,'']]],
   ['different_20in_20every_20file_21',['Something different in every file',['../md_cpp_2headers.html#something-different-in-every-file',1,'']]],
-  ['different_20inputs_20reference_20voltages_20or_20modes_22',['Switching between different inputs, reference voltages or modes',['../md_README__ADC.html#switching-between-different-inputs-reference-voltages-or-modes',1,'']]],
+  ['different_20inputs_20or_20reference_20voltages_22',['Switching between different inputs or reference voltages',['../md_README__ADC.html#switching-between-different-inputs-or-reference-voltages',1,'']]],
   ['different_20types_20in_20one_20call_23',['Different types in one call',['../md_cpp_2templates.html#different-types-in-one-call',1,'']]],
   ['digital_20conversion_24',['Analog to digital conversion',['../md_README__ADC.html',1,'']]],
   ['digital_20converter_20a_25',['&lt;a href=&quot;https://github.com/close2/alibvr/blob/master/doc/code/src/example_spi.cpp&quot; &gt;Use an external analog to digital converter&lt;/a&gt;',['../index.html#use-an-external-analog-to-digital-converterhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_spicpp',1,'']]],

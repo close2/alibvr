@@ -160,9 +160,9 @@ class alibvr::adc::Adc&lt; config &gt;</div><p>Static functions for initializati
 </dl>
 <div class="fragment"><div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1adc_1_1Adc.html">Adc</a>&lt;{.ref = Ref::V1_1, .task = <a class="code hl_function" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f">f</a>}&gt; <a class="code hl_function" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f">MyAdc</a>;</div>
 <div class="line"><a class="code hl_define" href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a>(<a class="code hl_function" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f">MyAdc</a>);</div>
-<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:519</div></div>
-<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc</a></div><div class="ttdoc">Static functions for initialization, adc controls and irqs.</div><div class="ttdef"><b>Definition</b> adc.h:247</div></div>
-<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html_a6b1c9350119714a84e0a77b0915a7b9f"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f">alibvr::adc::Adc::init</a></div><div class="ttdeci">static void init()</div><div class="ttdoc">Initialize the adc sub system.</div><div class="ttdef"><b>Definition</b> adc.h:316</div></div>
+<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:522</div></div>
+<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc</a></div><div class="ttdoc">Static functions for initialization, adc controls and irqs.</div><div class="ttdef"><b>Definition</b> adc.h:244</div></div>
+<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html_a6b1c9350119714a84e0a77b0915a7b9f"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f">alibvr::adc::Adc::init</a></div><div class="ttdeci">static void init()</div><div class="ttdoc">Initialize the adc sub system.</div><div class="ttdef"><b>Definition</b> adc.h:314</div></div>
 </div><!-- fragment --> <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#_a1">adc_2_irqs.cpp</a>.</dd>
 </dl>
 </div><h2 class="groupheader">Member Function Documentation</h2>
@@ -359,12 +359,12 @@ template&lt;<a class="el" href="structalibvr_1_1adc_1_1Overrides.html">Overrides
 
 <p>Initialize the adc sub system. </p>
 <p>Without template arguments the settings of the class are used. Some of them may be overridden, with the same names: <code>init&lt;{.ref = Ref::ARef, .input = PIN_ADC3()}&gt;()</code>. To change only the input use the other version: <code>init&lt;PIN_ADC3&gt;()</code>.</p>
-<p>If power consumption is a concern you have to turn the adc subsystem off after having used it. See <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a03192d9dd4857f4c44c565e948a768b7" title="Turns the adc subsystem off reducing power consumption.">turn_off()</a>.</p>
+<p>If power consumption is a concern you have to turn the adc subsystem off after having used it. See <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a03192d9dd4857f4c44c565e948a768b7" title="Turns the adc subsystem off reducing power consumption.">turn_off()</a>. This is also necessary for ALIBVR_SLEEP_IF_IDLE.</p>
 <p>Simply call <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">init()</a> another time to turn it on again.</p>
 <p>The first conversion after <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">init()</a> is not guaranteed to have a meaningful value!</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
-    <tr><td class="paramname">settings</td><td>See <a class="el" href="structalibvr_1_1adc_1_1Overrides.html" title="The template argument of Adc::init(). Everything which isn&#39;t set has the value of the Adc.">Overrides</a>. </td></tr>
+    <tr><td class="paramname">settings</td><td>See <a class="el" href="structalibvr_1_1adc_1_1Overrides.html" title="The template argument of Adc::init(). Everything which isn&#39;t set has the value of the Adc....">Overrides</a>. </td></tr>
   </table>
   </dd>
 </dl>

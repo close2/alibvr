@@ -110,9 +110,10 @@ $(document).ready(function(){initNavTree('uart_8h.html',''); initResizable(); })
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="text_8h_source.html">text.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 <code>#include &lt;optional&gt;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="uart_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -177,10 +178,10 @@ Enumerations</h2></td></tr>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="anamespacealibvr_1_1uart_html"><div class="ttname"><a href="namespacealibvr_1_1uart.html">alibvr::uart</a></div><div class="ttdoc">Uart related code is in this namespace.</div><div class="ttdef"><b>Definition</b> uart.h:43</div></div>
-<div class="ttc" id="auart_8h_html_a5f3dca9dec5cebfb7d02a952a8753325"><div class="ttname"><a href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a></div><div class="ttdeci">#define ALIBVR_UART(...)</div><div class="ttdoc">Registers the irq handlers of a Uart.</div><div class="ttdef"><b>Definition</b> uart.h:383</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="anamespacealibvr_1_1uart_html"><div class="ttname"><a href="namespacealibvr_1_1uart.html">alibvr::uart</a></div><div class="ttdoc">Uart related code is in this namespace.</div><div class="ttdef"><b>Definition</b> uart.h:41</div></div>
+<div class="ttc" id="auart_8h_html_a5f3dca9dec5cebfb7d02a952a8753325"><div class="ttname"><a href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a></div><div class="ttdeci">#define ALIBVR_UART(...)</div><div class="ttdoc">Registers the irq handlers of a Uart.</div><div class="ttdef"><b>Definition</b> uart.h:386</div></div>
 </div><!-- fragment --><p>All settings are in a Config, which is a template argument.</p>
 <p>Without buffers write() waits until the previous byte has been sent, and you must call read() before the next two bytes arrive.</p>
 <p>With buffers (or an rx_task) the work is done in irq handlers. In this case the uart must be registered with <code><a class="el" href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325" title="Registers the irq handlers of a Uart.">ALIBVR_UART(MyUart)</a>;</code> and <code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code> must be added after your main. Otherwise linking fails. </p>

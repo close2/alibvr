@@ -105,9 +105,15 @@ $(document).ready(function(){initNavTree('structalibvr_1_1text_1_1Decimal.html',
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:aff707eef2086b796a77f39d2f26ffb2e" id="r_aff707eef2086b796a77f39d2f26ffb2e"><td class="memItemLeft" align="right" valign="top"><a id="aff707eef2086b796a77f39d2f26ffb2e" name="aff707eef2086b796a77f39d2f26ffb2e"></a>
-constexpr&#160;</td><td class="memItemRight" valign="bottom"><b>operator const char *</b> () const</td></tr>
-<tr class="separator:aff707eef2086b796a77f39d2f26ffb2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9d8475fe8d9a49d112d04a33ff018615" id="r_a9d8475fe8d9a49d112d04a33ff018615"><td class="memItemLeft" align="right" valign="top"><a id="a9d8475fe8d9a49d112d04a33ff018615" name="a9d8475fe8d9a49d112d04a33ff018615"></a>
+constexpr const char *&#160;</td><td class="memItemRight" valign="bottom"><b>c_str</b> () const</td></tr>
+<tr class="separator:a9d8475fe8d9a49d112d04a33ff018615"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aab26fa2812b34e63a294d006cd975267" id="r_aab26fa2812b34e63a294d006cd975267"><td class="memItemLeft" align="right" valign="top"><a id="aab26fa2812b34e63a294d006cd975267" name="aab26fa2812b34e63a294d006cd975267"></a>
+constexpr&#160;</td><td class="memItemRight" valign="bottom"><b>operator const char *</b> () const &amp;</td></tr>
+<tr class="separator:aab26fa2812b34e63a294d006cd975267"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a70192c26ffa6e6eccb69acdafabce78e" id="r_a70192c26ffa6e6eccb69acdafabce78e"><td class="memItemLeft" align="right" valign="top"><a id="a70192c26ffa6e6eccb69acdafabce78e" name="a70192c26ffa6e6eccb69acdafabce78e"></a>
+constexpr&#160;</td><td class="memItemRight" valign="bottom"><b>operator const char *</b> () const &amp;&amp;=delete</td></tr>
+<tr class="separator:a70192c26ffa6e6eccb69acdafabce78e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
@@ -121,6 +127,7 @@ uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>first</b> = size -
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;uint8_t size&gt;<br />
 struct alibvr::text::Decimal&lt; size &gt;</div><p>The result of <a class="el" href="decimal_8h.html#a0685c6b8ae74b2428a702a1764e2c102" title="Converts value / 10^digits to text.">decimal()</a>. Can be used like a normal string. </p>
+<p>It contains the text. <code>const char* s = decimal&lt;1&gt;(x);</code> doesn't compile, because the text would be gone in the next line. Write <code>const auto s = decimal&lt;1&gt;(x);</code> instead. c_str() of a temporary object is only valid until the end of the line. </p>
 </div><hr/>The documentation for this struct was generated from the following file:<ul>
 <li>src/<a class="el" href="decimal_8h_source.html">decimal.h</a></li>
 </ul>

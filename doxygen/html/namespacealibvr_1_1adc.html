@@ -121,7 +121,7 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings of an <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Overrides.html">Overrides</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The template argument of <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">Adc::init()</a>. Everything which isn't set has the value of the <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Overrides.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The template argument of <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">Adc::init()</a>. Everything which isn't set has the value of the <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>. The mode can't be changed, use a second <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Overrides.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="concepts" name="concepts"></a>
@@ -146,7 +146,7 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<b>TriggerAnalogComp</b> = 0b001
 , <br />
-&#160;&#160;<b>TriggerPCInt0</b> = 0b010
+&#160;&#160;<b>TriggerInt0</b> = 0b010
 , <br />
 &#160;&#160;<b>TriggerTimer0CompA</b> = 0b011
 , <br />
@@ -216,7 +216,7 @@ Enumerations</h2></td></tr>
 
 <p>Controls if <code>init()</code> turns on global irqs with <code>sei()</code>. </p>
 <table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb" name="abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb"></a>Auto&#160;</td><td class="fielddoc"><p>If <code><a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a></code> has a <code>.task</code>, global irqs are turned on. Otherwise equivalent to <code>NoChange</code>. </p>
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb" name="abc8c5bc390ea1f25326d4f43297988baa06b9281e396db002010bde1de57262eb"></a>Auto&#160;</td><td class="fielddoc"><p>If <code><a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a></code> has a <code>.task</code>, global irqs are turned on, unless <code>ALIBVR_NO_GLOBAL_IRQ</code> is defined. Otherwise equivalent to <code>NoChange</code>. </p>
 </td></tr>
 <tr><td class="fieldname"><a id="abc8c5bc390ea1f25326d4f43297988baace5a9f99f26d20a3bb29810a8716ae11" name="abc8c5bc390ea1f25326d4f43297988baace5a9f99f26d20a3bb29810a8716ae11"></a>TurnOn&#160;</td><td class="fielddoc"><p>Global irqs will be turned on. </p>
 </td></tr>

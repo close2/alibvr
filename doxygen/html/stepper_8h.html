@@ -111,8 +111,8 @@ $(document).ready(function(){initNavTree('stepper_8h.html',''); initResizable();
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="timers_8h_source.html">timers.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="stepper_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -187,10 +187,10 @@ Variables</h2></td></tr>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aclassalibvr_1_1stepper_1_1Motor_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motor.html">alibvr::stepper::Motor</a></div><div class="ttdoc">Everything which is the same for all kinds of motors. Only has static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:208</div></div>
-<div class="ttc" id="aclassalibvr_1_1stepper_1_1Motors_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motors.html">alibvr::stepper::Motors</a></div><div class="ttdoc">All motors. Has only static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:413</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="astepper_8h_html_aaa1931d5343b4ee9267a3f677cbeea51"><div class="ttname"><a href="stepper_8h.html#aaa1931d5343b4ee9267a3f677cbeea51">ALIBVR_STEPPER</a></div><div class="ttdeci">#define ALIBVR_STEPPER(...)</div><div class="ttdoc">Registers the irq handler of stepper::Motors.</div><div class="ttdef"><b>Definition</b> stepper.h:456</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="aclassalibvr_1_1stepper_1_1Motors_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motors.html">alibvr::stepper::Motors</a></div><div class="ttdoc">All motors. Has only static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:419</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="astepper_8h_html_aaa1931d5343b4ee9267a3f677cbeea51"><div class="ttname"><a href="stepper_8h.html#aaa1931d5343b4ee9267a3f677cbeea51">ALIBVR_STEPPER</a></div><div class="ttdeci">#define ALIBVR_STEPPER(...)</div><div class="ttdoc">Registers the irq handler of stepper::Motors.</div><div class="ttdef"><b>Definition</b> stepper.h:469</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>There are two kinds of motors:</p>
 <ul>
 <li>StepDirection: drivers with a step and a direction input (A4988, DRV8825, TMC2208,...)</li>

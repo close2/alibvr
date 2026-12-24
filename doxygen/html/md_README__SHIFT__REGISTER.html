@@ -111,7 +111,7 @@ $(document).ready(function(){initNavTree('md_README__SHIFT__REGISTER.html',''); 
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1shift__register_1_1Outputs_html"><div class="ttname"><a href="classalibvr_1_1shift__register_1_1Outputs.html">alibvr::shift_register::Outputs</a></div><div class="ttdoc">All outputs of the connected chips. Has only static functions.</div><div class="ttdef"><b>Definition</b> shift_register.h:61</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="connection-1"></a>
 Connection</h1>
 <table class="markdownTable">
@@ -184,7 +184,7 @@ Rules</h1>
 <li>Pwm isn't possible. To dim all outputs together, connect OE with the output of a <a href="md_README__TIMERS.html#pwm">timer</a> instead of using <code>.output_enable</code>.</li>
 <li>Other devices can share the spi pins. Initialize them first, because <code>init()</code> already sends something. What is sent to them also moves through the shift registers, but the outputs don't change.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-18"></a>
+<h1><a class="anchor" id="what-was-tested-21"></a>
 What was tested?</h1>
 <p>The simulator contains a row of 3 chips, which checks the spi settings and the latch. Another spi device was used at the same time. Nothing has been tested with real chips yet. </p>
 </div></div><!-- contents -->

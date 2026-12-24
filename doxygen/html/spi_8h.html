@@ -107,10 +107,11 @@ $(document).ready(function(){initNavTree('spi_8h.html',''); initResizable(); });
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="spi_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -165,11 +166,11 @@ Macros</h2></td></tr>
 <div class="line">  Adc::init();</div>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_variable" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PIN_C1::PORT</a> = read_adc(0) &gt; 2047;</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1spi_1_1Device_html"><div class="ttname"><a href="classalibvr_1_1spi_1_1Device.html">alibvr::spi::Device</a></div><div class="ttdoc">A device, which is connected to the avr. Has only static functions.</div><div class="ttdef"><b>Definition</b> spi.h:90</div></div>
-<div class="ttc" id="anamespacealibvr_1_1spi_html"><div class="ttname"><a href="namespacealibvr_1_1spi.html">alibvr::spi</a></div><div class="ttdoc">SPI related code is in this namespace.</div><div class="ttdef"><b>Definition</b> spi.h:37</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a27b3e66f30ca05507f6cf915a30d2547"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547">alibvr::ports::Pin::DDR</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::DDRx &gt; DDR</div><div class="ttdoc">Simplified access to the DDR value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:253</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
+<div class="ttc" id="aclassalibvr_1_1spi_1_1Device_html"><div class="ttname"><a href="classalibvr_1_1spi_1_1Device.html">alibvr::spi::Device</a></div><div class="ttdoc">A device, which is connected to the avr. Has only static functions.</div><div class="ttdef"><b>Definition</b> spi.h:88</div></div>
+<div class="ttc" id="anamespacealibvr_1_1spi_html"><div class="ttname"><a href="namespacealibvr_1_1spi.html">alibvr::spi</a></div><div class="ttdoc">SPI related code is in this namespace.</div><div class="ttdef"><b>Definition</b> spi.h:35</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a27b3e66f30ca05507f6cf915a30d2547"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547">alibvr::ports::Pin::DDR</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::DDRx &gt; DDR</div><div class="ttdoc">Simplified access to the DDR value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:265</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:281</div></div>
 </div><!-- fragment --><p>The master waits until a byte has been transferred. Doing this in an irq handler isn't faster: with the fastest settings a byte only needs 16 cycles, an irq handler at least 30. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a15a74f8d4b4d4e83082b762fa6c89e22" name="a15a74f8d4b4d4e83082b762fa6c89e22"></a>

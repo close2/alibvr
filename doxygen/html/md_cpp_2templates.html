@@ -362,11 +362,11 @@ Pins as members</h2>
 <div class="line"> </div>
 <div class="line"><span class="keyword">template</span> &lt;AnyPin pin&gt;</div>
 <div class="line"><span class="keyword">using </span><a class="code hl_typedef" href="namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493">PinOf</a> = Pin&lt;pin.port, pin.bit&gt;;</div>
-<div class="ttc" id="anamespacealibvr_1_1ports_html_a07f14016617e33dca13426ec91030493"><div class="ttname"><a href="namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493">alibvr::ports::PinOf</a></div><div class="ttdeci">Pin&lt; pin.port, pin.bit &gt; PinOf</div><div class="ttdoc">The type of an AnyPin. PinOf&lt;PIN_C4()&gt; is PIN_C4.</div><div class="ttdef"><b>Definition</b> ports.h:483</div></div>
+<div class="ttc" id="anamespacealibvr_1_1ports_html_a07f14016617e33dca13426ec91030493"><div class="ttname"><a href="namespacealibvr_1_1ports.html#a07f14016617e33dca13426ec91030493">alibvr::ports::PinOf</a></div><div class="ttdeci">Pin&lt; pin.port, pin.bit &gt; PinOf</div><div class="ttdoc">The type of an AnyPin. PinOf&lt;PIN_C4()&gt; is PIN_C4.</div><div class="ttdef"><b>Definition</b> ports.h:495</div></div>
 </div><!-- fragment --><p><code>PIN_C4()</code> is an object of the class <code>PIN_C4</code>. The second constructor converts every pin to an <code>AnyPin</code>. It isn't <code>explicit</code>, therefore the compiler does this on its own:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">typedef</span> lcd::Lcd&lt;{.d7 = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C3</a>(), ..., .enable = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_C4</a>()}&gt; Display;</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>Inside of <code>Lcd</code>, <code>PinOf&lt;config.enable&gt;</code> is the type <code>PIN_C4</code>. Nothing of this exists on the avr: the programs have exactly the same bytes as with pins as template arguments.</p>
 <h2><a class="anchor" id="default-values-from-another-struct"></a>
 Default values from another struct</h2>
@@ -376,7 +376,6 @@ Default values from another struct</h2>
 <div class="line"><span class="keyword">struct </span>Overrides {</div>
 <div class="line">  Ref ref = config.ref;</div>
 <div class="line">  AnyInput input = config.input;</div>
-<div class="line">  Mode mode = config.mode;</div>
 <div class="line">  GlobalIrq global_irq = config.global_irq;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p><code>init</code> has the template argument <code>Overrides&lt;config&gt;</code>. Every <code>Adc</code> has its own struct, with its own default values.</p>
@@ -439,9 +438,9 @@ Lambdas</h1>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>([](uint16_t) -&gt; uint16_t {</div>
 <div class="line">  Led::toggle();</div>
-<div class="line">  <span class="keywordflow">return</span> clock::ms_to_units&lt;300&gt;();</div>
+<div class="line">  <span class="keywordflow">return</span> clock::ms_to_units&lt;200&gt;();</div>
 <div class="line">});</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><p>It is exactly as big as a normal function (412 bytes flash and 11 bytes RAM for a program with one task). This is only possible without a capture, i.e. with an empty <code>[]</code>. A captured variable would have to be stored somewhere.</p>
 <p>If the type of an argument is needed, C++20 allows template arguments in front of the normal ones:</p>
 <div class="fragment"><div class="line"> ++</div>

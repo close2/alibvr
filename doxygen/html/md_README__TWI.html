@@ -112,9 +112,9 @@ $(document).ready(function(){initNavTree('md_README__TWI.html',''); initResizabl
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:262</div></div>
 </div><!-- fragment --><p>"Two wire interface" is the name Atmel uses for I2C. All devices are connected with the same two pins: <code>PIN_SDA</code> (18, C4) and <code>PIN_SCL</code> (19, C5). Both need a pull up resistor. The internal ones are often good enough for short cables and 100 kHz. Otherwise use 4.7 kOhm.</p>
 <h1><a class="anchor" id="settings-17"></a>
 Settings</h1>
@@ -149,7 +149,7 @@ Devices with registers</h1>
 <div class="line"><span class="keywordtype">bool</span> read_time(uint8_t (&amp;seconds_minutes_hours)[3]) {</div>
 <div class="line">  <span class="keywordflow">return</span> Rtc::read_registers(0, seconds_minutes_hours) == twi::Result::Ok;</div>
 <div class="line">}</div>
-<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:41</div></div>
+<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:39</div></div>
 </div><!-- fragment --><p>If a register has more than one byte, most devices send the most significant byte first. For all others use <code>Device&lt;Bus, address, std::endian::little&gt;</code>.</p>
 <p><b>Addresses</b> have 7 bits. If the datasheet of your device shows two addresses (one for reading and one for writing) or one above 0x7F, divide it by 2. Or look for all devices:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -201,8 +201,8 @@ The avr as slave</h1>
 <div class="line">  .on_request = []() -&gt; uint8_t { <span class="keywordflow">return</span> registers[number++ % 8]; }</div>
 <div class="line">}&gt; Slave;</div>
 <div class="line"><a class="code hl_define" href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a>(Slave);</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Slave.html">alibvr::twi::Slave</a></div><div class="ttdoc">The avr is a device, which is controlled by another master. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:326</div></div>
-<div class="ttc" id="atwi_8h_html_a6ab901ab63fc149faad20e64553a9b75"><div class="ttname"><a href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a></div><div class="ttdeci">#define ALIBVR_TWI_SLAVE(...)</div><div class="ttdoc">Registers the irq handler of a twi::Slave.</div><div class="ttdef"><b>Definition</b> twi.h:406</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Slave.html">alibvr::twi::Slave</a></div><div class="ttdoc">The avr is a device, which is controlled by another master. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:328</div></div>
+<div class="ttc" id="atwi_8h_html_a6ab901ab63fc149faad20e64553a9b75"><div class="ttname"><a href="twi_8h.html#a6ab901ab63fc149faad20e64553a9b75">ALIBVR_TWI_SLAVE</a></div><div class="ttdeci">#define ALIBVR_TWI_SLAVE(...)</div><div class="ttdoc">Registers the irq handler of a twi::Slave.</div><div class="ttdef"><b>Definition</b> twi.h:408</div></div>
 </div><!-- fragment --><p>All functions are executed in the irq handler:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">struct </span>SlaveConfig {</div>
@@ -217,7 +217,7 @@ The avr as slave</h1>
 <div class="line">};</div>
 </div><!-- fragment --><p>The master automatically waits until the irq handler has finished. There are no problems if your program disables irqs for a short time.</p>
 <p>An avr can't be master and slave at the same time, and a second master on the same bus isn't supported.</p>
-<h1><a class="anchor" id="what-was-tested-24"></a>
+<h1><a class="anchor" id="what-was-tested-28"></a>
 What was tested?</h1>
 <p>The master is tested in the simulator with an eeprom. Only the logic of the slave is tested (which function is called for which status), because the simulator doesn't support it well enough. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

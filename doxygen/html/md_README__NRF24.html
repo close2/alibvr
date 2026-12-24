@@ -130,10 +130,10 @@ $(document).ready(function(){initNavTree('md_README__NRF24.html',''); initResiza
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1nrf24_1_1Radio_html"><div class="ttname"><a href="classalibvr_1_1nrf24_1_1Radio.html">alibvr::nrf24::Radio</a></div><div class="ttdoc">A nRF24L01+. Has only static functions.</div><div class="ttdef"><b>Definition</b> nrf24.h:127</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="aclassalibvr_1_1nrf24_1_1Radio_html"><div class="ttname"><a href="classalibvr_1_1nrf24_1_1Radio.html">alibvr::nrf24::Radio</a></div><div class="ttdoc">A nRF24L01+. Has only static functions.</div><div class="ttdef"><b>Definition</b> nrf24.h:124</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>The radio does most of the work: it adds a checksum, acknowledges packets, and sends them again if there was no answer.</p>
 <h1><a class="anchor" id="wiring"></a>
 Wiring</h1>
@@ -189,8 +189,8 @@ Settings</h1>
 <div class="line"> </div>
 <div class="line">  uint32_t spi_frequency = 4000000;</div>
 <div class="line">};</div>
-<div class="ttc" id="anamespacealibvr_1_1nrf24_html_a6b137fb55c3d2fe6fb00ea7e9270a5e9"><div class="ttname"><a href="namespacealibvr_1_1nrf24.html#a6b137fb55c3d2fe6fb00ea7e9270a5e9">alibvr::nrf24::Power</a></div><div class="ttdeci">Power</div><div class="ttdoc">In dBm. 0 dBm is 1 mW.</div><div class="ttdef"><b>Definition</b> nrf24.h:57</div></div>
-<div class="ttc" id="anamespacealibvr_1_1nrf24_html_a7f6698f4e9108a6f4eab04558aa8f806"><div class="ttname"><a href="namespacealibvr_1_1nrf24.html#a7f6698f4e9108a6f4eab04558aa8f806">alibvr::nrf24::DataRate</a></div><div class="ttdeci">DataRate</div><div class="ttdoc">Slower is better: the range is longer.</div><div class="ttdef"><b>Definition</b> nrf24.h:54</div></div>
+<div class="ttc" id="anamespacealibvr_1_1nrf24_html_a6b137fb55c3d2fe6fb00ea7e9270a5e9"><div class="ttname"><a href="namespacealibvr_1_1nrf24.html#a6b137fb55c3d2fe6fb00ea7e9270a5e9">alibvr::nrf24::Power</a></div><div class="ttdeci">Power</div><div class="ttdoc">In dBm. 0 dBm is 1 mW.</div><div class="ttdef"><b>Definition</b> nrf24.h:54</div></div>
+<div class="ttc" id="anamespacealibvr_1_1nrf24_html_a7f6698f4e9108a6f4eab04558aa8f806"><div class="ttname"><a href="namespacealibvr_1_1nrf24.html#a7f6698f4e9108a6f4eab04558aa8f806">alibvr::nrf24::DataRate</a></div><div class="ttdeci">DataRate</div><div class="ttdoc">Slower is better: the range is longer.</div><div class="ttdef"><b>Definition</b> nrf24.h:51</div></div>
 </div><!-- fragment --><p>The channel decides about the frequency, and Wi-Fi uses the same ones. In most countries only 0 - 83 are allowed.</p>
 <p>Other libraries use the same radio settings, but you have to find out their defaults. Often packets have a fixed size:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -245,9 +245,9 @@ Receiving</h1>
 <div class="line">    <span class="keywordflow">if</span> (packet-&gt;pipe == 3) <a class="code hl_function" href="structalibvr_1_1ports_1_1Pin.html#aee6cf34834770ce973323a2426de41a7">PIN_C2::toggle</a>();</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_aee6cf34834770ce973323a2426de41a7"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#aee6cf34834770ce973323a2426de41a7">alibvr::ports::Pin::toggle</a></div><div class="ttdeci">static void toggle()</div><div class="ttdoc">Equivalent to PIN = 1; which toggles the output if pin is in output mode or the internal pullup regis...</div><div class="ttdef"><b>Definition</b> ports.h:305</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_aee6cf34834770ce973323a2426de41a7"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#aee6cf34834770ce973323a2426de41a7">alibvr::ports::Pin::toggle</a></div><div class="ttdeci">static void toggle()</div><div class="ttdoc">Equivalent to PIN = 1; which toggles the output if pin is in output mode or the internal pullup regis...</div><div class="ttdef"><b>Definition</b> ports.h:317</div></div>
 </div><!-- fragment --><p>The packets are neither encrypted, nor protected against copies: don't use them to open your door.</p>
-<h1><a class="anchor" id="saving-power"></a>
+<h1><a class="anchor" id="saving-power-1"></a>
 Saving power</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -259,7 +259,7 @@ Saving power</h1>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><code>turn_off()</code>   </td><td class="markdownTableBodyNone">1 µA   </td></tr>
 </table>
-<p><code>turn_on()</code> takes 5 ms. All settings are kept.</p>
+<p><code>turn_on()</code> takes 5 ms. All settings are kept, and the radio listens again if it did so before.</p>
 <p>With the irq pin the avr can sleep until there is a packet:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// The irq pin of the radio is low as long as there is a new packet.</span></div>
@@ -279,7 +279,7 @@ Saving power</h1>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1External_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1External.html">alibvr::pin_irqs::External</a></div><div class="ttdoc">The irq of PIN_INT0 or PIN_INT1. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:62</div></div>
 <div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:184</div></div>
-</div><!-- fragment --><h1><a class="anchor" id="what-was-tested-14"></a>
+</div><!-- fragment --><h1><a class="anchor" id="what-was-tested-16"></a>
 What was tested?</h1>
 <p>Sending, receiving, lost packets, wrong wires and radios which have to be unlocked, with a simulated radio, which also verifies the timing and all commands. The numbers of registers, bits and commands were compared with the RF24 library. Nothing has been tested on a real avr, or with a real radio. </p>
 </div></div><!-- contents -->

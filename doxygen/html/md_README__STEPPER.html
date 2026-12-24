@@ -115,10 +115,10 @@ $(document).ready(function(){initNavTree('md_README__STEPPER.html',''); initResi
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aclassalibvr_1_1stepper_1_1Motor_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motor.html">alibvr::stepper::Motor</a></div><div class="ttdoc">Everything which is the same for all kinds of motors. Only has static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:208</div></div>
-<div class="ttc" id="aclassalibvr_1_1stepper_1_1Motors_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motors.html">alibvr::stepper::Motors</a></div><div class="ttdoc">All motors. Has only static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:413</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="astepper_8h_html_aaa1931d5343b4ee9267a3f677cbeea51"><div class="ttname"><a href="stepper_8h.html#aaa1931d5343b4ee9267a3f677cbeea51">ALIBVR_STEPPER</a></div><div class="ttdeci">#define ALIBVR_STEPPER(...)</div><div class="ttdoc">Registers the irq handler of stepper::Motors.</div><div class="ttdef"><b>Definition</b> stepper.h:456</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="aclassalibvr_1_1stepper_1_1Motors_html"><div class="ttname"><a href="classalibvr_1_1stepper_1_1Motors.html">alibvr::stepper::Motors</a></div><div class="ttdoc">All motors. Has only static functions.</div><div class="ttdef"><b>Definition</b> stepper.h:419</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="astepper_8h_html_aaa1931d5343b4ee9267a3f677cbeea51"><div class="ttname"><a href="stepper_8h.html#aaa1931d5343b4ee9267a3f677cbeea51">ALIBVR_STEPPER</a></div><div class="ttdeci">#define ALIBVR_STEPPER(...)</div><div class="ttdoc">Registers the irq handler of stepper::Motors.</div><div class="ttdef"><b>Definition</b> stepper.h:469</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>The motors move in the background, one timer irq controls all of them. They accelerate and slow down with a constant acceleration.</p>
 <h1><a class="anchor" id="which-motors"></a>
 Which motors?</h1>
@@ -192,6 +192,7 @@ Moving</h1>
 <td class="markdownTableBodyNone"><code>set_enabled(false)</code>   </td><td class="markdownTableBodyNone">Turns the power off. Not possible together with <code>release_after_ms</code>.   </td></tr>
 </table>
 <p>You may change the target while the motor is moving. If necessary it slows down, and comes back.</p>
+<p><code>Motors::turn_off()</code> stops everything immediately, turns the power of all motors off, and also the timer. <code>init()</code> turns it on again.</p>
 <p>The avr doesn't know the position of the motor after a reset. This is usually solved with a switch:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// Moves until the switch (between D7 and GND) is closed.  This is position 0.</span></div>
@@ -204,8 +205,8 @@ Moving</h1>
 <div class="line">  <span class="keywordflow">while</span> (Belt::is_moving());</div>
 <div class="line">  Belt::move_to(0);  <span class="comment">// back from where it has stopped</span></div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a39c6cf305c532804a0d1c8c2322cc47b"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b">alibvr::ports::Pin::PIN</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PINx &gt; PIN</div><div class="ttdoc">Simplified access to the PIN value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:280</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:297</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a39c6cf305c532804a0d1c8c2322cc47b"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b">alibvr::ports::Pin::PIN</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PINx &gt; PIN</div><div class="ttdoc">Simplified access to the PIN value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:292</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:309</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="how-fast"></a>
 How fast?</h1>
 <p>The timer irq is executed <code>tick_frequency</code> times per second, and a motor can make a step at every second tick:</p>
@@ -228,7 +229,7 @@ How fast?</h1>
 <p>If you don't need fast motors reduce it: <code>Motors&lt;{.tick_frequency = 2000}, ...&gt;</code>.</p>
 <ul>
 <li>Steps are only possible at a tick. At a high speed the time between two steps therefore isn't always the same: with 10000 ticks per second, a motor with 4000 steps per second makes a step after 2 or 3 ticks. The average is correct. For quiet motors <code>max_speed</code> should be much lower than the <code>tick_frequency</code>.</li>
-<li>The real <code>max_speed</code> is up to 3% lower than your setting, the acceleration up to 12%. (Less precise below 100 steps per second.)</li>
+<li>The real <code>max_speed</code> is up to 3% lower than your setting, the acceleration up to 12%. Below 100 steps per second it is less precise, up to 7%. A lower <code>tick_frequency</code> helps.</li>
 <li>If other irq handlers (or disabled irqs) need longer than one tick, a tick is lost and the motor gets slower, but no steps are lost.</li>
 </ul>
 <h1><a class="anchor" id="which-timer"></a>
@@ -241,7 +242,7 @@ Rules</h1>
 <li>The motors of one <code>Motors</code> class must be different.</li>
 <li>Never connect a motor directly with the avr, and never disconnect a motor from its driver while it has power.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-22"></a>
+<h1><a class="anchor" id="what-was-tested-25"></a>
 What was tested?</h1>
 <p>Simulated motors count the steps, and verify every signal: length of the pulses, setup and hold time of the direction (with the times of the DRV8825, which are longer than those of the A4988), and the order of the coils. The time of every step was compared with the formula for constant acceleration. Nothing has been tested with a real motor yet. </p>
 </div></div><!-- contents -->

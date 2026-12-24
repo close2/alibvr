@@ -113,10 +113,10 @@ $(document).ready(function(){initNavTree('md_README__ENCODER.html',''); initResi
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
 <div class="ttc" id="aclassalibvr_1_1encoder_1_1Encoder_html"><div class="ttname"><a href="classalibvr_1_1encoder_1_1Encoder.html">alibvr::encoder::Encoder</a></div><div class="ttdoc">A rotary encoder. Has only static functions.</div><div class="ttdef"><b>Definition</b> encoder.h:78</div></div>
-<div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a></div><div class="ttdoc">A timer. Has only static functions.</div><div class="ttdef"><b>Definition</b> timers.h:222</div></div>
+<div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a></div><div class="ttdoc">A timer. Has only static functions.</div><div class="ttdef"><b>Definition</b> timers.h:219</div></div>
 <div class="ttc" id="aencoder_8h_html_ac5adb20782bc086b660eed722825b254"><div class="ttname"><a href="encoder_8h.html#ac5adb20782bc086b660eed722825b254">ALIBVR_ENCODER</a></div><div class="ttdeci">#define ALIBVR_ENCODER(...)</div><div class="ttdoc">Registers the irq handler of an encoder::Encoder.</div><div class="ttdef"><b>Definition</b> encoder.h:199</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>Connect the contacts A and B with any two pins, and the middle one with GND. If it counts in the wrong direction set <code>.reverse = true</code>.</p>
 <ul>
 <li><code>position()</code> is the number of clicks. It starts with 0, and never leaves the range from <code>min</code> to <code>max</code>. <code>set_position(value)</code> changes it.</li>
@@ -152,7 +152,7 @@ Settings</h1>
 <div class="line">  .a = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_B0</a>(), .b = <a class="code hl_struct" href="structalibvr_1_1ports_1_1Pin.html">PIN_B1</a>(),</div>
 <div class="line">  .on_click = [](int8_t direction) { <a class="code hl_variable" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PIN_B5::PORT</a> = direction == 1; }</div>
 <div class="line">}&gt; Direction;</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:281</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="with-push-button"></a>
 With push button</h1>
 <p>Many encoders have a button, which has its own two contacts. Use <a class="el" href="md_README__BUTTONS.html">buttons.h</a> for it:</p>
@@ -172,15 +172,15 @@ With push button</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(tune);</div>
-<div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:290</div></div>
-<div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:104</div></div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:288</div></div>
+<div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:101</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="contacts-bounce"></a>
 Contacts bounce</h1>
 <p>Every change of a contact consists of many short pulses. This isn't a problem: only one of the two contacts changes at the same time, and every wrong step is followed by a step back. A click is only counted when the knob rests again, i.e. if both contacts are open. (With <code>.steps_per_click = 2</code> also if both are closed.)</p>
 <p>The irq handler is executed for every pulse. If this is too much for your program add a 10 nF capacitor between every contact and GND.</p>
 <p>If irqs are disabled for so long, that more than one step is missed, a click might be lost or wrong. The next ones are correct again.</p>
-<h1><a class="anchor" id="what-was-tested-7"></a>
+<h1><a class="anchor" id="what-was-tested-9"></a>
 What was tested?</h1>
 <p>Encoders with 4 and 2 steps per click were simulated: contacts which bounce for half of the time, pulses which are too short for the irq handler, clicks which are not completed, and missed steps. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

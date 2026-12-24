@@ -20,7 +20,7 @@ var adc_8h =
       [ "SingleConversion", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca6e3e7c571fc4eb77b573a285c53c0e45", null ],
       [ "FreeRunning", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca75564fb3d5bebd9283b77cc37a30463f", null ],
       [ "TriggerAnalogComp", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca0962aacafc90c736d79663cb9d10a37c", null ],
-      [ "TriggerPCInt0", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca35426ead1d424147533ee9191570f81f", null ],
+      [ "TriggerInt0", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4cae6b855917586088a0db71dfbcd913b7e", null ],
       [ "TriggerTimer0CompA", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca47f1bd7e4a8e97b528f2eb714eb20d98", null ],
       [ "TriggerTimer0OvF", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4ca9bcef784715251c2978e6a19c1cc8bd1", null ],
       [ "TriggerTimer1CompB", "adc_8h.html#ad280fa5b2d9f3ee860e013cd1c20ec4caffee9833bb7ba0510dfac5dcfe72cbb8", null ],

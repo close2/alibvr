@@ -5,7 +5,8 @@ var index =
     [ "Documentation:", "index.html#documentation", null ],
     [ "Subsystems:", "index.html#subsystems", null ],
     [ "How does it work?", "index.html#how-does-it-work", [
-      [ "Settings", "index.html#settings", null ]
+      [ "Settings", "index.html#settings", null ],
+      [ "Conventions", "index.html#conventions", null ]
     ] ],
     [ "Converting old programs", "index.html#converting-old-programs", null ],
     [ "Tests", "index.html#tests", null ],

@@ -108,8 +108,9 @@ $(document).ready(function(){initNavTree('analog__comparator_8h.html',''); initR
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 </div>
 <p><a href="analog__comparator_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -181,10 +182,10 @@ Enumerations</h2></td></tr>
 <div class="line">  <span class="keywordflow">for</span> (;;);</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aanalog__comparator_8h_html_a8f7843fb7877439c2f5f4b0649568a6a"><div class="ttname"><a href="analog__comparator_8h.html#a8f7843fb7877439c2f5f4b0649568a6a">ALIBVR_ANALOG_COMPARATOR</a></div><div class="ttdeci">#define ALIBVR_ANALOG_COMPARATOR(...)</div><div class="ttdoc">Registers the task of a Comparator.</div><div class="ttdef"><b>Definition</b> analog_comparator.h:166</div></div>
-<div class="ttc" id="aclassalibvr_1_1analog__comparator_1_1Comparator_html"><div class="ttname"><a href="classalibvr_1_1analog__comparator_1_1Comparator.html">alibvr::analog_comparator::Comparator</a></div><div class="ttdoc">The analog comparator. Has only static functions.</div><div class="ttdef"><b>Definition</b> analog_comparator.h:78</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="aanalog__comparator_8h_html_a8f7843fb7877439c2f5f4b0649568a6a"><div class="ttname"><a href="analog__comparator_8h.html#a8f7843fb7877439c2f5f4b0649568a6a">ALIBVR_ANALOG_COMPARATOR</a></div><div class="ttdeci">#define ALIBVR_ANALOG_COMPARATOR(...)</div><div class="ttdoc">Registers the task of a Comparator.</div><div class="ttdef"><b>Definition</b> analog_comparator.h:184</div></div>
+<div class="ttc" id="aclassalibvr_1_1analog__comparator_1_1Comparator_html"><div class="ttname"><a href="classalibvr_1_1analog__comparator_1_1Comparator.html">alibvr::analog_comparator::Comparator</a></div><div class="ttdoc">The analog comparator. Has only static functions.</div><div class="ttdef"><b>Definition</b> analog_comparator.h:76</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>The comparator is always active. It reacts within 1 us, an adc conversion takes at least 13 us. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a8f7843fb7877439c2f5f4b0649568a6a" name="a8f7843fb7877439c2f5f4b0649568a6a"></a>

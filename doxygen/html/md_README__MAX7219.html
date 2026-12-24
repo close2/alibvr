@@ -109,7 +109,7 @@ $(document).ready(function(){initNavTree('md_README__MAX7219.html',''); initResi
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1max7219_1_1Digits_html"><div class="ttname"><a href="classalibvr_1_1max7219_1_1Digits.html">alibvr::max7219::Digits</a></div><div class="ttdoc">7-segment digits. Has only static functions.</div><div class="ttdef"><b>Definition</b> max7219.h:182</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="connection"></a>
 Connection</h1>
 <table class="markdownTable">
@@ -193,7 +193,7 @@ Matrix</h1>
 <div class="line">    _delay_ms(50);</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1max7219_1_1Matrix_html"><div class="ttname"><a href="classalibvr_1_1max7219_1_1Matrix.html">alibvr::max7219::Matrix</a></div><div class="ttdoc">8x8 led matrices, which are used as one wide display. Has only static functions.</div><div class="ttdef"><b>Definition</b> max7219.h:329</div></div>
+<div class="ttc" id="aclassalibvr_1_1max7219_1_1Matrix_html"><div class="ttname"><a href="classalibvr_1_1max7219_1_1Matrix.html">alibvr::max7219::Matrix</a></div><div class="ttdoc">8x8 led matrices, which are used as one wide display. Has only static functions.</div><div class="ttdef"><b>Definition</b> max7219.h:337</div></div>
 </div><!-- fragment --><ul>
 <li><code>set(x, y)</code>, <code>set(x, y, false)</code> and <code>get(x, y)</code>: one pixel. 0, 0 is the upper left corner.</li>
 <li><code>draw(x, y, picture)</code> copies 8x8 pixels.</li>
@@ -238,7 +238,7 @@ Both</h1>
 <li><code>turn_off()</code> and <code>turn_on()</code>. The content isn't lost.</li>
 <li>If there is noise (for instance long cables) a chip might turn itself off, or show nonsense. Execute <code>init()</code> from time to time.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-12"></a>
+<h1><a class="anchor" id="what-was-tested-14"></a>
 What was tested?</h1>
 <p>The simulator contains a row of 2 chips, which checks the spi settings, the length of every transfer and the registers. Nothing has been tested with real modules yet, so the settings for the orientation of common modules aren't listed here. </p>
 </div></div><!-- contents -->

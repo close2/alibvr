@@ -245,7 +245,27 @@ volatile</h1>
 <p>All registers are <code>volatile</code>. C++20 has deprecated a few ways to use such variables. What you will most likely see is this:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line">uint8_t x = PORTB = 3;  <span class="comment">// warning: using value of assignment with &#39;volatile&#39;-qualified left operand is deprecated</span></div>
-</div><!-- fragment --><p>It isn't clear if <code>PORTB</code> is read again. Use two lines. <code>PORTB |= 1</code> is fine with avr-gcc 14. </p>
+</div><!-- fragment --><p>It isn't clear if <code>PORTB</code> is read again. Use two lines. <code>PORTB |= 1</code> is fine with avr-gcc 14.</p>
+<h2><a class="anchor" id="volatile-isnt-atomic"></a>
+volatile isn't atomic</h2>
+<p><code>PORTB |= 1</code> reads the register, changes a bit, and writes everything back. If an irq handler changes another bit in between, its change is lost. The avr has the instructions <code>sbi</code> and <code>cbi</code>, which set or clear one bit at once, and gcc uses them. But this is an optimization, and nobody guarantees it: with <code>-Og</code> there are three instructions.</p>
+<p>If a single instruction is necessary the only safe way is to write it:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="keyword">const</span> _IoBit&amp; operator=(<span class="keywordtype">bool</span> value)<span class="keyword"> const </span>{</div>
+<div class="line">  <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (io == IOReg::PINx) {</div>
+<div class="line">    <span class="comment">// Writing 1 to a PINx bit toggles the output, writing 0 does nothing.</span></div>
+<div class="line">    <span class="comment">// Must not be |=, which would toggle all pins which are currently high.</span></div>
+<div class="line">    <span class="keywordflow">if</span> (value) _reg&lt;port, io&gt;() = _BV(bit);</div>
+<div class="line">  } <span class="keywordflow">else</span> {</div>
+<div class="line">    <span class="comment">// `reg |= _BV(bit);` is the same instruction, but only with -Os, -O1,...</span></div>
+<div class="line">    <span class="comment">// Otherwise it consists of 3 instructions, and changes made by an irq handler</span></div>
+<div class="line">    <span class="comment">// in between would be lost.</span></div>
+<div class="line">    <span class="keywordflow">if</span> (value) <span class="keyword">asm</span> <span class="keyword">volatile</span>(<span class="stringliteral">&quot;sbi %0, %1&quot;</span> :: <span class="stringliteral">&quot;I&quot;</span> (_io_address&lt;port, io&gt;()), <span class="stringliteral">&quot;I&quot;</span> (bit));</div>
+<div class="line">    <span class="keywordflow">else</span> <span class="keyword">asm</span> <span class="keyword">volatile</span>(<span class="stringliteral">&quot;cbi %0, %1&quot;</span> :: <span class="stringliteral">&quot;I&quot;</span> (_io_address&lt;port, io&gt;()), <span class="stringliteral">&quot;I&quot;</span> (bit));</div>
+<div class="line">  }</div>
+<div class="line">  <span class="keywordflow">return</span> *<span class="keyword">this</span>;</div>
+<div class="line">}</div>
+</div><!-- fragment --><p><code>"I"</code> means that the argument must be a constant from 0 to 63. Because port and bit are template arguments this is always true. Everything longer than one instruction needs an <code>ATOMIC_BLOCK</code> of avr-libc, or <a class="el" href="md_cpp_2types.html#stdatomic">`std::atomic`</a>. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

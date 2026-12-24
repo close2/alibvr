@@ -113,7 +113,7 @@ Watchdog</h1>
 <div class="line">    watchdog::reset();  <span class="comment">// At least once every second.</span></div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><ul>
 <li><code>enable(timeout)</code> starts the watchdog.</li>
 <li><code>reset()</code> must be called before the time is over.</li>
@@ -133,6 +133,7 @@ Watchdog</h1>
 <div class="line">  <span class="keywordtype">bool</span> watchdog;</div>
 <div class="line">};</div>
 </div><!-- fragment --><p>After a restart by the watchdog it is <em>still running</em>, with a timeout of 16 ms. If your program needs longer until the first <code>reset()</code>, the avr is restarted forever. Including <code><a class="el" href="watchdog_8h.html" title="The watchdog restarts the avr if your program hangs.">watchdog.h</a></code> prevents this: the watchdog is turned off before <code>main</code>.</p>
+<p><code>restart()</code> uses the watchdog as well: <code>reset_cause().watchdog</code> is also true afterwards. If you have to know the difference, remember it in the <a class="el" href="md_README__EEPROM.html">eeprom</a> before.</p>
 <p><code>reset_cause()</code> is stored in the register <code>GPIOR2</code>. Some boot loaders delete the information.</p>
 <h1><a class="anchor" id="power-down"></a>
 Power down</h1>
@@ -153,7 +154,7 @@ Power down</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
 </div><!-- fragment --><p><code>power_down_for(timeout)</code> uses the watchdog to wake up. You need <code><a class="el" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8" title="Generates all necessary interrupt handlers.">ALIBVR_IRQS()</a>;</code>, because it is used with an irq.</p>
 <p><code>power_down_until(function)</code> waits for something else:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -180,12 +181,13 @@ Power down</h1>
 <h1><a class="anchor" id="rules-14"></a>
 Rules</h1>
 <ul>
+<li>The fuse <code>WDTON</code> must not be programmed (it isn't in new chips). Otherwise the watchdog can't be turned off, and restarts the avr instead of waking it.</li>
 <li>The system clock and all timers stand still. Tasks are executed later than expected.</li>
 <li>Call <code>flush()</code> of your <a class="el" href="md_README__UART.html">uart</a> first.</li>
 <li>The adc is turned off, and on again afterwards.</li>
 <li>To reach less than 1 µA every input needs a defined state (a pull up is enough).</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-26"></a>
+<h1><a class="anchor" id="what-was-tested-30"></a>
 What was tested?</h1>
 <p>Restarting, <code>reset_cause()</code> and <code>power_down_for()</code> are tested in the simulator, which doesn't stop the timers. Nothing has been tested on a real avr yet, and the current was not measured: all numbers are from the datasheet. </p>
 </div></div><!-- contents -->

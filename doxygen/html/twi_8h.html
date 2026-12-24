@@ -107,11 +107,12 @@ $(document).ready(function(){initNavTree('twi_8h.html',''); initResizable(); });
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;span&gt;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="twi_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -181,9 +182,9 @@ Enumerations</h2></td></tr>
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:262</div></div>
 </div><!-- fragment --><p>The master functions wait until everything has been transferred. They never wait forever.</p>
 <p>Bus with more than one master aren't supported. </p>
 </div><h2 class="groupheader">Macro Definition Documentation</h2>

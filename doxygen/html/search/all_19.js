@@ -10,6 +10,6 @@ var searchData=
   ['variable_20or_20array_7',['Function, variable or array?',['../md_cpp_2templates.html#function-variable-or-array',1,'']]],
   ['variables_8',['inline variables',['../md_cpp_2headers.html#inline-variables',1,'']]],
   ['volatile_9',['volatile',['../md_cpp_2standard__library.html#registers-are-volatile',1,'Registers are volatile'],['../md_cpp_2types.html#volatile',1,'volatile']]],
-  ['voltages_10',['Reference voltages',['../md_README__ADC.html#reference-voltages',1,'']]],
-  ['voltages_20or_20modes_11',['Switching between different inputs, reference voltages or modes',['../md_README__ADC.html#switching-between-different-inputs-reference-voltages-or-modes',1,'']]]
+  ['volatile_20isn_20t_20atomic_10',['volatile isn&apos;t atomic',['../md_cpp_2types.html#volatile-isnt-atomic',1,'']]],
+  ['voltages_11',['voltages',['../md_README__ADC.html#reference-voltages',1,'Reference voltages'],['../md_README__ADC.html#switching-between-different-inputs-or-reference-voltages',1,'Switching between different inputs or reference voltages']]]
 ];

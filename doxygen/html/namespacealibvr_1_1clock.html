@@ -225,18 +225,18 @@ template&lt;Tick T&gt; </div>
 <p>In order for this function to work correctly the type of target_clock (which is a template argument) must be big enough:</p>
 <p><em>The type of target_clock must be big enough to represent <code>previous_clock - clock</code>.</em></p>
 <p>The maximum values uint8_t, uint16_t, uint32_t and uint64_t can represent are:</p>
-<p>At 1 MHz:</p><ul>
-<li>uint8_t: 16.384 ms</li>
-<li>uint16_t: 4.194304 s</li>
-<li>uint32_t: ~76 hours</li>
-<li>uint64_t: ~37'410'690 years</li>
-</ul>
-<p>At 8 MHz:</p><ul>
-<li>uint8_t: 2.048 ms</li>
-<li>uint16_t: 0.524288 s</li>
-<li>uint32_t: ~9.5 hours</li>
-<li>uint64_t: ~4'654'596 years</li>
-</ul>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">1MHz   </th><th class="markdownTableHeadNone">8MHz   </th><th class="markdownTableHeadNone">16MHz    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">uint8_t   </td><td class="markdownTableBodyNone">16.384 ms   </td><td class="markdownTableBodyNone">2.048 ms   </td><td class="markdownTableBodyNone">1.024 ms    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">uint16_t   </td><td class="markdownTableBodyNone">4.19 s   </td><td class="markdownTableBodyNone">0.52 s   </td><td class="markdownTableBodyNone">0.26 s    </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">uint32_t   </td><td class="markdownTableBodyNone">76 hours   </td><td class="markdownTableBodyNone">9.5 hours   </td><td class="markdownTableBodyNone">4.8 hours    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">uint64_t   </td><td class="markdownTableBodyNone">37'410'690 years   </td><td class="markdownTableBodyNone">4'676'336 years   </td><td class="markdownTableBodyNone">2'338'168 years   </td></tr>
+</table>
 <p>The previous_clock is necessary because all clock operations assume that the system clock may wrap.</p>
 <p>clock_reached uses the same type for the system clock as the type of target_clock (which is a template argument).</p>
 <p>The previous_clock argument allows us to determine if the system clock has wrapped. If the system clock is smaller than previous_clock wrapping has occured.</p>
@@ -290,7 +290,8 @@ template&lt;Tick T&gt; </div>
 <p>Calculate if target system clock has been reached. </p>
 <p>This function uses the current system clock as clock value and the current clock minus half the size of T as previous_clock.</p>
 <p>E.g. if T is uint8_t the current system clock minus 128 is used as previous clock.</p>
-<p>The type of target_clock must be big enough. See <a class="el" href="namespacealibvr_1_1clock.html#a1ef7801452894057f8c42a7e4295e3bf" title="Calculate if target system clock has been reached.">clock_reached(T clock, T previous_clock, T target_clock)</a> for details.</p>
+<p>The type of target_clock must be big enough: the target must be closer than <em>half</em> of the durations listed at <a class="el" href="namespacealibvr_1_1clock.html#a1ef7801452894057f8c42a7e4295e3bf" title="Calculate if target system clock has been reached.">clock_reached(T clock, T previous_clock, T target_clock)</a>.</p>
+<p>The compiler can't verify this: <code>now&lt;uint16_t&gt;() + ms_to_units&lt;1000&gt;()</code> is wrong for 8 MHz, but there is no warning. Use <code>uint32_t</code> if in doubt.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">T</td><td>The type size used for clock comparisons. </td></tr>
@@ -349,7 +350,8 @@ template&lt;Tick T, typename U &gt; </div>
 </div><div class="memdoc">
 
 <p>Calculate if the difference between previous_clock and current_clock is bigger than duration. </p>
-<p>This function will return a correct result, even if Clock has wrapped around. It is however up to the caller to make sure that the clock type T is big enough.</p>
+<p>This function will return a correct result, even if Clock has wrapped around. The clock type T must be big enough: a <code>uint8_t</code> can never be bigger than 1000. Compiling fails if duration is a constant, and too long.</p>
+<p>Call it often enough: after T has wrapped around completely, the function returns false again.</p>
 <p>Unless you have multiple comparisons with different durations, use the simpler duration_passed function, which only requires previous_clock.</p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
@@ -399,10 +401,11 @@ template&lt;Tick T, typename U &gt; </div>
 </div><div class="memdoc">
 
 <p>Calculate if duration has passed since previous_clock. </p>
-<p>This function will return a correct result, even if Clock has wrapped around. It is however up to the caller to make sure that the clock type T is big enough.</p>
+<p>This function will return a correct result, even if Clock has wrapped around. See <a class="el" href="namespacealibvr_1_1clock.html#ac874c3436b9047a1389224de8ba4995d" title="Calculate if the difference between previous_clock and current_clock is bigger than duration.">duration_passed(T, T, U)</a> for the type of previous_clock.</p>
+<p>To wait: <code>uint16_t prev = Clock; while (!duration_passed(prev, duration));</code></p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">previous_clock</td><td>The clock value (in "units") to which duration is added. It is ok if previous_clock is the current Clock: <code>uint16_t prev = Clock; while (!duration_passed(prev, duration)) prev = Clock;</code> </td></tr>
+    <tr><td class="paramname">previous_clock</td><td>The clock value (in "units") to which duration is added. </td></tr>
     <tr><td class="paramname">duration</td><td>The duration in "units" which should pass since previous_clock. See ms_to_units and us_to_units. </td></tr>
   </table>
   </dd>
@@ -429,7 +432,9 @@ template&lt;uint32_t time, <a class="el" href="namespacealibvr_1_1clock.html#a95
 
 <p>Convert ms to "units". </p>
 <p>All inputs are template arguments and the function is <code>consteval</code>. It is guaranteed that the compiler calculates everything during compile time.</p>
-<p>If the result doesn't fit into the type of your variable the compiler will warn you.</p>
+<p>If the result doesn't fit into the type of your variable the compiler will warn you:</p>
+<p><code>uint16_t pause = ms_to_units&lt;1000&gt;();</code> is too long for 8 MHz.</p>
+<p>Compiling fails if the result doesn't fit into 32 bits, or if the duration is shorter than one unit.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">time</td><td>The time duration in ms, which should be converted. </td></tr>
@@ -513,19 +518,19 @@ template&lt;Tick T&gt; </div>
 <p>Assuming a prescale of 1/64 the returned value overflows every:</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
-<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">1MHz   </th><th class="markdownTableHeadNone">8MHz    </th></tr>
+<th class="markdownTableHeadNone"></th><th class="markdownTableHeadNone">1MHz   </th><th class="markdownTableHeadNone">8MHz   </th><th class="markdownTableHeadNone">16MHz    </th></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">uint8_t   </td><td class="markdownTableBodyNone">16'384µs   </td><td class="markdownTableBodyNone">2'048µs    </td></tr>
+<td class="markdownTableBodyNone">uint8_t   </td><td class="markdownTableBodyNone">16'384µs   </td><td class="markdownTableBodyNone">2'048µs   </td><td class="markdownTableBodyNone">1'024µs    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">uint16_t   </td><td class="markdownTableBodyNone">4'194'304µs   </td><td class="markdownTableBodyNone">524'288µs    </td></tr>
+<td class="markdownTableBodyNone">uint16_t   </td><td class="markdownTableBodyNone">4'194'304µs   </td><td class="markdownTableBodyNone">524'288µs   </td><td class="markdownTableBodyNone">262'144µs    </td></tr>
 <tr class="markdownTableRowOdd">
-<td class="markdownTableBodyNone">uint32_t   </td><td class="markdownTableBodyNone">76 hours   </td><td class="markdownTableBodyNone">9.5 hours    </td></tr>
+<td class="markdownTableBodyNone">uint32_t   </td><td class="markdownTableBodyNone">76 hours   </td><td class="markdownTableBodyNone">9.5 hours   </td><td class="markdownTableBodyNone">4.8 hours    </td></tr>
 <tr class="markdownTableRowEven">
-<td class="markdownTableBodyNone">uint64_t   </td><td class="markdownTableBodyNone">37'410'690 years   </td><td class="markdownTableBodyNone">4'654'596 years   </td></tr>
+<td class="markdownTableBodyNone">uint64_t   </td><td class="markdownTableBodyNone">37'410'690 years   </td><td class="markdownTableBodyNone">4'676'336 years   </td><td class="markdownTableBodyNone">2'338'168 years   </td></tr>
 </table>
 <p>It is therefore not guaranteed that the returned value increases when calling this function multiple times.</p>
 <p>However. If you stay below the mentioned overflow duration substracting an earlier return value from a later return value will give you a correct time difference (in "units").</p>
-<p>Also works if irqs are disabled or inside irq handlers, as long as irqs aren't disabled for longer than one <code>Timer0</code> overflow. </p>
+<p>Also works if irqs are disabled or inside irq handlers, as long as irqs aren't disabled for longer than 256 units. (Otherwise an overflow is lost, and the clock is slow.) </p>
 
 </div>
 </div>

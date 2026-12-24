@@ -124,7 +124,7 @@ Doxygen documentation</h1>
 <div class="line">T1      OC0B     5   D5   DIP_11 ┃   ┃ DIP_18   12   B4   MISO</div>
 <div class="line">AIN0    OC0A     6   D6   DIP_12 ┃   ┃ DIP_17   11   B3   MOSI   OC2A</div>
 <div class="line">AIN1             7   D7   DIP_13 ┃   ┃ DIP_16   10   B2   SS     OC1B</div>
-<div class="line">ICP1    CLK0     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A</div>
+<div class="line">ICP1    CLKO     8   B0   DIP_14 ┃   ┃ DIP_15    9   B1          OC1A</div>
 <div class="line">                                 ┗━━━┛</div>
 </div><!-- fragment --><p>Pins <code>VCC</code>, <code>GND</code>, <code>AREF</code> and <code>AVCC</code> are only for documentation and don't provide <code>typedef</code>s.</p>
 <h1><a class="anchor" id="setting-or-reading-single-ddr-port-or-pin-bits"></a>
@@ -140,7 +140,7 @@ Setting or reading single DDR, PORT or PIN bits:</h1>
 <div class="line">Pin_In::setToInput(alibvr::ports::PullUp::HighZ);  <span class="comment">// Sets DDR and then PORT (pullup).</span></div>
 <div class="line"> </div>
 <div class="line"><span class="keywordtype">bool</span> i = Pin_In::PIN;    <span class="comment">// Read a value.</span></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><h1><a class="anchor" id="assigning--reading-multiple-ddr-port-or-pin-bits-in-an-optimized-way"></a>
 Assigning / Reading multiple DDR, PORT or PIN bits in an optimized way:</h1>
 <div class="fragment"><div class="line"> ++</div>
@@ -201,7 +201,10 @@ Complete examples:</h1>
 <div class="line"> </div>
 <div class="line">Led::DDR = alibvr::ports::DataDirection::Output;   <span class="comment">// Put Led pin into output mode.</span></div>
 <div class="line">Led::PORT = 1;  <span class="comment">// Set Led pin output to high. (I.e. turn it on.)</span></div>
-</div><!-- fragment --><p>Note that the compiler is able to optimize the <code>Led::xxx</code> assignments into simple <code>sbi</code> calls. </p>
+</div><!-- fragment --><p>An assignment to a single <code>PORT</code> or <code>DDR</code> bit is always one <code>sbi</code> or <code>cbi</code> instruction, also without optimization. An irq handler which changes other pins of the same port can't interrupt it. (<code>set_pins</code> and <code>set_bits</code> need several instructions.)</p>
+<h1><a class="anchor" id="what-was-tested-18"></a>
+What was tested?</h1>
+<p>Everything on this page was tested in the simulator: all values for pins on several ports, and an irq handler which uses the same port as the main program. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->
 </div><!-- PageDoc -->
 </div><!-- doc-content -->

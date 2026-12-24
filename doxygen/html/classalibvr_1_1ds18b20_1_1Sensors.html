@@ -139,7 +139,7 @@ static constexpr uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>
 <tr class="memdesc:a6e86581b5b9ab24e2cb2694b9e95571b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The longest time from the datasheet, plus 7% because the internal oscillator of the avr isn't precise. <br /></td></tr>
 <tr class="separator:a6e86581b5b9ab24e2cb2694b9e95571b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9cda92964444e8399762f41879af5b55" id="r_a9cda92964444e8399762f41879af5b55"><td class="memItemLeft" align="right" valign="top">static constexpr uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1ds18b20_1_1Sensors.html#a9cda92964444e8399762f41879af5b55">measurement_units</a></td></tr>
-<tr class="memdesc:a9cda92964444e8399762f41879af5b55"><td class="mdescLeft">&#160;</td><td class="mdescRight">The same in units of the clock. For tasks.  <br /></td></tr>
+<tr class="memdesc:a9cda92964444e8399762f41879af5b55"><td class="mdescLeft">&#160;</td><td class="mdescRight">How long a task should pause.  <br /></td></tr>
 <tr class="separator:a9cda92964444e8399762f41879af5b55"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -211,9 +211,10 @@ template&lt;typename Bus , Resolution resolution = Resolution::Bits12&gt; </div>
 </table>
 </div><div class="memdoc">
 <b>Initial value:</b><div class="fragment"><div class="line">=</div>
-<div class="line">      alibvr::clock::ms_to_units&lt;measurement_ms&gt;() + 1</div>
+<div class="line">      alibvr::clock::ms_to_units&lt;measurement_ms + 50&gt;()</div>
 </div><!-- fragment -->
-<p>The same in units of the clock. For tasks. </p>
+<p>How long a task should pause. </p>
+<p>The pause of a task includes the time the task itself needs: this value is 50 ms longer than the measurement, for <a class="el" href="classalibvr_1_1ds18b20_1_1Sensors.html#a44734bdcc4c6e4e1900b02c4758333a6" title="Starts a measurement of all sensors. Needs 6 ms.">start()</a>, <a class="el" href="classalibvr_1_1ds18b20_1_1Sensors.html#a3160d10ae461cdd11de5325924cf921c" title="The result, if there is only one sensor (and nothing else) on the bus.">read()</a> and something else. </p>
 
 </div>
 </div>

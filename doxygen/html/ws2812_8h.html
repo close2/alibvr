@@ -106,9 +106,9 @@ $(document).ready(function(){initNavTree('ws2812_8h.html',''); initResizable(); 
 <code>#include &lt;avr/interrupt.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
 <code>#include &lt;span&gt;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
 </div>
 <p><a href="ws2812_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -184,8 +184,8 @@ requires (std::same_as&lt;C, <a class="el" href="structalibvr_1_1ws2812_1_1Color
 <div class="line">    _delay_ms(100);</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1ws2812_1_1Strip_html"><div class="ttname"><a href="classalibvr_1_1ws2812_1_1Strip.html">alibvr::ws2812::Strip</a></div><div class="ttdoc">A strip of leds. Has only static functions.</div><div class="ttdef"><b>Definition</b> ws2812.h:175</div></div>
-<div class="ttc" id="astructalibvr_1_1ws2812_1_1Color_html"><div class="ttname"><a href="structalibvr_1_1ws2812_1_1Color.html">alibvr::ws2812::Color</a></div><div class="ttdoc">The color of one led. 0 is off, 255 the maximum.</div><div class="ttdef"><b>Definition</b> ws2812.h:48</div></div>
+<div class="ttc" id="aclassalibvr_1_1ws2812_1_1Strip_html"><div class="ttname"><a href="classalibvr_1_1ws2812_1_1Strip.html">alibvr::ws2812::Strip</a></div><div class="ttdoc">A strip of leds. Has only static functions.</div><div class="ttdef"><b>Definition</b> ws2812.h:172</div></div>
+<div class="ttc" id="astructalibvr_1_1ws2812_1_1Color_html"><div class="ttname"><a href="structalibvr_1_1ws2812_1_1Color.html">alibvr::ws2812::Color</a></div><div class="ttdoc">The color of one led. 0 is off, 255 the maximum.</div><div class="ttdef"><b>Definition</b> ws2812.h:45</div></div>
 </div><!-- fragment --><p>All leds share one data line. A bit is a short or a long pulse:</p>
 <div class="fragment"><div class="line">0  ▔▔▁▁▁▁▁▁   0.3 us high</div>
 <div class="line">1  ▔▔▔▔▔▁▁▁   0.7 us high</div>

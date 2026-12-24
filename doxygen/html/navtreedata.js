@@ -31,7 +31,8 @@ var NAVTREE =
       [ "consteval", "md_cpp_2compile__time.html#consteval", null ],
       [ "constinit", "md_cpp_2compile__time.html#constinit", null ],
       [ "if constexpr", "md_cpp_2compile__time.html#if-constexpr", null ],
-      [ "static_assert", "md_cpp_2compile__time.html#static_assert", null ]
+      [ "static_assert", "md_cpp_2compile__time.html#static_assert", null ],
+      [ "Errors without static_assert", "md_cpp_2compile__time.html#errors-without-static_assert", null ]
     ] ],
     [ "Header only libraries", "md_cpp_2headers.html", [
       [ "inline variables", "md_cpp_2headers.html#inline-variables", [
@@ -103,7 +104,9 @@ var NAVTREE =
       [ "std::atomic", "md_cpp_2types.html#stdatomic", null ],
       [ "<tt>[[no_unique_address]]</tt>", "md_cpp_2types.html#no_unique_address", null ],
       [ "Other attributes", "md_cpp_2types.html#other-attributes", null ],
-      [ "volatile", "md_cpp_2types.html#volatile", null ]
+      [ "volatile", "md_cpp_2types.html#volatile", [
+        [ "volatile isn't atomic", "md_cpp_2types.html#volatile-isnt-atomic", null ]
+      ] ]
     ] ],
     [ "Analog to digital conversion", "md_README__ADC.html", [
       [ "Doxygen documentation", "md_README__ADC.html#doxygen-documentation", null ],
@@ -114,18 +117,20 @@ var NAVTREE =
       [ "Synchronous conversions", "md_README__ADC.html#synchronous-conversions", null ],
       [ "Background conversions", "md_README__ADC.html#background-conversions", null ],
       [ "Adc Tasks and Adc Irq handler", "md_README__ADC.html#adc-tasks-and-adc-irq-handler", null ],
-      [ "Switching between different inputs, reference voltages or modes", "md_README__ADC.html#switching-between-different-inputs-reference-voltages-or-modes", null ]
+      [ "Switching between different inputs or reference voltages", "md_README__ADC.html#switching-between-different-inputs-or-reference-voltages", null ],
+      [ "Saving power", "md_README__ADC.html#saving-power", null ],
+      [ "What was tested?", "md_README__ADC.html#what-was-tested", null ]
     ] ],
     [ "Analog comparator", "md_README__ANALOG__COMPARATOR.html", [
       [ "Settings", "md_README__ANALOG__COMPARATOR.html#settings-2", null ],
       [ "Input capture", "md_README__ANALOG__COMPARATOR.html#input-capture", null ],
-      [ "What was tested?", "md_README__ANALOG__COMPARATOR.html#what-was-tested", null ]
+      [ "What was tested?", "md_README__ANALOG__COMPARATOR.html#what-was-tested-1", null ]
     ] ],
     [ "Temperature, pressure and humidity (BME280, BMP280)", "md_README__BME280.html", [
       [ "Measure", "md_README__BME280.html#measure", null ],
       [ "Settings", "md_README__BME280.html#settings-3", null ],
       [ "Rules", "md_README__BME280.html#rules-1", null ],
-      [ "What was tested?", "md_README__BME280.html#what-was-tested-1", null ]
+      [ "What was tested?", "md_README__BME280.html#what-was-tested-2", null ]
     ] ],
     [ "Buttons and keypads", "md_README__BUTTONS.html", [
       [ "Settings", "md_README__BUTTONS.html#settings-4", null ],
@@ -133,20 +138,22 @@ var NAVTREE =
       [ "Registration", "md_README__BUTTONS.html#registration", null ],
       [ "Together with sleeping", "md_README__BUTTONS.html#together-with-sleeping", null ],
       [ "Rotary encoders", "md_README__BUTTONS.html#rotary-encoders", null ],
-      [ "What was tested?", "md_README__BUTTONS.html#what-was-tested-2", null ]
+      [ "What was tested?", "md_README__BUTTONS.html#what-was-tested-3", null ]
     ] ],
     [ "System clock", "md_README__CLOCK.html", [
       [ "Usage", "md_README__CLOCK.html#usage", [
         [ "Conversion to and from ms or µs", "md_README__CLOCK.html#conversion-to-and-from-ms-or-µs", null ],
         [ "Calculate if duration has passed", "md_README__CLOCK.html#calculate-if-duration-has-passed", null ],
         [ "Calculate if a clock value has been reached.", "md_README__CLOCK.html#calculate-if-a-clock-value-has-been-reached", null ]
-      ] ]
+      ] ],
+      [ "Accuracy", "md_README__CLOCK.html#accuracy", null ],
+      [ "What was tested", "md_README__CLOCK.html#what-was-tested-4", null ]
     ] ],
     [ "DHT22 and DHT11", "md_README__DHT.html", [
       [ "Settings", "md_README__DHT.html#settings-5", null ],
       [ "Rules", "md_README__DHT.html#rules-2", null ],
       [ "Irqs", "md_README__DHT.html#irqs", null ],
-      [ "What was tested?", "md_README__DHT.html#what-was-tested-3", null ]
+      [ "What was tested?", "md_README__DHT.html#what-was-tested-5", null ]
     ] ],
     [ "DS18B20 and 1-Wire", "md_README__DS18B20.html", [
       [ "Measuring", "md_README__DS18B20.html#measuring", null ],
@@ -154,25 +161,25 @@ var NAVTREE =
       [ "1-Wire", "md_README__DS18B20.html#autotoc_md1-wire", null ],
       [ "Settings of the bus", "md_README__DS18B20.html#settings-of-the-bus", null ],
       [ "Rules", "md_README__DS18B20.html#rules-3", null ],
-      [ "What was tested?", "md_README__DS18B20.html#what-was-tested-4", null ]
+      [ "What was tested?", "md_README__DS18B20.html#what-was-tested-6", null ]
     ] ],
     [ "Clock with battery (DS3231)", "md_README__DS3231.html", [
       [ "Time", "md_README__DS3231.html#time", null ],
       [ "Alarms", "md_README__DS3231.html#alarms", null ],
       [ "Temperature", "md_README__DS3231.html#temperature", null ],
       [ "DS1307", "md_README__DS3231.html#ds1307", null ],
-      [ "What was tested?", "md_README__DS3231.html#what-was-tested-5", null ]
+      [ "What was tested?", "md_README__DS3231.html#what-was-tested-7", null ]
     ] ],
     [ "Eeprom", "md_README__EEPROM.html", [
       [ "More than one value", "md_README__EEPROM.html#more-than-one-value", null ],
       [ "Rules", "md_README__EEPROM.html#rules-4", null ],
-      [ "What was tested?", "md_README__EEPROM.html#what-was-tested-6", null ]
+      [ "What was tested?", "md_README__EEPROM.html#what-was-tested-8", null ]
     ] ],
     [ "Rotary encoders", "md_README__ENCODER.html", [
       [ "Settings", "md_README__ENCODER.html#settings-6", null ],
       [ "With push button", "md_README__ENCODER.html#with-push-button", null ],
       [ "Contacts bounce", "md_README__ENCODER.html#contacts-bounce", null ],
-      [ "What was tested?", "md_README__ENCODER.html#what-was-tested-7", null ]
+      [ "What was tested?", "md_README__ENCODER.html#what-was-tested-9", null ]
     ] ],
     [ "Recipes for I2C chips", "md_README__I2C__RECIPES.html", [
       [ "PCF8574: 8 additional pins", "md_README__I2C__RECIPES.html#pcf8574-8-additional-pins", null ],
@@ -185,32 +192,32 @@ var NAVTREE =
       [ "INA219: current", "md_README__I2C__RECIPES.html#ina219-current", null ],
       [ "MPU6050: acceleration", "md_README__I2C__RECIPES.html#mpu6050-acceleration", null ],
       [ "LCD with backpack", "md_README__I2C__RECIPES.html#lcd-with-backpack", null ],
-      [ "What was tested?", "md_README__I2C__RECIPES.html#what-was-tested-8", null ]
+      [ "What was tested?", "md_README__I2C__RECIPES.html#what-was-tested-10", null ]
     ] ],
     [ "Infrared remote controls", "md_README__INFRARED.html", [
       [ "Receiving", "md_README__INFRARED.html#receiving", null ],
       [ "Addresses", "md_README__INFRARED.html#addresses", null ],
       [ "Sending", "md_README__INFRARED.html#sending", null ],
-      [ "What was tested?", "md_README__INFRARED.html#what-was-tested-9", null ]
+      [ "What was tested?", "md_README__INFRARED.html#what-was-tested-11", null ]
     ] ],
     [ "Input capture", "md_README__INPUT__CAPTURE.html", [
       [ "Settings", "md_README__INPUT__CAPTURE.html#settings-7", null ],
       [ "Results", "md_README__INPUT__CAPTURE.html#results", null ],
       [ "Every edge", "md_README__INPUT__CAPTURE.html#every-edge", null ],
       [ "Limits", "md_README__INPUT__CAPTURE.html#limits", null ],
-      [ "What was tested?", "md_README__INPUT__CAPTURE.html#what-was-tested-10", null ]
+      [ "What was tested?", "md_README__INPUT__CAPTURE.html#what-was-tested-12", null ]
     ] ],
     [ "LCD", "md_README__LCD.html", [
       [ "Settings", "md_README__LCD.html#settings-8", null ],
       [ "Functions", "md_README__LCD.html#functions", null ],
-      [ "What was tested?", "md_README__LCD.html#what-was-tested-11", null ]
+      [ "What was tested?", "md_README__LCD.html#what-was-tested-13", null ]
     ] ],
     [ "MAX7219: 7-segment displays and led matrices", "md_README__MAX7219.html", [
       [ "Connection", "md_README__MAX7219.html#connection", null ],
       [ "Digits", "md_README__MAX7219.html#digits", null ],
       [ "Matrix", "md_README__MAX7219.html#matrix", null ],
       [ "Both", "md_README__MAX7219.html#both", null ],
-      [ "What was tested?", "md_README__MAX7219.html#what-was-tested-12", null ]
+      [ "What was tested?", "md_README__MAX7219.html#what-was-tested-14", null ]
     ] ],
     [ "Modbus", "md_README__MODBUS.html", [
       [ "Settings", "md_README__MODBUS.html#settings-9", null ],
@@ -218,21 +225,21 @@ var NAVTREE =
       [ "RS485", "md_README__MODBUS.html#rs485", null ],
       [ "How it works", "md_README__MODBUS.html#how-it-works", null ],
       [ "Size", "md_README__MODBUS.html#size", null ],
-      [ "What was tested?", "md_README__MODBUS.html#what-was-tested-13", null ]
+      [ "What was tested?", "md_README__MODBUS.html#what-was-tested-15", null ]
     ] ],
     [ "nRF24L01+ (2.4 GHz radio)", "md_README__NRF24.html", [
       [ "Wiring", "md_README__NRF24.html#wiring", null ],
       [ "Settings", "md_README__NRF24.html#settings-10", null ],
       [ "Sending", "md_README__NRF24.html#sending-1", null ],
       [ "Receiving", "md_README__NRF24.html#receiving-1", null ],
-      [ "Saving power", "md_README__NRF24.html#saving-power", null ],
-      [ "What was tested?", "md_README__NRF24.html#what-was-tested-14", null ]
+      [ "Saving power", "md_README__NRF24.html#saving-power-1", null ],
+      [ "What was tested?", "md_README__NRF24.html#what-was-tested-16", null ]
     ] ],
     [ "Pin irqs", "md_README__PIN__IRQS.html", [
       [ "External", "md_README__PIN__IRQS.html#external", null ],
       [ "Change", "md_README__PIN__IRQS.html#change", null ],
       [ "Rules", "md_README__PIN__IRQS.html#rules-5", null ],
-      [ "What was tested?", "md_README__PIN__IRQS.html#what-was-tested-15", null ]
+      [ "What was tested?", "md_README__PIN__IRQS.html#what-was-tested-17", null ]
     ] ],
     [ "Ports", "md_README__PORTS.html", [
       [ "Doxygen documentation", "md_README__PORTS.html#doxygen-documentation-1", null ],
@@ -240,36 +247,37 @@ var NAVTREE =
       [ "Setting or reading single DDR, PORT or PIN bits:", "md_README__PORTS.html#setting-or-reading-single-ddr-port-or-pin-bits", null ],
       [ "Assigning / Reading multiple DDR, PORT or PIN bits in an optimized way:", "md_README__PORTS.html#assigning--reading-multiple-ddr-port-or-pin-bits-in-an-optimized-way", null ],
       [ "Enums:", "md_README__PORTS.html#enums", null ],
-      [ "Complete examples:", "md_README__PORTS.html#complete-examples", null ]
+      [ "Complete examples:", "md_README__PORTS.html#complete-examples", null ],
+      [ "What was tested?", "md_README__PORTS.html#what-was-tested-18", null ]
     ] ],
     [ "Pulse uart", "md_README__PULSE__UART.html", [
       [ "Settings", "md_README__PULSE__UART.html#settings-11", null ],
       [ "Rules", "md_README__PULSE__UART.html#rules-6", null ],
-      [ "What was tested?", "md_README__PULSE__UART.html#what-was-tested-16", null ]
+      [ "What was tested?", "md_README__PULSE__UART.html#what-was-tested-19", null ]
     ] ],
     [ "Servos", "md_README__SERVO.html", [
       [ "How precise is it?", "md_README__SERVO.html#how-precise-is-it", null ],
-      [ "What was tested?", "md_README__SERVO.html#what-was-tested-17", null ]
+      [ "What was tested?", "md_README__SERVO.html#what-was-tested-20", null ]
     ] ],
     [ "Shift registers", "md_README__SHIFT__REGISTER.html", [
       [ "Connection", "md_README__SHIFT__REGISTER.html#connection-1", null ],
       [ "Settings", "md_README__SHIFT__REGISTER.html#settings-12", null ],
       [ "Changing outputs", "md_README__SHIFT__REGISTER.html#changing-outputs", null ],
       [ "Rules", "md_README__SHIFT__REGISTER.html#rules-7", null ],
-      [ "What was tested?", "md_README__SHIFT__REGISTER.html#what-was-tested-18", null ]
+      [ "What was tested?", "md_README__SHIFT__REGISTER.html#what-was-tested-21", null ]
     ] ],
     [ "Distance sensor (HC-SR04)", "md_README__SONAR.html", [
       [ "Settings", "md_README__SONAR.html#settings-13", null ],
       [ "How precise is it?", "md_README__SONAR.html#how-precise-is-it-1", null ],
       [ "Rules", "md_README__SONAR.html#rules-8", null ],
-      [ "What was tested?", "md_README__SONAR.html#what-was-tested-19", null ]
+      [ "What was tested?", "md_README__SONAR.html#what-was-tested-22", null ]
     ] ],
     [ "SPI", "md_README__SPI.html", [
       [ "Settings", "md_README__SPI.html#settings-14", null ],
       [ "Transferring bytes", "md_README__SPI.html#transferring-bytes", null ],
       [ "Rules", "md_README__SPI.html#rules-9", null ],
       [ "The avr as slave", "md_README__SPI.html#the-avr-as-slave", null ],
-      [ "What was tested?", "md_README__SPI.html#what-was-tested-20", null ]
+      [ "What was tested?", "md_README__SPI.html#what-was-tested-23", null ]
     ] ],
     [ "Oled displays (SSD1306, SH1106)", "md_README__SSD1306.html", [
       [ "Settings", "md_README__SSD1306.html#settings-15", null ],
@@ -277,7 +285,7 @@ var NAVTREE =
       [ "Images", "md_README__SSD1306.html#images", null ],
       [ "Other functions", "md_README__SSD1306.html#other-functions", null ],
       [ "Rules", "md_README__SSD1306.html#rules-10", null ],
-      [ "What was tested?", "md_README__SSD1306.html#what-was-tested-21", null ]
+      [ "What was tested?", "md_README__SSD1306.html#what-was-tested-24", null ]
     ] ],
     [ "Stepper motors", "md_README__STEPPER.html", [
       [ "Which motors?", "md_README__STEPPER.html#which-motors", null ],
@@ -285,12 +293,13 @@ var NAVTREE =
       [ "How fast?", "md_README__STEPPER.html#how-fast", null ],
       [ "Which timer?", "md_README__STEPPER.html#which-timer", null ],
       [ "Rules", "md_README__STEPPER.html#rules-11", null ],
-      [ "What was tested?", "md_README__STEPPER.html#what-was-tested-22", null ]
+      [ "What was tested?", "md_README__STEPPER.html#what-was-tested-25", null ]
     ] ],
     [ "Tasks", "md_README__TASKS.html", [
       [ "Tasks", "md_README__TASKS.html#tasks-1", null ],
       [ "Sleeping", "md_README__TASKS.html#sleeping", null ],
-      [ "Rules", "md_README__TASKS.html#rules-12", null ]
+      [ "Rules", "md_README__TASKS.html#rules-12", null ],
+      [ "What was tested", "md_README__TASKS.html#what-was-tested-26", null ]
     ] ],
     [ "Timers and PWM", "md_README__TIMERS.html", [
       [ "Which timer?", "md_README__TIMERS.html#which-timer-1", null ],
@@ -302,7 +311,7 @@ var NAVTREE =
         [ "Without an additional timer", "md_README__TIMERS.html#without-an-additional-timer", null ]
       ] ],
       [ "Other functions", "md_README__TIMERS.html#other-functions-1", null ],
-      [ "What was tested?", "md_README__TIMERS.html#what-was-tested-23", null ]
+      [ "What was tested?", "md_README__TIMERS.html#what-was-tested-27", null ]
     ] ],
     [ "TWI / I2C", "md_README__TWI.html", [
       [ "Settings", "md_README__TWI.html#settings-17", null ],
@@ -310,7 +319,7 @@ var NAVTREE =
       [ "Everything else", "md_README__TWI.html#everything-else", null ],
       [ "Errors", "md_README__TWI.html#errors", null ],
       [ "The avr as slave", "md_README__TWI.html#the-avr-as-slave-1", null ],
-      [ "What was tested?", "md_README__TWI.html#what-was-tested-24", null ]
+      [ "What was tested?", "md_README__TWI.html#what-was-tested-28", null ]
     ] ],
     [ "Uart (serial interface)", "md_README__UART.html", [
       [ "Settings", "md_README__UART.html#settings-18", null ],
@@ -322,20 +331,20 @@ var NAVTREE =
       [ "Together with tasks", "md_README__UART.html#together-with-tasks", null ],
       [ "Rules", "md_README__UART.html#rules-13", null ],
       [ "Size", "md_README__UART.html#size-1", null ],
-      [ "What was tested?", "md_README__UART.html#what-was-tested-25", null ]
+      [ "What was tested?", "md_README__UART.html#what-was-tested-29", null ]
     ] ],
     [ "Watchdog and power down", "md_README__WATCHDOG.html", [
       [ "Watchdog", "md_README__WATCHDOG.html#watchdog", null ],
       [ "Power down", "md_README__WATCHDOG.html#power-down", null ],
       [ "Rules", "md_README__WATCHDOG.html#rules-14", null ],
-      [ "What was tested?", "md_README__WATCHDOG.html#what-was-tested-26", null ]
+      [ "What was tested?", "md_README__WATCHDOG.html#what-was-tested-30", null ]
     ] ],
     [ "WS2812 leds (NeoPixel)", "md_README__WS2812.html", [
       [ "Connection", "md_README__WS2812.html#connection-2", null ],
       [ "Settings", "md_README__WS2812.html#settings-19", null ],
       [ "Colors", "md_README__WS2812.html#colors", null ],
       [ "Irqs", "md_README__WS2812.html#irqs-1", null ],
-      [ "What was tested?", "md_README__WS2812.html#what-was-tested-27", null ]
+      [ "What was tested?", "md_README__WS2812.html#what-was-tested-31", null ]
     ] ],
     [ "Deprecated List", "deprecated.html", null ],
     [ "Namespaces", "namespaces.html", [
@@ -373,10 +382,10 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "adc_2_irqs_8cpp-example.html",
-"classalibvr_1_1shift__register_1_1Outputs_1_1Hold.html",
-"irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca4bdd27aa04e9f5d1789bc754745fb37c",
-"md_cpp_2standard__library.html#what-doesnt-work",
-"structalibvr_1_1ports_1_1Pin.html#a02476750e28a57b6d06a15eb9991fda4"
+"classalibvr_1_1shift__register_1_1Outputs.html#af89ac4086aaa0194578d4c1d26902924",
+"irqs_8h.html#ad0674029438e9d6ce14e0bc7c2bc0a6ca19a078cab8604197fbb5e56308907851",
+"md_cpp_2registration.html#step-4-dont-forget-anything",
+"structalibvr_1_1nrf24_1_1Config.html#ad3eb85a90b60764a3984305207fd49bf"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronisation';

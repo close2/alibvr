@@ -6,7 +6,7 @@ var searchData=
   ['battery_20for_20years_20a_3',['&lt;a href=&quot;https://github.com/close2/alibvr/blob/master/doc/code/src/example_power.cpp&quot; &gt;Use a battery for years&lt;/a&gt;',['../index.html#use-a-battery-for-yearshttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_powercpp',1,'']]],
   ['been_20reached_4',['Calculate if a clock value has been reached.',['../md_README__CLOCK.html#calculate-if-a-clock-value-has-been-reached',1,'']]],
   ['below_20a_20treshhold_20a_5',['&lt;a href=&quot;https://github.com/close2/alibvr/blob/master/doc/code/src/example_adc.cpp&quot; &gt;Turn on an led if analog input is below a treshhold&lt;/a&gt;',['../index.html#turn-on-an-led-if-analog-input-is-below-a-treshholdhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_adccpp',1,'']]],
-  ['between_20different_20inputs_20reference_20voltages_20or_20modes_6',['Switching between different inputs, reference voltages or modes',['../md_README__ADC.html#switching-between-different-inputs-reference-voltages-or-modes',1,'']]],
+  ['between_20different_20inputs_20or_20reference_20voltages_6',['Switching between different inputs or reference voltages',['../md_README__ADC.html#switching-between-different-inputs-or-reference-voltages',1,'']]],
   ['betweenleds_7',['BetweenLeds',['../namespacealibvr_1_1ws2812.html#aaf3a4cf9c142209706ddd9ec9f66d4a1a82a4b73a380dc525d60cd0b3d04961f8',1,'alibvr::ws2812']]],
   ['bh1750_3a_20light_8',['BH1750: light',['../md_README__I2C__RECIPES.html#bh1750-light',1,'']]],
   ['bit_9',['bit',['../structalibvr_1_1ports_1_1Bit.html',1,'alibvr::ports::Bit&lt; P, value_bit &gt;'],['../structalibvr_1_1ports_1_1Pin.html#a92b54cba074d6c2569ec1d1f71bf9861',1,'alibvr::ports::Pin::bit']]],

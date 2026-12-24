@@ -109,7 +109,7 @@ static bool&#160;</td><td class="memItemRight" valign="bottom"><b>is_present</b>
 <tr class="separator:a7dcf64a666f6879f9c9594fd50b6f0b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae666d1c6c1047647660a2643a31a9ddb" id="r_ae666d1c6c1047647660a2643a31a9ddb"><td class="memItemLeft" align="right" valign="top"><a id="ae666d1c6c1047647660a2643a31a9ddb" name="ae666d1c6c1047647660a2643a31a9ddb"></a>
 static std::optional&lt; <a class="el" href="structalibvr_1_1ds3231_1_1DateTime.html">DateTime</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>now</b> ()</td></tr>
-<tr class="memdesc:ae666d1c6c1047647660a2643a31a9ddb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the time, or nothing if the clock doesn't answer. <br /></td></tr>
+<tr class="memdesc:ae666d1c6c1047647660a2643a31a9ddb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the time, or nothing if the clock doesn't answer, or if the answer isn't a valid time. <br /></td></tr>
 <tr class="separator:ae666d1c6c1047647660a2643a31a9ddb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae03a8df52a42a88c98dfce9ac04de438" id="r_ae03a8df52a42a88c98dfce9ac04de438"><td class="memItemLeft" align="right" valign="top"><a id="ae03a8df52a42a88c98dfce9ac04de438" name="ae03a8df52a42a88c98dfce9ac04de438"></a>
 static <a class="el" href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">Result</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set</b> (const <a class="el" href="structalibvr_1_1ds3231_1_1DateTime.html">DateTime</a> &amp;time)</td></tr>
@@ -180,7 +180,8 @@ template&lt;typename Bus &gt; </div>
 </div><div class="memdoc">
 
 <p>Was the clock stopped since the last <a class="el" href="classalibvr_1_1ds3231_1_1Clock.html#ae03a8df52a42a88c98dfce9ac04de438" title="Sets the time. It must be valid. See DateTime::is_valid().">set()</a>? </p>
-<p>This happens if the battery is empty or was changed. Also returns true if the clock doesn't answer. </p>
+<p>This happens if the battery is empty or was changed.</p>
+<p>Returns false if the clock doesn't answer: a bad connection must not be a reason to overwrite the correct time. In this case <a class="el" href="classalibvr_1_1ds3231_1_1Clock.html#ae666d1c6c1047647660a2643a31a9ddb" title="Returns the time, or nothing if the clock doesn&#39;t answer, or if the answer isn&#39;t a valid time.">now()</a> returns nothing. </p>
 
 </div>
 </div>

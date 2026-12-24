@@ -93,7 +93,7 @@ $(document).ready(function(){initNavTree('index.html',''); initResizable(); });
   <div class="headertitle"><div class="title">Status </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><p><a class="anchor" id="md_README"></a> All subsystems are finished, and tested in a simulator (<a href="https://github.com/buserror/simavr">simavr</a>). Nothing has been tested on a real avr since the library was converted to C++20. The READMEs of the drivers list what was tested.</p>
+<div class="textblock"><p><a class="anchor" id="md_README"></a> All subsystems are finished, and tested in a simulator (<a href="https://github.com/buserror/simavr">simavr</a>), with 1, 8, 16 and 20 MHz. Nothing has been tested on a real avr since the library was converted to C++20. Every README lists what was tested.</p>
 <p>The API might still change.</p>
 <h1><a class="anchor" id="requirements"></a>
 Requirements:</h1>
@@ -101,10 +101,14 @@ Requirements:</h1>
 <li>avr-gcc 14 or newer (with C++20) and avr-libc</li>
 <li>The headers of <a href="https://github.com/modm-io/avr-libstdcpp">avr-libstdcpp</a>, which are a git submodule: <code>git submodule update --init</code></li>
 </ul>
-<div class="fragment"><div class="line">avr-gcc -std=c++20 -Os -mmcu=atmega328p -fno-exceptions -fno-rtti \</div>
-<div class="line">  -fno-threadsafe-statics -fwhole-program \</div>
+<div class="fragment"><div class="line">avr-gcc -std=c++20 -Os -mmcu=atmega328p -DF_CPU=16000000UL \</div>
+<div class="line">  -fno-exceptions -fno-rtti -fno-threadsafe-statics -fwhole-program \</div>
 <div class="line">  -I alibvr/src -I alibvr/third_party/avr-libstdcpp/include main.cpp</div>
-</div><!-- fragment --><p>There is a <code>Makefile</code> in <a href="https://github.com/close2/alibvr/blob/master/project_template/src">project_template/src</a>.</p>
+</div><!-- fragment --><ul>
+<li>**<code>F_CPU</code> is the frequency of your avr in Hz**, and must always be defined. All times and baud rates depend on it: 16000000 for an arduino, 8000000 for the internal oscillator. A new chip runs with 1000000, until you change its fuses.</li>
+<li><code>-fwhole-program</code> is only possible for programs with a single <code>.cpp</code> file. With several files use <code>-flto</code> instead.</li>
+</ul>
+<p>[project_template](project_template) is a small program with a <code>Makefile</code>, which does all of this. Copy it to start your own one.</p>
 <h1><a class="anchor" id="goal-of-this-library"></a>
 Goal of this library:</h1>
 <p>This is library for the <em>atmega 328</em>. This is the IC used in arduinos.</p>
@@ -182,12 +186,26 @@ Settings</h2>
 <p>The settings of a class are written in braces, by name:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a>&lt;{.baud = 9600, .tx_buffer = 32}&gt; Serial;</div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
 </div><!-- fragment --><ul>
 <li>Everything you don't write has a default value.</li>
 <li>The order must be the same as in the struct <code>Config</code> in the header file.</li>
 <li>Pins need parentheses: <code>.input = PIN_ADC3()</code>.</li>
 <li>If the error message only says &lsquo;could not convert &rsquo;{...}'<code>, write the name of the struct: </code>Uart&lt;<a class="el" href="structalibvr_1_1uart_1_1Config.html">alibvr::uart::Config</a>{.baud = 9600}&gt;`. gcc then tells you which name or value is wrong.</li>
+</ul>
+<h2><a class="anchor" id="conventions"></a>
+Conventions</h2>
+<p>Most classes only have static functions with the same names:</p>
+<ul>
+<li><code>init()</code> must be called first. It configures the pins and enables the irqs of this class. Displays and sensors on the I2C bus return a <code>Result</code>.</li>
+<li><code>turn_off()</code> is the opposite, wherever there is something to turn off. Exceptions: a <code>Timer</code> has <code>start()</code> and <code>stop()</code>, pin irqs <code>enable()</code> and <code>disable()</code>.</li>
+<li><code>start()</code> starts one measurement and doesn't wait for it.</li>
+<li>Functions which might fail return a <code>Result</code>, which must be used, or a <code>std::optional</code>.</li>
+<li>Classes which need irqs have a macro <code>ALIBVR_...</code> to register them. Linking fails if you forget it.</li>
+<li><b>Global irqs are turned on</b> by <code>init()</code> of everything which needs irqs, and even before <code>main</code> by the <a class="el" href="md_README__CLOCK.html">system clock</a>. If you want to do this yourself, compile <em>all</em> files with <code>-DALIBVR_NO_GLOBAL_IRQ</code>, and call <code>sei()</code>.</li>
+<li>Your functions (<code>task</code>, <code>on_...</code>) are executed in an irq handler, and must be short. The exceptions are buttons and modbus, which use <code>ALIBVR_EXEC_TASKS</code>.</li>
+<li>Buses and sensors turn on the pull up resistors of the avr if they are strong enough: <code>internal_pull_up</code> is <code>true</code> for I2C, the DHT22 and encoders, but not for 1-Wire.</li>
+<li>Writing a single pin (<code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34" title="Simplified access to the PORT value of this pin.">PIN_B1::PORT</a> = 1</code>) is always possible, even if an irq handler uses other pins of the same port.</li>
 </ul>
 <h1><a class="anchor" id="converting-old-programs"></a>
 Converting old programs</h1>
@@ -246,7 +264,7 @@ Converting old programs</h1>
 <p><code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a39c6cf305c532804a0d1c8c2322cc47b" title="Simplified access to the PIN value of this pin.">PIN_B1::PIN</a></code> is now 0 or 1. It used to be 0 or the bit in the register (2 in this case).</p>
 <h1><a class="anchor" id="tests"></a>
 Tests</h1>
-<p><code>test/run_tests.py</code> compiles all examples and runs the tests in a simulator. It needs avr-gcc, avr-libc, gcc, libsimavr (Debian: <code>libsimavr-dev</code>) and python 3.</p>
+<p><code>test/run_tests.py</code> compiles all examples, and runs them and the tests in a simulator. It needs avr-gcc, avr-libc, gcc, make, libsimavr (Debian: <code>libsimavr-dev</code>) and python 3.</p>
 <p>The code in this documentation is copied from files which are compiled by the tests. The start and the end of a snippet are marked with the same line, for instance <code>// [uart_ex]</code>. In the documentation the snippet is inserted between two comments: </p><pre class="fragment">&lt;!-- snippet: doc/code/src/example_uart.cpp uart_ex --&gt;
 &lt;!-- end snippet --&gt;
 </pre><p> Run <code>tools/build_docs.py</code> after changing the code of a snippet.</p>
@@ -260,7 +278,7 @@ Examples:</h1>
 <div class="line"> </div>
 <div class="line">Led::DDR = alibvr::ports::DataDirection::Output;   <span class="comment">// Put Led pin into output mode.</span></div>
 <div class="line">Led::PORT = 1;  <span class="comment">// Set Led pin output to high. (I.e. turn it on.)</span></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="turn-on-an-led-if-analog-input-is-below-a-treshholdhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_adccpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_adc.cpp" &gt;Turn on an led if analog input is below a treshhold&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -286,16 +304,16 @@ Examples:</h1>
 <div class="line"> </div>
 <div class="line">  MyAdc::init();</div>
 <div class="line">  MyAdc::start_adc_8bit();</div>
-<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:519</div></div>
-<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc</a></div><div class="ttdoc">Static functions for initialization, adc controls and irqs.</div><div class="ttdef"><b>Definition</b> adc.h:247</div></div>
+<div class="ttc" id="aadc_8h_html_ad64e3785a5b0e89a1fc42ee1a7ebe524"><div class="ttname"><a href="adc_8h.html#ad64e3785a5b0e89a1fc42ee1a7ebe524">ALIBVR_ADC</a></div><div class="ttdeci">#define ALIBVR_ADC(...)</div><div class="ttdoc">Registers the irq handler of an Adc.</div><div class="ttdef"><b>Definition</b> adc.h:522</div></div>
+<div class="ttc" id="aclassalibvr_1_1adc_1_1Adc_html"><div class="ttname"><a href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc</a></div><div class="ttdoc">Static functions for initialization, adc controls and irqs.</div><div class="ttdef"><b>Definition</b> adc.h:244</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="use-the-system-clock-to-measure-your-reaction-speedhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_clock_reactioncpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_clock_reaction.cpp" &gt;Use the system clock to measure your reaction speed&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
-<div class="line"><span class="keyword">const</span> uint16_t fastReaction = ms_to_units&lt;100&gt;();</div>
-<div class="line">uint16_t startTimer = Clock;</div>
+<div class="line"><span class="keyword">const</span> uint32_t fastReaction = ms_to_units&lt;100&gt;();</div>
+<div class="line"><span class="keyword">const</span> uint32_t startTimer = Clock;</div>
 <div class="line">Led::PORT = 1;</div>
 <div class="line"><span class="keywordflow">while</span> (Button::PIN != 1);</div>
-<div class="line">uint16_t stopTimer = Clock;</div>
+<div class="line"><span class="keyword">const</span> uint32_t stopTimer = Clock;</div>
 <div class="line"><span class="keywordflow">if</span> ((stopTimer - startTimer) &lt; fastReaction) {</div>
 <div class="line">  FastLed::PORT = 1;</div>
 <div class="line">}</div>
@@ -320,11 +338,11 @@ Examples:</h1>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:290</div></div>
-<div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:104</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="anamespacealibvr_1_1buttons_html"><div class="ttname"><a href="namespacealibvr_1_1buttons.html">alibvr::buttons</a></div><div class="ttdoc">Button related code is in this namespace.</div><div class="ttdef"><b>Definition</b> buttons.h:35</div></div>
-<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
+<div class="ttc" id="abuttons_8h_html_a0da7fa79fecfb1d1ea9d6c7c1ed267fc"><div class="ttname"><a href="buttons_8h.html#a0da7fa79fecfb1d1ea9d6c7c1ed267fc">ALIBVR_BUTTONS</a></div><div class="ttdeci">#define ALIBVR_BUTTONS(...)</div><div class="ttdoc">Registers a task, which reads all buttons.</div><div class="ttdef"><b>Definition</b> buttons.h:288</div></div>
+<div class="ttc" id="aclassalibvr_1_1buttons_1_1Button_html"><div class="ttname"><a href="classalibvr_1_1buttons_1_1Button.html">alibvr::buttons::Button</a></div><div class="ttdoc">A single button. Has only static functions.</div><div class="ttdef"><b>Definition</b> buttons.h:101</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="anamespacealibvr_1_1buttons_html"><div class="ttname"><a href="namespacealibvr_1_1buttons.html">alibvr::buttons</a></div><div class="ttdoc">Button related code is in this namespace.</div><div class="ttdef"><b>Definition</b> buttons.h:32</div></div>
+<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:309</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="count-pulses-in-an-irq-handlerhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_pin_irqcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_pin_irq.cpp" &gt;Count pulses in an irq handler&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -348,13 +366,13 @@ Examples:</h1>
 <div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1External_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1External.html">alibvr::pin_irqs::External</a></div><div class="ttdoc">The irq of PIN_INT0 or PIN_INT1. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:62</div></div>
 <div class="ttc" id="anamespacealibvr_1_1pin__irqs_html"><div class="ttname"><a href="namespacealibvr_1_1pin__irqs.html">alibvr::pin_irqs</a></div><div class="ttdoc">Irqs caused by pins are in this namespace.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:37</div></div>
 <div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:184</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:297</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_ac86614721934e44c8c7d22a8ee01a7d2"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#ac86614721934e44c8c7d22a8ee01a7d2">alibvr::ports::Pin::setToInput</a></div><div class="ttdeci">static void setToInput(PullUp pullUp)</div><div class="ttdoc">Equivalent to first setting the data direction DDR = DataDirection::Input; followed by setting the pu...</div><div class="ttdef"><b>Definition</b> ports.h:309</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="periodically-toggle-outputshttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_taskscpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_tasks.cpp" &gt;Periodically toggle outputs&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line">uint16_t toggleLed1(uint16_t) {</div>
 <div class="line">  Led1::toggle();</div>
-<div class="line">  <span class="keywordflow">return</span> alibvr::clock::ms_to_units&lt;300&gt;();</div>
+<div class="line">  <span class="keywordflow">return</span> alibvr::clock::ms_to_units&lt;200&gt;();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(toggleLed1);</div>
 <div class="line"> </div>
@@ -375,7 +393,7 @@ Examples:</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="sleep-if-there-is-nothing-to-dohttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_sleepcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_sleep.cpp" &gt;Sleep if there is nothing to do&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -400,8 +418,8 @@ Examples:</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(on_button);</div>
-<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:233</div></div>
-<div class="ttc" id="atasks_8h_html_a013f99c9051d95d307fdbfedc217e0b0"><div class="ttname"><a href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0">ALIBVR_SLEEP_IF_IDLE</a></div><div class="ttdeci">#define ALIBVR_SLEEP_IF_IDLE()</div><div class="ttdoc">ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.</div><div class="ttdef"><b>Definition</b> tasks.h:280</div></div>
+<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:221</div></div>
+<div class="ttc" id="atasks_8h_html_a013f99c9051d95d307fdbfedc217e0b0"><div class="ttname"><a href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0">ALIBVR_SLEEP_IF_IDLE</a></div><div class="ttdeci">#define ALIBVR_SLEEP_IF_IDLE()</div><div class="ttdoc">ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.</div><div class="ttdef"><b>Definition</b> tasks.h:282</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="change-the-brightness-of-an-ledhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_pwmcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_pwm.cpp" &gt;Change the brightness of an led&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -429,8 +447,8 @@ Examples:</h1>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a></div><div class="ttdoc">A timer. Has only static functions.</div><div class="ttdef"><b>Definition</b> timers.h:222</div></div>
-<div class="ttc" id="anamespacealibvr_1_1timers_html"><div class="ttname"><a href="namespacealibvr_1_1timers.html">alibvr::timers</a></div><div class="ttdoc">Timer and pwm related code is in this namespace.</div><div class="ttdef"><b>Definition</b> timers.h:46</div></div>
+<div class="ttc" id="aclassalibvr_1_1timers_1_1Timer_html"><div class="ttname"><a href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a></div><div class="ttdoc">A timer. Has only static functions.</div><div class="ttdef"><b>Definition</b> timers.h:219</div></div>
+<div class="ttc" id="anamespacealibvr_1_1timers_html"><div class="ttname"><a href="namespacealibvr_1_1timers.html">alibvr::timers</a></div><div class="ttdoc">Timer and pwm related code is in this namespace.</div><div class="ttdef"><b>Definition</b> timers.h:43</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="send-and-receive-texthttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_uartcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_uart.cpp" &gt;Send and receive text&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -449,8 +467,8 @@ Examples:</h1>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="anamespacealibvr_1_1uart_html"><div class="ttname"><a href="namespacealibvr_1_1uart.html">alibvr::uart</a></div><div class="ttdoc">Uart related code is in this namespace.</div><div class="ttdef"><b>Definition</b> uart.h:43</div></div>
-<div class="ttc" id="auart_8h_html_a5f3dca9dec5cebfb7d02a952a8753325"><div class="ttname"><a href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a></div><div class="ttdeci">#define ALIBVR_UART(...)</div><div class="ttdoc">Registers the irq handlers of a Uart.</div><div class="ttdef"><b>Definition</b> uart.h:383</div></div>
+<div class="ttc" id="anamespacealibvr_1_1uart_html"><div class="ttname"><a href="namespacealibvr_1_1uart.html">alibvr::uart</a></div><div class="ttdoc">Uart related code is in this namespace.</div><div class="ttdef"><b>Definition</b> uart.h:41</div></div>
+<div class="ttc" id="auart_8h_html_a5f3dca9dec5cebfb7d02a952a8753325"><div class="ttname"><a href="uart_8h.html#a5f3dca9dec5cebfb7d02a952a8753325">ALIBVR_UART</a></div><div class="ttdeci">#define ALIBVR_UART(...)</div><div class="ttdoc">Registers the irq handlers of a Uart.</div><div class="ttdef"><b>Definition</b> uart.h:386</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="read-a-temperature-sensorhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_twicpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_twi.cpp" &gt;Read a temperature sensor&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -472,8 +490,8 @@ Examples:</h1>
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:262</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="use-an-external-analog-to-digital-converterhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_spicpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_spi.cpp" &gt;Use an external analog to digital converter&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -496,10 +514,10 @@ Examples:</h1>
 <div class="line">  Adc::init();</div>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_variable" href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">PIN_C1::PORT</a> = read_adc(0) &gt; 2047;</div>
 <div class="line">}</div>
-<div class="ttc" id="aclassalibvr_1_1spi_1_1Device_html"><div class="ttname"><a href="classalibvr_1_1spi_1_1Device.html">alibvr::spi::Device</a></div><div class="ttdoc">A device, which is connected to the avr. Has only static functions.</div><div class="ttdef"><b>Definition</b> spi.h:90</div></div>
-<div class="ttc" id="anamespacealibvr_1_1spi_html"><div class="ttname"><a href="namespacealibvr_1_1spi.html">alibvr::spi</a></div><div class="ttdoc">SPI related code is in this namespace.</div><div class="ttdef"><b>Definition</b> spi.h:37</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a27b3e66f30ca05507f6cf915a30d2547"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547">alibvr::ports::Pin::DDR</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::DDRx &gt; DDR</div><div class="ttdoc">Simplified access to the DDR value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:253</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:269</div></div>
+<div class="ttc" id="aclassalibvr_1_1spi_1_1Device_html"><div class="ttname"><a href="classalibvr_1_1spi_1_1Device.html">alibvr::spi::Device</a></div><div class="ttdoc">A device, which is connected to the avr. Has only static functions.</div><div class="ttdef"><b>Definition</b> spi.h:88</div></div>
+<div class="ttc" id="anamespacealibvr_1_1spi_html"><div class="ttname"><a href="namespacealibvr_1_1spi.html">alibvr::spi</a></div><div class="ttdoc">SPI related code is in this namespace.</div><div class="ttdef"><b>Definition</b> spi.h:35</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a27b3e66f30ca05507f6cf915a30d2547"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547">alibvr::ports::Pin::DDR</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::DDRx &gt; DDR</div><div class="ttdoc">Simplified access to the DDR value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:265</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html_a54e3f48f241aaea14f89c53a8936be34"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html#a54e3f48f241aaea14f89c53a8936be34">alibvr::ports::Pin::PORT</a></div><div class="ttdeci">static constexpr _IoBit&lt; p, b, IOReg::PORTx &gt; PORT</div><div class="ttdoc">Simplified access to the PORT value of this pin.</div><div class="ttdef"><b>Definition</b> ports.h:281</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="show-text-on-a-displayhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_lcdcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_lcd.cpp" &gt;Show text on a display&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -530,7 +548,7 @@ Examples:</h1>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1lcd_1_1Lcd_html"><div class="ttname"><a href="classalibvr_1_1lcd_1_1Lcd.html">alibvr::lcd::Lcd</a></div><div class="ttdoc">A text display. Has only static functions.</div><div class="ttdef"><b>Definition</b> lcd.h:57</div></div>
+<div class="ttc" id="aclassalibvr_1_1lcd_1_1Lcd_html"><div class="ttname"><a href="classalibvr_1_1lcd_1_1Lcd.html">alibvr::lcd::Lcd</a></div><div class="ttdoc">A text display. Has only static functions.</div><div class="ttdef"><b>Definition</b> lcd.h:55</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="move-servoshttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_servocpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_servo.cpp" &gt;Move servos&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -553,8 +571,8 @@ Examples:</h1>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1servo_1_1Servos_html"><div class="ttname"><a href="classalibvr_1_1servo_1_1Servos.html">alibvr::servo::Servos</a></div><div class="ttdoc">All servos. Has only static functions.</div><div class="ttdef"><b>Definition</b> servo.h:64</div></div>
-<div class="ttc" id="aservo_8h_html_ad11818d3b15451fbe2be363fd245ad48"><div class="ttname"><a href="servo_8h.html#ad11818d3b15451fbe2be363fd245ad48">ALIBVR_SERVOS</a></div><div class="ttdeci">#define ALIBVR_SERVOS(...)</div><div class="ttdoc">Registers the irq handler of servo::Servos.</div><div class="ttdef"><b>Definition</b> servo.h:195</div></div>
+<div class="ttc" id="aclassalibvr_1_1servo_1_1Servos_html"><div class="ttname"><a href="classalibvr_1_1servo_1_1Servos.html">alibvr::servo::Servos</a></div><div class="ttdoc">All servos. Has only static functions.</div><div class="ttdef"><b>Definition</b> servo.h:62</div></div>
+<div class="ttc" id="aservo_8h_html_ad11818d3b15451fbe2be363fd245ad48"><div class="ttname"><a href="servo_8h.html#ad11818d3b15451fbe2be363fd245ad48">ALIBVR_SERVOS</a></div><div class="ttdeci">#define ALIBVR_SERVOS(...)</div><div class="ttdoc">Registers the irq handler of servo::Servos.</div><div class="ttdef"><b>Definition</b> servo.h:201</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="let-a-modbus-master-control-the-avrhttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_modbuscpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_modbus.cpp" &gt;Let a modbus master control the avr&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>
@@ -577,12 +595,12 @@ Examples:</h1>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1modbus_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1modbus_1_1Slave.html">alibvr::modbus::Slave</a></div><div class="ttdoc">The slave. Has only static functions.</div><div class="ttdef"><b>Definition</b> modbus.h:191</div></div>
-<div class="ttc" id="amodbus_8h_html_a5b3de9f562229ba3a71076e70929994a"><div class="ttname"><a href="modbus_8h.html#a5b3de9f562229ba3a71076e70929994a">ALIBVR_MODBUS</a></div><div class="ttdeci">#define ALIBVR_MODBUS(...)</div><div class="ttdoc">Registers a modbus::Slave.</div><div class="ttdef"><b>Definition</b> modbus.h:564</div></div>
-<div class="ttc" id="anamespacealibvr_1_1modbus_html"><div class="ttname"><a href="namespacealibvr_1_1modbus.html">alibvr::modbus</a></div><div class="ttdoc">Modbus related code is in this namespace.</div><div class="ttdef"><b>Definition</b> modbus.h:38</div></div>
-<div class="ttc" id="anamespacealibvr_1_1modbus_html_a23bcac4ec43fcf1b2b9431cb1a3b33dc"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a23bcac4ec43fcf1b2b9431cb1a3b33dc">alibvr::modbus::InputRegister</a></div><div class="ttdeci">_Data&lt; Kind::InputRegister, address, get, nullptr &gt; InputRegister</div><div class="ttdoc">A register, which can only be read. See Register.</div><div class="ttdef"><b>Definition</b> modbus.h:170</div></div>
-<div class="ttc" id="anamespacealibvr_1_1modbus_html_a683dcf89cf28addb5351572dedcf6abc"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a683dcf89cf28addb5351572dedcf6abc">alibvr::modbus::Register</a></div><div class="ttdeci">_Data&lt; Kind::Register, address, get, set &gt; Register</div><div class="ttdoc">A register, which can be read and written by the master.</div><div class="ttdef"><b>Definition</b> modbus.h:166</div></div>
-<div class="ttc" id="anamespacealibvr_1_1modbus_html_a9956afda99862fe5cc33ce7f7a7ef94e"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a9956afda99862fe5cc33ce7f7a7ef94e">alibvr::modbus::Coil</a></div><div class="ttdeci">_Data&lt; Kind::Coil, address, get, set &gt; Coil</div><div class="ttdoc">A single bit, which can be read and written. See Register, but with bool instead of uint16_t.</div><div class="ttdef"><b>Definition</b> modbus.h:175</div></div>
+<div class="ttc" id="aclassalibvr_1_1modbus_1_1Slave_html"><div class="ttname"><a href="classalibvr_1_1modbus_1_1Slave.html">alibvr::modbus::Slave</a></div><div class="ttdoc">The slave. Has only static functions.</div><div class="ttdef"><b>Definition</b> modbus.h:188</div></div>
+<div class="ttc" id="amodbus_8h_html_a5b3de9f562229ba3a71076e70929994a"><div class="ttname"><a href="modbus_8h.html#a5b3de9f562229ba3a71076e70929994a">ALIBVR_MODBUS</a></div><div class="ttdeci">#define ALIBVR_MODBUS(...)</div><div class="ttdoc">Registers a modbus::Slave.</div><div class="ttdef"><b>Definition</b> modbus.h:569</div></div>
+<div class="ttc" id="anamespacealibvr_1_1modbus_html"><div class="ttname"><a href="namespacealibvr_1_1modbus.html">alibvr::modbus</a></div><div class="ttdoc">Modbus related code is in this namespace.</div><div class="ttdef"><b>Definition</b> modbus.h:35</div></div>
+<div class="ttc" id="anamespacealibvr_1_1modbus_html_a23bcac4ec43fcf1b2b9431cb1a3b33dc"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a23bcac4ec43fcf1b2b9431cb1a3b33dc">alibvr::modbus::InputRegister</a></div><div class="ttdeci">_Data&lt; Kind::InputRegister, address, get, nullptr &gt; InputRegister</div><div class="ttdoc">A register, which can only be read. See Register.</div><div class="ttdef"><b>Definition</b> modbus.h:167</div></div>
+<div class="ttc" id="anamespacealibvr_1_1modbus_html_a683dcf89cf28addb5351572dedcf6abc"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a683dcf89cf28addb5351572dedcf6abc">alibvr::modbus::Register</a></div><div class="ttdeci">_Data&lt; Kind::Register, address, get, set &gt; Register</div><div class="ttdoc">A register, which can be read and written by the master.</div><div class="ttdef"><b>Definition</b> modbus.h:163</div></div>
+<div class="ttc" id="anamespacealibvr_1_1modbus_html_a9956afda99862fe5cc33ce7f7a7ef94e"><div class="ttname"><a href="namespacealibvr_1_1modbus.html#a9956afda99862fe5cc33ce7f7a7ef94e">alibvr::modbus::Coil</a></div><div class="ttdeci">_Data&lt; Kind::Coil, address, get, set &gt; Coil</div><div class="ttdoc">A single bit, which can be read and written. See Register, but with bool instead of uint16_t.</div><div class="ttdef"><b>Definition</b> modbus.h:172</div></div>
 </div><!-- fragment --><h2><a class="anchor" id="remember-settingshttpsgithubcomclose2alibvrblobmasterdoccodesrcexample_eepromcpp"></a>
 &lt;a href="https://github.com/close2/alibvr/blob/master/doc/code/src/example_eeprom.cpp" &gt;Remember settings&lt;/a&gt;</h2>
 <div class="fragment"><div class="line"> ++</div>

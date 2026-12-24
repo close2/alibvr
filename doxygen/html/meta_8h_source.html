@@ -138,12 +138,23 @@ $(document).ready(function(){initNavTree('meta_8h_source.html',''); initResizabl
 <div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}</div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment">// [cpp_here]</span></div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span> </div>
-<div class="line"><a id="l00065" name="l00065"></a><span class="lineno">   65</span><span class="comment">// [cpp_link_check]</span></div>
-<div class="line"><a id="l00066" name="l00066"></a><span class="lineno">   66</span><span class="preprocessor">#define _ALIBVR_LINK_CHECK(name) \</span></div>
-<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="preprocessor">  asm(&quot;.pushsection .alibvr.checks,\&quot;R\&quot;,@progbits\n\t&quot; \</span></div>
-<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">      &quot;.word &quot; #name &quot;\n\t&quot; \</span></div>
-<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">      &quot;.popsection&quot;)</span></div>
-<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="comment">// [cpp_link_check]</span></div>
+<div class="line"><a id="l00067" name="l00067"></a><span class="lineno">   67</span><span class="comment">// [cpp_link_check]</span></div>
+<div class="line"><a id="l00068" name="l00068"></a><span class="lineno">   68</span><span class="preprocessor">#define _ALIBVR_LINK_CHECK(name) \</span></div>
+<div class="line"><a id="l00069" name="l00069"></a><span class="lineno">   69</span><span class="preprocessor">  asm(&quot;.pushsection .alibvr.checks,\&quot;R\&quot;,@progbits\n\t&quot; \</span></div>
+<div class="line"><a id="l00070" name="l00070"></a><span class="lineno">   70</span><span class="preprocessor">      &quot;.word \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
+<div class="line"><a id="l00071" name="l00071"></a><span class="lineno">   71</span><span class="preprocessor">      &quot;.popsection&quot;)</span></div>
+<div class="line"><a id="l00072" name="l00072"></a><span class="lineno">   72</span><span class="comment">// [cpp_link_check]</span></div>
+<div class="line"><a id="l00073" name="l00073"></a><span class="lineno">   73</span> </div>
+<div class="line"><a id="l00080" name="l00080"></a><span class="lineno">   80</span><span class="comment">// [cpp_link_check_ok]</span></div>
+<div class="line"><a id="l00081" name="l00081"></a><span class="lineno">   81</span><span class="preprocessor">#define _ALIBVR_LINK_CHECK_OK(name) \</span></div>
+<div class="line"><a id="l00082" name="l00082"></a><span class="lineno">   82</span><span class="preprocessor">  asm volatile(&quot;.ifndef \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
+<div class="line"><a id="l00083" name="l00083"></a><span class="lineno">   83</span><span class="preprocessor">               &quot;.weak \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
+<div class="line"><a id="l00084" name="l00084"></a><span class="lineno">   84</span><span class="preprocessor">               &quot;.set \&quot;&quot; name &quot;\&quot;, 0\n\t&quot; \</span></div>
+<div class="line"><a id="l00085" name="l00085"></a><span class="lineno">   85</span><span class="preprocessor">               &quot;.endif&quot;)</span></div>
+<div class="line"><a id="l00086" name="l00086"></a><span class="lineno">   86</span><span class="comment">// [cpp_link_check_ok]</span></div>
+<div class="line"><a id="l00087" name="l00087"></a><span class="lineno">   87</span> </div>
+<div class="line"><a id="l00089" name="l00089"></a><span class="lineno">   89</span><span class="preprocessor">#define _ALIBVR_MUST_BE_ABOVE(line, name) \</span></div>
+<div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span><span class="preprocessor">  &quot;line &quot; #line &quot; of &quot; __FILE_NAME__ &quot; must be above &quot; name</span></div>
 <div class="ttc" id="aconfig_8h_html"><div class="ttname"><a href="config_8h.html">config.h</a></div><div class="ttdoc">Included by every other header. Checks the requirements of the library, so that you get one readable ...</div></div>
 </div><!-- fragment --></div><!-- contents -->
 </div><!-- doc-content -->

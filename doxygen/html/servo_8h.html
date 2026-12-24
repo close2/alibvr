@@ -107,8 +107,9 @@ $(document).ready(function(){initNavTree('servo_8h.html',''); initResizable(); }
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 </div>
 <p><a href="servo_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -153,12 +154,12 @@ Macros</h2></td></tr>
 <div class="line">  <span class="keywordflow">for</span> (;;) <a class="code hl_define" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a>();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1servo_1_1Servos_html"><div class="ttname"><a href="classalibvr_1_1servo_1_1Servos.html">alibvr::servo::Servos</a></div><div class="ttdoc">All servos. Has only static functions.</div><div class="ttdef"><b>Definition</b> servo.h:64</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="aservo_8h_html_ad11818d3b15451fbe2be363fd245ad48"><div class="ttname"><a href="servo_8h.html#ad11818d3b15451fbe2be363fd245ad48">ALIBVR_SERVOS</a></div><div class="ttdeci">#define ALIBVR_SERVOS(...)</div><div class="ttdoc">Registers the irq handler of servo::Servos.</div><div class="ttdef"><b>Definition</b> servo.h:195</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
-<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:307</div></div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="aclassalibvr_1_1servo_1_1Servos_html"><div class="ttname"><a href="classalibvr_1_1servo_1_1Servos.html">alibvr::servo::Servos</a></div><div class="ttdoc">All servos. Has only static functions.</div><div class="ttdef"><b>Definition</b> servo.h:62</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="aservo_8h_html_ad11818d3b15451fbe2be363fd245ad48"><div class="ttname"><a href="servo_8h.html#ad11818d3b15451fbe2be363fd245ad48">ALIBVR_SERVOS</a></div><div class="ttdeci">#define ALIBVR_SERVOS(...)</div><div class="ttdoc">Registers the irq handler of servo::Servos.</div><div class="ttdef"><b>Definition</b> servo.h:201</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
+<div class="ttc" id="atasks_8h_html_a50bdb6f860c62cd82092bf1240e70ff6"><div class="ttname"><a href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6">ALIBVR_EXEC_TASKS</a></div><div class="ttdeci">#define ALIBVR_EXEC_TASKS()</div><div class="ttdoc">Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...</div><div class="ttdef"><b>Definition</b> tasks.h:309</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><p>The pins are switched by an irq handler, one after the other:</p>
 <div class="fragment"><div class="line">servo 1  ▁▁▔▔▔▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▔▔▔▁▁▁▁▁▁</div>
 <div class="line">servo 2  ▁▁▁▁▁▔▔▔▔▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▔▔▔▔▁▁</div>

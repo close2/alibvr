@@ -150,8 +150,8 @@ Macros</h2></td></tr>
 <div class="line">  <span class="keywordflow">return</span> alibvr::clock::ms_to_units&lt;1000&gt;();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(toggleLed);</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
-</div><!-- fragment --><p>If the task is not executed in time (because other tasks take too long) it is executed as soon as possible.</p>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
+</div><!-- fragment --><p>If the task is not executed in time (because other tasks take too long) it is executed as soon as possible. This only works, if ALIBVR_EXEC_TASKS isn't blocked for longer than 0.26 s at 16 MHz (<code>uint8_t</code> tasks), or 4.8 hours (all others).</p>
 <p>Tasks must be registered in your main .cpp file or in a header file which is included by it. How this works is explained in cpp/registration.md</p>
 <p>A tasks which always returns 0 will never be ignored by ALIBVR_EXEC_TASKS and called every time. (Similar to void tasks.) It will also prevent the tasks subsystem to put the avr to sleep.</p>
 <p>Add <code><a class="el" href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0" title="ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.">ALIBVR_SLEEP_IF_IDLE()</a>;</code> to put the avr to sleep while no task is due. </p>
@@ -172,7 +172,7 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Executes all tasks, which are due, in the order of their registration. Usually called in an endless loop in <code>main</code>. </p>
-<p>Tasks which are registered after this line, or in another .cpp file, can't be executed. In this case linking fails with: <code>undefined reference to ALIBVR_TASK_in_line_..._must_be_above_...</code></p>
+<p>Tasks which are registered after this line, or in another .cpp file, can't be executed. In this case linking fails with: <code>undefined reference to line ... of ... must be above <a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code></p>
 <p>This has to be a macro, because <code>__COUNTER__</code> must be evaluated here. </p>
 
 </div>
@@ -193,7 +193,7 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">  <a class="code hl_define" href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a>(TIMER0_COMPB, [] {}); \</div>
 <div class="line">  _ALIBVR_SLEEP_IF_IDLE(__COUNTER__)</div>
-<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:233</div></div>
+<div class="ttc" id="airqs_8h_html_a5743f19866931c08831804a7f8bda41c"><div class="ttname"><a href="irqs_8h.html#a5743f19866931c08831804a7f8bda41c">ALIBVR_IRQ_TASK</a></div><div class="ttdeci">#define ALIBVR_IRQ_TASK(name,...)</div><div class="ttdoc">Register a function which is executed when an irq occurs.</div><div class="ttdef"><b>Definition</b> irqs.h:221</div></div>
 </div><!-- fragment -->
 <p><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a> puts the avr to sleep if no task is due. </p>
 <p>Must be used outside of functions, classes and namespaces, above <code><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code>.</p>
@@ -202,6 +202,7 @@ Macros</h2></td></tr>
 <li>A task which returns 0 prevents sleeping.</li>
 <li>Void tasks don't prevent sleeping. They must only be used to react to irqs. (See the description of this file.)</li>
 <li>The avr is never asleep for longer than one <code>Timer0</code> overflow: 256 units (2ms at 8MHz).</li>
+<li>The avr doesn't sleep while the adc is turned on, but idle: entering the sleep mode would start a conversion. Call <code>turn_off()</code> of your Adc after the last conversion.</li>
 <li>Your own <code>ISR(...)</code>s wake the avr too, but if one of them occurs exactly between the last void task and going to sleep, the void tasks are only executed after the next irq. This can't happen with irq handlers registered with ALIBVR_IRQ_TASK.</li>
 <li>Bit 0 of the register GPIOR0 and the compare unit B of <code>Timer0</code> are used by alibvr. </li>
 </ul>

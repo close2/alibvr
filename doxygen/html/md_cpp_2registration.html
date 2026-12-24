@@ -101,7 +101,7 @@ $(document).ready(function(){initNavTree('md_cpp_2registration.html',''); initRe
 <div class="line">  <span class="keywordflow">return</span> alibvr::clock::us_to_units&lt;700&gt;();</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a>(toggleLed2);</div>
-<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:240</div></div>
+<div class="ttc" id="atasks_8h_html_a81cad41d1c08187784e4c7baccefb855"><div class="ttname"><a href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855">ALIBVR_TASK</a></div><div class="ttdeci">#define ALIBVR_TASK(...)</div><div class="ttdoc">Register a task.</div><div class="ttdef"><b>Definition</b> tasks.h:238</div></div>
 </div><!-- fragment --><p>and <code><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code> executes it. There is no list where you have to add <code>toggleLed2</code>. There is also no list in RAM, no function pointer and no code which registers something when the program starts. How does this work?</p>
 <h1><a class="anchor" id="the-problem"></a>
 The problem</h1>
@@ -130,14 +130,15 @@ Step 1: numbered slots</h1>
 <div class="line"><span class="preprocessor">#define _ALIBVR_TASK(...) _ALIBVR_TASK_SLOT(__VA_ARGS__)</span></div>
 <div class="line"> </div>
 <div class="line"><span class="preprocessor">#define _ALIBVR_TASK_SLOT(n, l, ...) \</span></div>
-<div class="line"><span class="preprocessor">  _ALIBVR_LINK_CHECK(ALIBVR_TASK_in_line_##l##_must_be_above_ALIBVR_EXEC_TASKS__number_##n); \</span></div>
+<div class="line"><span class="preprocessor">  _ALIBVR_LINK_CHECK(_ALIBVR_MUST_BE_ABOVE(l, &quot;ALIBVR_EXEC_TASKS()&quot;)); \</span></div>
 <div class="line"><span class="preprocessor">  template &lt;&gt; \</span></div>
 <div class="line"><span class="preprocessor">  struct alibvr::tasks::_Slot&lt;alibvr::internal::here, n&gt; { \</span></div>
 <div class="line"><span class="preprocessor">    static constexpr bool used = true; \</span></div>
 <div class="line"><span class="preprocessor">    static constexpr bool sleep_if_idle = false; \</span></div>
-<div class="line"><span class="preprocessor">    static constexpr unsigned number = n; \</span></div>
-<div class="line"><span class="preprocessor">    static constexpr unsigned line = l; \</span></div>
 <div class="line"><span class="preprocessor">    static constexpr auto task = __VA_ARGS__; \</span></div>
+<div class="line"><span class="preprocessor">    [[gnu::always_inline]] static inline void check_ok() { \</span></div>
+<div class="line"><span class="preprocessor">      _ALIBVR_LINK_CHECK_OK(_ALIBVR_MUST_BE_ABOVE(l, &quot;ALIBVR_EXEC_TASKS()&quot;)); \</span></div>
+<div class="line"><span class="preprocessor">    } \</span></div>
 <div class="line"><span class="preprocessor">  }</span></div>
 </div><!-- fragment --><p>So <code><a class="el" href="tasks_8h.html#a81cad41d1c08187784e4c7baccefb855" title="Register a task.">ALIBVR_TASK(toggleLed2)</a>;</code> in line 42 becomes:</p>
 <div class="fragment"><div class="line"> ++</div>
@@ -145,11 +146,9 @@ Step 1: numbered slots</h1>
 <div class="line"><span class="keyword">struct </span>alibvr::tasks::_Slot&lt;alibvr::internal::here, 5&gt; {</div>
 <div class="line">  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> used = <span class="keyword">true</span>;</div>
 <div class="line">  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">bool</span> sleep_if_idle = <span class="keyword">false</span>;</div>
-<div class="line">  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> number = 5;</div>
-<div class="line">  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keywordtype">unsigned</span> line = 42;</div>
 <div class="line">  <span class="keyword">static</span> <span class="keyword">constexpr</span> <span class="keyword">auto</span> task = toggleLed2;</div>
 <div class="line">};</div>
-</div><!-- fragment --><p>(<code>_ALIBVR_LINK_CHECK</code> is explained in <a class="el" href="md_cpp_2registration.html#step-4-dont-forget-anything">step 4</a>.)</p>
+</div><!-- fragment --><p>(<code>_ALIBVR_LINK_CHECK</code> and <code>check_ok()</code> are explained in <a class="el" href="md_cpp_2registration.html#step-4-dont-forget-anything">step 4</a>.)</p>
 <ul>
 <li>The first argument, <code>here</code>, is a different type in every <code>.cpp</code> file. <a href="md_cpp_2headers.html#something-different-in-every-file">This page</a> explains why it is necessary.</li>
 <li><code>...</code> and <code>__VA_ARGS__</code> are used because a lambda might contain a comma. The preprocessor would think that this is a second argument.</li>
@@ -171,24 +170,25 @@ Step 2: look into all slots</h1>
 <div class="line">                  <span class="stringliteral">&quot;uint8_t, uint16_t, uint32_t or uint64_t.&quot;</span>);</div>
 <div class="line">    <span class="keyword">typedef</span> _TaskTypes&lt;<span class="keyword">decltype</span>(+task)&gt; Types;</div>
 <div class="line">    <span class="keyword">typedef</span> <span class="keyword">typename</span> Types::clock_t clock_t;</div>
-<div class="line">    _mark_as_executed&lt;Slot::number, Slot::line&gt;();</div>
+<div class="line">    Slot::check_ok();</div>
 <div class="line"> </div>
-<div class="line">    <span class="keyword">const</span> clock_t now = alibvr::clock::now&lt;clock_t&gt;();</div>
 <div class="line">    <span class="keywordflow">if</span> <span class="keyword">constexpr</span> (Types::returns_pause) {</div>
 <div class="line">      <span class="keyword">typedef</span> _State&lt;Slot, clock_t&gt; State;</div>
-<div class="line">      <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span>clock_t<span class="keyword">&gt;</span>(now - State::start) &gt;= State::pause) {</div>
+<div class="line">      <span class="keyword">typedef</span> <span class="keyword">typename</span> State::wide_t wide_t;</div>
+<div class="line">      <span class="keyword">const</span> wide_t now = alibvr::clock::now&lt;wide_t&gt;();</div>
+<div class="line">      <span class="keywordflow">if</span> (<span class="keyword">static_cast&lt;</span>wide_t<span class="keyword">&gt;</span>(now - State::start) &gt;= State::pause) {</div>
 <div class="line">        State::start = now;</div>
-<div class="line">        State::pause = task(now);</div>
+<div class="line">        State::pause = task(<span class="keyword">static_cast&lt;</span>clock_t<span class="keyword">&gt;</span>(now));</div>
 <div class="line">      }</div>
 <div class="line">    } <span class="keywordflow">else</span> {</div>
-<div class="line">      task(now);</div>
+<div class="line">      task(alibvr::clock::now&lt;clock_t&gt;());</div>
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">}</div>
 </div><!-- fragment --><ul>
 <li>Empty slots: <a href="md_cpp_2compile__time.html#if-constexpr"><code>if constexpr</code></a> removes everything.</li>
 <li><code>task</code> is a constant. This is a normal function call, and small functions are inlined.</li>
-<li><code>_exec</code> is a template. Every slot has its own function, and therefore its own static variables <code>start</code> and <code>pause</code>. They have the type your task has asked for. A task with <code>uint8_t</code> needs 2 bytes of RAM, a task with <code>uint32_t</code> needs 8 bytes, and a <code>void</code> task doesn't need any. (In the old version all tasks used the type of the "biggest" one.)</li>
+<li><code>_exec</code> is a template. Every slot has its own function, and therefore its own static variables <code>start</code> and <code>pause</code>. <code>pause</code> has the type your task has asked for, and <code>start</code> is one size bigger. (Otherwise a task which is checked too late might be skipped, because the clock has already wrapped around.) A task with <code>uint8_t</code> needs 3 bytes of RAM, a task with <code>uint16_t</code> 6 bytes, a task with <code>uint32_t</code> needs 8 bytes, and a <code>void</code> task doesn't need any. (In the old version all tasks used the type of the "biggest" one.)</li>
 </ul>
 <p>The result is the same as if you had written all calls by hand.</p>
 <p>Slots may also contain settings. <code><a class="el" href="tasks_8h.html#a013f99c9051d95d307fdbfedc217e0b0" title="ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.">ALIBVR_SLEEP_IF_IDLE()</a>;</code> defines a slot without a task, but with <code>sleep_if_idle = true</code>. If there is no such slot, the code for sleeping doesn't exist:</p>
@@ -239,8 +239,8 @@ definition of `__vector_N`".</p>
 <h1><a class="anchor" id="step-4-dont-forget-anything"></a>
 Step 4: don't forget anything</h1>
 <p>If there is no handler for an irq the avr jumps to address 0, and your program starts again. And again. This is hard to find, so alibvr lets the linker check it.</p>
-<p><code>ALIBVR_IRQ_TASK</code> uses a symbol which is only defined by <code>ALIBVR_IRQS</code>. The name of the symbol is the error message:</p>
-<div class="fragment"><div class="line">undefined reference to `ALIBVR_IRQS_is_missing__add_it_to_the_end_of_your_main_file&#39;</div>
+<p><code>ALIBVR_IRQ_TASK</code> uses a symbol which is only defined by <code>ALIBVR_IRQS</code>. The name of the symbol is the error message. The assembler allows nearly everything in a name, if it is written in quotes:</p>
+<div class="fragment"><div class="line">undefined reference to `ALIBVR_IRQS() is missing: add it to the end of your main file&#39;</div>
 </div><!-- fragment --><p>The same trick is used by <code>Adc::init()</code>, if you want to use noise reduction or a task but haven't registered the <code>Adc</code>:</p>
 <div class="fragment"><div class="line">undefined reference to `alibvr_no_irq_task_registered_for_vector_21&#39;</div>
 </div><!-- fragment --><p>Vector 21 is the adc. The numbers are in <code>irqs::Irq</code>.</p>
@@ -248,11 +248,19 @@ Step 4: don't forget anything</h1>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="preprocessor">#define _ALIBVR_LINK_CHECK(name) \</span></div>
 <div class="line"><span class="preprocessor">  asm(&quot;.pushsection .alibvr.checks,\&quot;R\&quot;,@progbits\n\t&quot; \</span></div>
-<div class="line"><span class="preprocessor">      &quot;.word &quot; #name &quot;\n\t&quot; \</span></div>
+<div class="line"><span class="preprocessor">      &quot;.word \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
 <div class="line"><span class="preprocessor">      &quot;.popsection&quot;)</span></div>
-</div><!-- fragment --><p><code>ALIBVR_TASK</code> and <code>ALIBVR_IRQ_TASK</code> do the same. Their symbol contains the line and the number of the slot, and is defined by the function which executes this slot. If <code><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code> doesn't know a task, nobody defines its symbol:</p>
-<div class="fragment"><div class="line">undefined reference to `ALIBVR_TASK_in_line_42_must_be_above_ALIBVR_EXEC_TASKS__number_5&#39;</div>
-</div><!-- fragment --><h1><a class="anchor" id="rules"></a>
+</div><!-- fragment --><p><code>ALIBVR_TASK</code> and <code>ALIBVR_IRQ_TASK</code> do the same. Their symbol contains the name of the file and the line. It is defined by <code>check_ok()</code> of the slot, which is only called by the function which executes this slot:</p>
+<div class="fragment"><div class="line"> ++</div>
+<div class="line"><span class="preprocessor">#define _ALIBVR_LINK_CHECK_OK(name) \</span></div>
+<div class="line"><span class="preprocessor">  asm volatile(&quot;.ifndef \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
+<div class="line"><span class="preprocessor">               &quot;.weak \&quot;&quot; name &quot;\&quot;\n\t&quot; \</span></div>
+<div class="line"><span class="preprocessor">               &quot;.set \&quot;&quot; name &quot;\&quot;, 0\n\t&quot; \</span></div>
+<div class="line"><span class="preprocessor">               &quot;.endif&quot;)</span></div>
+</div><!-- fragment --><p>If <code><a class="el" href="tasks_8h.html#a50bdb6f860c62cd82092bf1240e70ff6" title="Executes all tasks, which are due, in the order of their registration. Usually called in an endless l...">ALIBVR_EXEC_TASKS()</a></code> doesn't know a task, nobody defines its symbol:</p>
+<div class="fragment"><div class="line">undefined reference to `line 42 of main.cpp must be above ALIBVR_EXEC_TASKS()&#39;</div>
+</div><!-- fragment --><p>This also works if the header with the task is included by more than one <code>.cpp</code> file: one of them has to execute it. (Two files with the same name in different directories are mixed up.)</p>
+<h1><a class="anchor" id="rules"></a>
 Rules</h1>
 <p>Those are the consequences of this design:</p>
 <ul>

@@ -141,10 +141,9 @@ Static Public Member Functions</h2></td></tr>
 <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>set_top</b> (<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a9928181ee68194f08a443c115cfa1d17">value_t</a> value)</td></tr>
 <tr class="memdesc:a5a1cdc3ea0a7b0dfbfad5401e53d140f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Changes the period in mode Ctc to <code>value + 1</code> ticks. <br /></td></tr>
 <tr class="separator:a5a1cdc3ea0a7b0dfbfad5401e53d140f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab49ba4fec56f4de4a879649f59a51773" id="r_ab49ba4fec56f4de4a879649f59a51773"><td class="memTemplParams" colspan="2"><a id="ab49ba4fec56f4de4a879649f59a51773" name="ab49ba4fec56f4de4a879649f59a51773"></a>
-template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">uint32_t</a> us&gt; </td></tr>
-<tr class="memitem:ab49ba4fec56f4de4a879649f59a51773"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">consteval</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a9928181ee68194f08a443c115cfa1d17">value_t</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><b>us_to_ticks</b> ()</td></tr>
-<tr class="memdesc:ab49ba4fec56f4de4a879649f59a51773"><td class="mdescLeft">&#160;</td><td class="mdescRight">How often the counter is incremented in µs. Calculated at compile time. <br /></td></tr>
+<tr class="memitem:ab49ba4fec56f4de4a879649f59a51773" id="r_ab49ba4fec56f4de4a879649f59a51773"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">uint32_t</a> us&gt; </td></tr>
+<tr class="memitem:ab49ba4fec56f4de4a879649f59a51773"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">consteval</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a9928181ee68194f08a443c115cfa1d17">value_t</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classalibvr_1_1timers_1_1Timer.html#ab49ba4fec56f4de4a879649f59a51773">us_to_ticks</a> ()</td></tr>
+<tr class="memdesc:ab49ba4fec56f4de4a879649f59a51773"><td class="mdescLeft">&#160;</td><td class="mdescRight">The value for <code>A::set()</code> or <code>B::set()</code>, if the pin should be on for <code>us</code>. Calculated at compile time.  <br /></td></tr>
 <tr class="separator:ab49ba4fec56f4de4a879649f59a51773"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a348212a8b3b9ee6c7a724f0e20ab43c7" id="r_a348212a8b3b9ee6c7a724f0e20ab43c7"><td class="memItemLeft" align="right" valign="top"><a id="a348212a8b3b9ee6c7a724f0e20ab43c7" name="a348212a8b3b9ee6c7a724f0e20ab43c7"></a>
 <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">void</a>&#160;</td><td class="memItemRight" valign="bottom"><b>handle</b> (<a class="el" href="namespacealibvr_1_1irqs.html#ad0674029438e9d6ce14e0bc7c2bc0a6c">alibvr::irqs::Irq</a> irq)</td></tr>
@@ -207,6 +206,38 @@ template&lt;uint8_t number, <a class="el" href="structalibvr_1_1timers_1_1Config
 <p>Starts the timer, and configures the pins as outputs. </p>
 <p>The values of the units are not changed. Call <code>A::set(...)</code> before <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8" title="Starts the timer, and configures the pins as outputs.">init()</a> if you don't want to start with 0.</p>
 <p>If there is at least one task global irqs are enabled, unless <code>ALIBVR_NO_GLOBAL_IRQ</code> is defined. </p>
+
+</div>
+</div>
+<a id="ab49ba4fec56f4de4a879649f59a51773" name="ab49ba4fec56f4de4a879649f59a51773"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab49ba4fec56f4de4a879649f59a51773">&#9670;&#160;</a></span>us_to_ticks()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">uint8_t</a> number, <a class="el" href="structalibvr_1_1timers_1_1Config.html">Config</a> config&gt; </div>
+<div class="memtemplate">
+template&lt;<a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">uint32_t</a> us&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">static</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">consteval</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a9928181ee68194f08a443c115cfa1d17">value_t</a> <a class="el" href="classalibvr_1_1timers_1_1Timer.html">alibvr::timers::Timer</a>&lt; number, <a class="el" href="classalibvr_1_1timers_1_1Timer.html#a038e4b06c92c669b82c80db369a5fdc8">config</a> &gt;::us_to_ticks </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The value for <code>A::set()</code> or <code>B::set()</code>, if the pin should be on for <code>us</code>. Calculated at compile time. </p>
+<p>Usually this is how often the counter is incremented in this time. The phase correct modes count up and down, and the pin is on in both directions. In those modes it is half of it. </p>
 
 </div>
 </div>

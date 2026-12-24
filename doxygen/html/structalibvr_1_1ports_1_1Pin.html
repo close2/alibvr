@@ -158,7 +158,7 @@ struct alibvr::ports::Pin&lt; p, b &gt;</div><p>Every pin of the IC is defined u
 <p>The exact same thing may now be done by writing: <code><a class="el" href="structalibvr_1_1ports_1_1Pin.html#a27b3e66f30ca05507f6cf915a30d2547" title="Simplified access to the DDR value of this pin.">PIN_B2::DDR</a> = 0;</code></p>
 <p>When using the enums <a class="el" href="namespacealibvr_1_1ports.html#a98b39c495565d95ecf92b0c54aa6307c" title="Type safe enum for DataDirection.">DataDirection</a> or <a class="el" href="namespacealibvr_1_1ports.html#a162dbae95c0eeba82e346cd850739423" title="Type safe enum for the internal Pull Up resistor.">PullUp</a> the compiler verifies that the enum is used for the correct register.</p>
 <p>The compiler does however not verify that you are in the correct "mode". Calling <a class="el" href="structalibvr_1_1ports_1_1Pin.html#a3d2aac3fe6ae7a13d4fad607dd46514c" title="Equivalent to PORT = pullUp;.">setPullUp()</a> when the pin is in output mode will change the output! You would need to switch to input first (<code>DDR = DataDirection::Input;</code>).</p>
-<p>With optimizations setting one bit is a single instruction (<code>sbi</code> or <code>cbi</code>) and can't be interrupted. </p>
+<p>Setting one bit is a single instruction (<code>sbi</code> or <code>cbi</code>) and can't be interrupted. An irq handler may therefore change other pins of the same port. </p>
 <dl class="section examples"><dt>Examples</dt><dd><a class="el" href="adc_2_irqs_8cpp-example.html#_a3">adc_2_irqs.cpp</a>.</dd>
 </dl>
 </div><h2 class="groupheader">Member Data Documentation</h2>

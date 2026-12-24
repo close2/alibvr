@@ -110,8 +110,9 @@ $(document).ready(function(){initNavTree('adc_8h.html',''); initResizable(); });
 <code>#include &quot;<a class="el" href="ports_8h_source.html">ports.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="irqs_8h_source.html">irqs.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="config_8h_source.html">internal/config.h</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="f__cpu_8h_source.html">internal/f_cpu.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="meta_8h_source.html">internal/meta.h</a>&quot;</code><br />
-<code>#include &quot;internal/default_f_cpu.h&quot;</code><br />
+<code>#include &quot;<a class="el" href="power__reduction_8h_source.html">internal/power_reduction.h</a>&quot;</code><br />
 </div>
 <p><a href="adc_8h_source.html">Go to the source code of this file.</a></p>
 <table class="memberdecls">
@@ -136,7 +137,7 @@ temperature [...]. The voltage sensitivity is approximately
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The settings of an <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Config.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1adc_1_1Overrides.html">alibvr::adc::Overrides&lt; config &gt;</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The template argument of <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">Adc::init()</a>. Everything which isn't set has the value of the <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Overrides.html#details">More...</a><br /></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">The template argument of <a class="el" href="classalibvr_1_1adc_1_1Adc.html#a6b1c9350119714a84e0a77b0915a7b9f" title="Initialize the adc sub system.">Adc::init()</a>. Everything which isn't set has the value of the <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>. The mode can't be changed, use a second <a class="el" href="classalibvr_1_1adc_1_1Adc.html" title="Static functions for initialization, adc controls and irqs.">Adc</a>.  <a href="structalibvr_1_1adc_1_1Overrides.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classalibvr_1_1adc_1_1Adc.html">alibvr::adc::Adc&lt; config &gt;</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Static functions for initialization, adc controls and irqs.  <a href="classalibvr_1_1adc_1_1Adc.html#details">More...</a><br /></td></tr>
@@ -179,7 +180,7 @@ Enumerations</h2></td></tr>
 , <br />
 &#160;&#160;<b>TriggerAnalogComp</b> = 0b001
 , <br />
-&#160;&#160;<b>TriggerPCInt0</b> = 0b010
+&#160;&#160;<b>TriggerInt0</b> = 0b010
 , <br />
 &#160;&#160;<b>TriggerTimer0CompA</b> = 0b011
 , <br />

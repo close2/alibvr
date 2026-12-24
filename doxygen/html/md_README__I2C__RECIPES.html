@@ -98,9 +98,11 @@ $(document).ready(function(){initNavTree('md_README__I2C__RECIPES.html',''); ini
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">using namespace </span>alibvr;</div>
 <div class="line"> </div>
-<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1twi_1_1Master.html">twi::Master</a>&lt;{.frequency = F_CPU / 80}&gt; Bus;  <span class="comment">// 100 kHz at 8 MHz</span></div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-</div><!-- fragment --><p>Call <code>Bus::init();</code> first.</p>
+<div class="line"><span class="comment">// The PCF8574 doesn&#39;t allow more than 100 kHz.  With 1 MHz the avr isn&#39;t fast enough.</span></div>
+<div class="line"><span class="keyword">typedef</span> <a class="code hl_class" href="classalibvr_1_1twi_1_1Master.html">twi::Master</a>&lt;{.frequency = std::min&lt;uint32_t&gt;(100000, F_CPU / 16)}&gt; Bus;</div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+</div><!-- fragment --><p>Call <code>Bus::init();</code> first. The PCF8574 doesn't support more than 100 kHz.</p>
+<p>There is only one bus, and all devices share its frequency: it must be the one of the slowest chip. Only use one <code>Bus</code> type in your program, also for the drivers of alibvr.</p>
 <table class="markdownTable">
 <tr class="markdownTableHead">
 <th class="markdownTableHeadNone">Chip   </th><th class="markdownTableHeadNone"></th></tr>
@@ -143,7 +145,7 @@ PCF8574: 8 additional pins</h1>
 <div class="line">  <span class="keywordflow">if</span> (Bus::read(expander, pins) != twi::Result::Ok) <span class="keywordflow">return</span> {};</div>
 <div class="line">  <span class="keywordflow">return</span> pins[0];</div>
 <div class="line">}</div>
-<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:41</div></div>
+<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:39</div></div>
 </div><!-- fragment --><p>There is no register for the direction: write 1 to all inputs. A led must be connected between the pin and Vcc, because a high output only supplies 0.1 mA.</p>
 <h1><a class="anchor" id="mcp23017-16-additional-pins"></a>
 MCP23017: 16 additional pins</h1>
@@ -158,7 +160,7 @@ MCP23017: 16 additional pins</h1>
 <div class="line">}</div>
 <div class="line"><a class="code hl_enumeration" href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">twi::Result</a> mcp23017_write(uint16_t pins) { <span class="keywordflow">return</span> Mcp23017::write_register&lt;uint16_t&gt;(0x14, pins); }</div>
 <div class="line">std::optional&lt;uint16_t&gt; mcp23017_read() { <span class="keywordflow">return</span> Mcp23017::read_register&lt;uint16_t&gt;(0x12); }</div>
-<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:260</div></div>
+<div class="ttc" id="astructalibvr_1_1twi_1_1Device_html"><div class="ttname"><a href="structalibvr_1_1twi_1_1Device.html">alibvr::twi::Device</a></div><div class="ttdoc">A device with numbered registers, which is nearly every sensor.</div><div class="ttdef"><b>Definition</b> twi.h:262</div></div>
 </div><!-- fragment --><p>The outputs are real ones (25 mA). Newer datasheets only allow outputs for the pins A7 and B7.</p>
 <h1><a class="anchor" id="lm75-temperature"></a>
 LM75: temperature</h1>
@@ -214,6 +216,7 @@ LM75: temperature</h1>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">24C512   </td><td class="markdownTableBodyNone">65536   </td><td class="markdownTableBodyNone">128   </td><td class="markdownTableBodyNone">2 bytes   </td></tr>
 </table>
+<p>24C04, 24C08 and 24C16 aren't possible with those functions: they use some bits of the I2C address as address of the byte.</p>
 <p>The address with two bytes:</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="comment">// 24C32 and bigger: the address has two bytes.</span></div>
@@ -343,7 +346,7 @@ LCD with backpack</h1>
 <div class="line">  <span class="keyword">static</span> <span class="keywordtype">void</span> move_to(uint8_t column, uint8_t row) { send(0x80 | row &lt;&lt; 6 | column, 0); }</div>
 <div class="line">  <span class="keyword">static</span> <span class="keywordtype">void</span> print(<span class="keyword">auto</span>... values) { (text::print&lt;put&gt;(values), ...); }</div>
 <div class="line">};</div>
-</div><!-- fragment --><h1><a class="anchor" id="what-was-tested-8"></a>
+</div><!-- fragment --><h1><a class="anchor" id="what-was-tested-10"></a>
 What was tested?</h1>
 <p>The eeprom recipe is tested with the simulated 24C02 of simavr. All others are only tested with fake chips, which return fixed bytes: this verifies the calculations and what is sent, but not whether I have understood the datasheet. Nothing has been tested with real chips, and <code>big_eeprom_read</code> is only compiled. </p>
 </div></div><!-- contents -->

@@ -115,11 +115,11 @@ $(document).ready(function(){initNavTree('md_README__PULSE__UART.html',''); init
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="line"><a class="code hl_define" href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a>();</div>
-<div class="ttc" id="aclassalibvr_1_1pulse__uart_1_1Rx_html"><div class="ttname"><a href="classalibvr_1_1pulse__uart_1_1Rx.html">alibvr::pulse_uart::Rx</a></div><div class="ttdoc">The receiver. Has only static functions.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:148</div></div>
-<div class="ttc" id="aclassalibvr_1_1pulse__uart_1_1Tx_html"><div class="ttname"><a href="classalibvr_1_1pulse__uart_1_1Tx.html">alibvr::pulse_uart::Tx</a></div><div class="ttdoc">The transmitter. Has only static functions.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:95</div></div>
-<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:258</div></div>
-<div class="ttc" id="apulse__uart_8h_html_a8391f281cfa97fa7cd7b3107b6f49202"><div class="ttname"><a href="pulse__uart_8h.html#a8391f281cfa97fa7cd7b3107b6f49202">ALIBVR_PULSE_UART</a></div><div class="ttdeci">#define ALIBVR_PULSE_UART(...)</div><div class="ttdoc">Registers the irq handler of a pulse_uart::Rx.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:216</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="aclassalibvr_1_1pulse__uart_1_1Rx_html"><div class="ttname"><a href="classalibvr_1_1pulse__uart_1_1Rx.html">alibvr::pulse_uart::Rx</a></div><div class="ttdoc">The receiver. Has only static functions.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:146</div></div>
+<div class="ttc" id="aclassalibvr_1_1pulse__uart_1_1Tx_html"><div class="ttname"><a href="classalibvr_1_1pulse__uart_1_1Tx.html">alibvr::pulse_uart::Tx</a></div><div class="ttdoc">The transmitter. Has only static functions.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:93</div></div>
+<div class="ttc" id="airqs_8h_html_a881de701c6aaa5a07c3b25c9838328d8"><div class="ttname"><a href="irqs_8h.html#a881de701c6aaa5a07c3b25c9838328d8">ALIBVR_IRQS</a></div><div class="ttdeci">#define ALIBVR_IRQS()</div><div class="ttdoc">Generates all necessary interrupt handlers.</div><div class="ttdef"><b>Definition</b> irqs.h:247</div></div>
+<div class="ttc" id="apulse__uart_8h_html_a8391f281cfa97fa7cd7b3107b6f49202"><div class="ttname"><a href="pulse__uart_8h.html#a8391f281cfa97fa7cd7b3107b6f49202">ALIBVR_PULSE_UART</a></div><div class="ttdeci">#define ALIBVR_PULSE_UART(...)</div><div class="ttdoc">Registers the irq handler of a pulse_uart::Rx.</div><div class="ttdef"><b>Definition</b> pulse_uart.h:215</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>A normal uart doesn't work with those modules. They only transmit <em>changes</em>, and distort the length of pulses. This protocol only uses the time between two rising edges:</p>
 <div class="fragment"><div class="line">▔▔▁▁▁▁▁▔▁▔▁▁▔▁▔</div>
 <div class="line">  |sync |0|1 |0|</div>
@@ -158,9 +158,10 @@ Rules</h1>
 <ul>
 <li>Without a signal, the receiver module amplifies noise. Sometimes it looks like valid bytes. Always send an address and a checksum.</li>
 <li>Most modules need some time to adjust to the signal. Send a few additional bytes first.</li>
+<li><code>write()</code> and <code>print()</code> never return if irqs are disabled, because then the clock doesn't run. Don't use them in irq handlers.</li>
 <li>Time is measured with the <a class="el" href="md_README__CLOCK.html">system clock</a>. At 1 MHz <code>zero_us</code> must be at least 512, at 8 MHz 64.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-16"></a>
+<h1><a class="anchor" id="what-was-tested-19"></a>
 What was tested?</h1>
 <p>Transmitter and receiver are tested together in the simulator, with a cable and not with a radio. Nothing has been tested on a real avr yet. </p>
 </div></div><!-- contents -->

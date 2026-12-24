@@ -109,7 +109,7 @@ $(document).ready(function(){initNavTree('md_README__SSD1306.html',''); initResi
 <div class="line">  <span class="keywordflow">for</span> (;;);</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1ssd1306_1_1Display_html"><div class="ttname"><a href="classalibvr_1_1ssd1306_1_1Display.html">alibvr::ssd1306::Display</a></div><div class="ttdoc">A display. Has only static functions.</div><div class="ttdef"><b>Definition</b> ssd1306.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
 </div><!-- fragment --><p>There is no copy of the picture in the RAM (it would need half of it). Everything is sent immediately, and replaces what was there before. You can't draw single pixels or lines, but <a class="el" href="md_README__SSD1306.html#images">images</a>.</p>
 <h1><a class="anchor" id="settings-15"></a>
 Settings</h1>
@@ -159,7 +159,8 @@ Images</h1>
 <div class="line"><span class="keywordtype">void</span> show_heart() {</div>
 <div class="line">  Oled::draw(60, 4, heart);  <span class="comment">// x in pixels, row</span></div>
 <div class="line">}</div>
-</div><!-- fragment --><p>The compiler converts the text. The avr only needs 7 bytes of flash for this heart.</p>
+</div><!-- fragment --><p>Don't forget <code>PROGMEM</code>: <code>draw</code> always reads the flash, and shows random pixels without it.</p>
+<p>The compiler converts the text. The avr only needs 7 bytes of flash for this heart.</p>
 <p><code>x</code> is any pixel, but vertically an image always starts at a row (every 8 pixels).</p>
 <h1><a class="anchor" id="other-functions"></a>
 Other functions</h1>
@@ -177,7 +178,7 @@ Rules</h1>
 <li>With 100 kHz <code>clear()</code> takes 0.1 s. All displays support 400 kHz, which needs an avr with at least 6.4 MHz.</li>
 <li>The display needs a few ms after power on. If <code>init()</code> returns an error, try it again.</li>
 </ul>
-<h1><a class="anchor" id="what-was-tested-21"></a>
+<h1><a class="anchor" id="what-was-tested-24"></a>
 What was tested?</h1>
 <p>The driver is tested with simulated displays (SSD1306 with 64 and 32 rows, SH1106), which check all commands. Nothing has been tested with a real display yet. </p>
 </div></div><!-- contents -->

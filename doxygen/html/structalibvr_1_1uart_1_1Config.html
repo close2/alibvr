@@ -135,11 +135,28 @@ std::optional&lt; uint8_t &gt;(*&#160;</td><td class="memItemRight" valign="bott
 void(*&#160;</td><td class="memItemRight" valign="bottom"><b>tx_active_task</b> )(bool) = nullptr</td></tr>
 <tr class="memdesc:a77514eb844b88f2ed9aad67ed543009a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Executed with true before the first byte, and with false after the last stop bit. Needs a tx_buffer or tx_source. Made for RS485 transceivers, which can't send and receive at the same time. <br /></td></tr>
 <tr class="separator:a77514eb844b88f2ed9aad67ed543009a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7094200bc62850a12579d774088eaac6" id="r_a7094200bc62850a12579d774088eaac6"><td class="memItemLeft" align="right" valign="top"><a id="a7094200bc62850a12579d774088eaac6" name="a7094200bc62850a12579d774088eaac6"></a>
-uint16_t&#160;</td><td class="memItemRight" valign="bottom"><b>max_baud_error</b> = 25</td></tr>
-<tr class="memdesc:a7094200bc62850a12579d774088eaac6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiling fails if the baud rate isn't possible with this precision (in 1/1000). <br /></td></tr>
+<tr class="memitem:a7094200bc62850a12579d774088eaac6" id="r_a7094200bc62850a12579d774088eaac6"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structalibvr_1_1uart_1_1Config.html#a7094200bc62850a12579d774088eaac6">max_baud_error</a> = 25</td></tr>
+<tr class="memdesc:a7094200bc62850a12579d774088eaac6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compiling fails if the baud rate isn't possible with this precision (in 1/1000).  <br /></td></tr>
 <tr class="separator:a7094200bc62850a12579d774088eaac6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="a7094200bc62850a12579d774088eaac6" name="a7094200bc62850a12579d774088eaac6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7094200bc62850a12579d774088eaac6">&#9670;&#160;</a></span>max_baud_error</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint16_t alibvr::uart::Config::max_baud_error = 25</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Compiling fails if the baud rate isn't possible with this precision (in 1/1000). </p>
+<p>Both sides together may only differ by 3 - 4%. The datasheet recommends that each side is better than 1.5 - 2%. The default is higher, because it is common to use 115200 with 16 MHz (2.1%). This works if the other side is precise. </p>
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
 <li>src/<a class="el" href="uart_8h_source.html">uart.h</a></li>
 </ul>

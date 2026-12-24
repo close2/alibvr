@@ -107,19 +107,21 @@ $(document).ready(function(){initNavTree('md_README__DS3231.html',''); initResiz
 <div class="line">  <span class="keywordflow">if</span> (Rtc::has_lost_time()) {</div>
 <div class="line">    <span class="comment">// Good enough, if the program is started immediately after compiling it.</span></div>
 <div class="line">    <span class="keywordflow">if</span> (Rtc::set(ds3231::build_time(__DATE__, __TIME__)) != twi::Result::Ok) {</div>
-<div class="line">      Serial::print(<span class="stringliteral">&quot;no clock\r\n&quot;</span>);</div>
+<div class="line">      Serial::print(<span class="stringliteral">&quot;can&#39;t set the clock\r\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">  }</div>
 <div class="line">  <span class="keywordflow">for</span> (;;) {</div>
 <div class="line">    <span class="keywordflow">if</span> (<span class="keyword">const</span> <span class="keyword">auto</span> t = Rtc::now()) {</div>
 <div class="line">      Serial::print(t-&gt;day, <span class="charliteral">&#39;.&#39;</span>, t-&gt;month, <span class="charliteral">&#39;.&#39;</span>, t-&gt;year, <span class="charliteral">&#39; &#39;</span>, t-&gt;hour, <span class="charliteral">&#39;:&#39;</span>, t-&gt;minute, <span class="stringliteral">&quot;\r\n&quot;</span>);</div>
+<div class="line">    } <span class="keywordflow">else</span> {</div>
+<div class="line">      Serial::print(<span class="stringliteral">&quot;no clock\r\n&quot;</span>);</div>
 <div class="line">    }</div>
 <div class="line">    _delay_ms(1000);</div>
 <div class="line">  }</div>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1ds3231_1_1Clock_html"><div class="ttname"><a href="classalibvr_1_1ds3231_1_1Clock.html">alibvr::ds3231::Clock</a></div><div class="ttdoc">The clock. Has only static functions.</div><div class="ttdef"><b>Definition</b> ds3231.h:120</div></div>
-<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:98</div></div>
-<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:122</div></div>
+<div class="ttc" id="aclassalibvr_1_1twi_1_1Master_html"><div class="ttname"><a href="classalibvr_1_1twi_1_1Master.html">alibvr::twi::Master</a></div><div class="ttdoc">The avr is the master of the bus. Has only static functions.</div><div class="ttdef"><b>Definition</b> twi.h:96</div></div>
+<div class="ttc" id="aclassalibvr_1_1uart_1_1Uart_html"><div class="ttname"><a href="classalibvr_1_1uart_1_1Uart.html">alibvr::uart::Uart</a></div><div class="ttdoc">The uart. Has only static functions.</div><div class="ttdef"><b>Definition</b> uart.h:124</div></div>
 </div><!-- fragment --><p><code>build_time(__DATE__, __TIME__)</code> is the time when the program was compiled.</p>
 <h1><a class="anchor" id="time"></a>
 Time</h1>
@@ -149,12 +151,13 @@ Time</h1>
 <div class="line"><span class="keywordtype">bool</span> is_open(<span class="keyword">const</span> <a class="code hl_struct" href="structalibvr_1_1ds3231_1_1DateTime.html">ds3231::DateTime</a>&amp; now) {</div>
 <div class="line">  <span class="keywordflow">return</span> <a class="code hl_function" href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">now</a>.weekday() &lt;= 5 &amp;&amp; <a class="code hl_function" href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">now</a>.hour &gt;= 8 &amp;&amp; <a class="code hl_function" href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">now</a>.hour &lt; 17;</div>
 <div class="line">}</div>
-<div class="ttc" id="anamespacealibvr_1_1clock_html_a4e36cae565b8251a106dfd3719211dd5"><div class="ttname"><a href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">alibvr::clock::now</a></div><div class="ttdeci">T now()</div><div class="ttdoc">Returns the current system clock in &quot;units&quot;.</div><div class="ttdef"><b>Definition</b> clock.h:142</div></div>
-<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:41</div></div>
+<div class="ttc" id="anamespacealibvr_1_1clock_html_a4e36cae565b8251a106dfd3719211dd5"><div class="ttname"><a href="namespacealibvr_1_1clock.html#a4e36cae565b8251a106dfd3719211dd5">alibvr::clock::now</a></div><div class="ttdeci">T now()</div><div class="ttdoc">Returns the current system clock in &quot;units&quot;.</div><div class="ttdef"><b>Definition</b> clock.h:143</div></div>
+<div class="ttc" id="anamespacealibvr_1_1twi_html_af13c40d9b1d69b2b60477a920e650bf4"><div class="ttname"><a href="namespacealibvr_1_1twi.html#af13c40d9b1d69b2b60477a920e650bf4">alibvr::twi::Result</a></div><div class="ttdeci">Result</div><div class="ttdef"><b>Definition</b> twi.h:39</div></div>
 <div class="ttc" id="astructalibvr_1_1ds3231_1_1DateTime_html"><div class="ttname"><a href="structalibvr_1_1ds3231_1_1DateTime.html">alibvr::ds3231::DateTime</a></div><div class="ttdoc">A date and a time. Can be compared with &lt;, ==,...</div><div class="ttdef"><b>Definition</b> ds3231.h:30</div></div>
 <div class="ttc" id="astructalibvr_1_1ds3231_1_1DateTime_html_a42640bf9923bf66bc536e56775c7ce36"><div class="ttname"><a href="structalibvr_1_1ds3231_1_1DateTime.html#a42640bf9923bf66bc536e56775c7ce36">alibvr::ds3231::DateTime::weekday</a></div><div class="ttdeci">constexpr uint8_t weekday() const</div><div class="ttdoc">1 (Monday) - 7 (Sunday)</div><div class="ttdef"><b>Definition</b> ds3231.h:53</div></div>
 <div class="ttc" id="astructalibvr_1_1ds3231_1_1DateTime_html_adc8b69c80bf91a04f3e53e6dee00bb4a"><div class="ttname"><a href="structalibvr_1_1ds3231_1_1DateTime.html#adc8b69c80bf91a04f3e53e6dee00bb4a">alibvr::ds3231::DateTime::is_valid</a></div><div class="ttdeci">constexpr bool is_valid() const</div><div class="ttdoc">False for a date which doesn't exist, for instance February 30.</div><div class="ttdef"><b>Definition</b> ds3231.h:61</div></div>
-</div><!-- fragment --><p><code>has_lost_time()</code> returns true if the clock was stopped since the last <code>set()</code>: it is new, or the battery is empty.</p>
+</div><!-- fragment --><p><code>has_lost_time()</code> returns true if the clock was stopped since the last <code>set()</code>: it is new, or the battery is empty. It returns false if the clock doesn't answer, so that a bad connection never causes a correct time to be replaced.</p>
+<p><code>now()</code> returns nothing if there is no answer, or if the result isn't a valid date.</p>
 <p>The clock doesn't know anything about daylight saving time. It is easier to always use winter time or UTC, and add an hour when you show it.</p>
 <h1><a class="anchor" id="alarms"></a>
 Alarms</h1>
@@ -181,7 +184,7 @@ Alarms</h1>
 <div class="line">}</div>
 <div class="ttc" id="aclassalibvr_1_1pin__irqs_1_1Change_html"><div class="ttname"><a href="classalibvr_1_1pin__irqs_1_1Change.html">alibvr::pin_irqs::Change</a></div><div class="ttdoc">The pin change irqs of any number of pins. Has only static functions.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:118</div></div>
 <div class="ttc" id="apin__irqs_8h_html_a40004651965f9bdd9cdb85141e2a4021"><div class="ttname"><a href="pin__irqs_8h.html#a40004651965f9bdd9cdb85141e2a4021">ALIBVR_PIN_IRQ</a></div><div class="ttdeci">#define ALIBVR_PIN_IRQ(...)</div><div class="ttdoc">Registers the irq handler of pin_irqs::External or pin_irqs::Change.</div><div class="ttdef"><b>Definition</b> pin_irqs.h:184</div></div>
-<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:227</div></div>
+<div class="ttc" id="astructalibvr_1_1ports_1_1Pin_html"><div class="ttname"><a href="structalibvr_1_1ports_1_1Pin.html">alibvr::ports::Pin</a></div><div class="ttdoc">Every pin of the IC is defined using the template arguments Port p and int8_t b using typedefs of thi...</div><div class="ttdef"><b>Definition</b> ports.h:239</div></div>
 </div><!-- fragment --><p>Without the pin, <code>is_alarm()</code> asks the clock.</p>
 <div class="fragment"><div class="line"> ++</div>
 <div class="line"><span class="keyword">enum class</span> Every : uint8_t {</div>
@@ -198,7 +201,7 @@ Temperature</h1>
 <h1><a class="anchor" id="ds1307"></a>
 DS1307</h1>
 <p>This older and less precise clock has the same address. Only use <code>now()</code> and <code>set()</code>, which also starts it. All other functions read and write its memory instead of the registers, which a DS1307 doesn't have. Even <code>set()</code> changes the byte 0x0F of the memory.</p>
-<h1><a class="anchor" id="what-was-tested-5"></a>
+<h1><a class="anchor" id="what-was-tested-7"></a>
 What was tested?</h1>
 <p>Everything is tested with a simulated clock, which also checks the values. The calculation of the weekday is tested for all days from 2000 to 2099. Nothing has been tested with a real clock yet. A DS1307 wasn't tested at all. </p>
 </div></div><!-- contents -->
