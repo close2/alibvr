@@ -23,6 +23,11 @@ bool is_open(const ds3231::DateTime& now) {
 }
 // [ds3231_compare]
 
+// [ds3231_spaceship]
+constexpr ds3231::DateTime new_year = {.year = 2027};
+bool is_next_year(const ds3231::DateTime& now) { return now >= new_year; }
+// [ds3231_spaceship]
+
 // [ds3231_alarm]
 typedef PIN_D2 ClockPin;  // Connected with INT/SQW
 void wake_up() {}
@@ -45,7 +50,7 @@ void run() {
 // [ds3231_alarm]
 
 void water_the_flowers() {
-  if (const auto now = Rtc::now()) PIN_B1::PORT = is_open(*now);
+  if (const auto now = Rtc::now()) PIN_B1::PORT = is_open(*now) && !is_next_year(*now);
 }
 
 int main() {

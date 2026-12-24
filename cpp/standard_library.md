@@ -27,6 +27,7 @@ If you forget it you will get an `#error` with this explanation.
 | `<limits>` | `std::numeric_limits<T>::max()` |
 | `<numeric>` | [`std::gcd`](compile_time.md#constexpr) |
 | `<bit>` | [`std::bit_cast`](types.md#stdbit_cast), [`std::endian`](types.md#stdendian) |
+| `<compare>` | [`<=>`](types.md#comparing-with-) |
 | `<atomic>` | [`std::atomic<uint8_t>`](types.md#stdatomic) |
 | `<optional>` | [`std::optional<uint8_t>`](#stdoptional) |
 | `<span>`, `<array>` | [`std::span<const uint8_t>`](#stdspan) |

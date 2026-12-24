@@ -19,7 +19,7 @@ documentation: it is copied out of the library (or out of
 3. [Header only libraries](headers.md):
    `inline` variables, nested namespaces, one definition rule
 4. [Types, memory and attributes](types.md):
-   templated conversion operators, `std::bit_cast`, `std::atomic`,
+   templated conversion operators, `using enum`, `<=>`, `std::bit_cast`, `std::atomic`,
    `[[nodiscard]]`, `[[no_unique_address]]`,... and `volatile`
 5. [The standard library on an avr](standard_library.md):
    what is free, what is expensive, and what doesn't work
@@ -47,6 +47,8 @@ If you only have ten minutes read about [`if constexpr`](compile_time.md#if-cons
 | [`inline` variables](headers.md#inline-variables) | C++17 | static template members | `clock.h`: `Clock` |
 | [Nested namespaces](headers.md#nested-namespaces) | C++17 | macros creating namespace names | everywhere |
 | [Templated conversion](types.md#templated-conversion-operators) | C++11 | one operator for every type | `clock.h`: `_Clock` |
+| [`using enum`](types.md#enum-class) | C++20 | writing the name of the `enum` again and again | `onewire.h`: `pull_down` |
+| [`<=>`](types.md#comparing-with-) | C++20 | writing `<`, `<=`, `>`, `>=`, `==` and `!=` | `ds3231.h`: `DateTime` |
 | [`std::bit_cast`](types.md#stdbit_cast) | C++20 | `union`s and pointer casts | `clock.h`: `now` |
 | [`std::atomic`](types.md#stdatomic) | C++11 | the correct order of lines and hope | `buffer.h` |
 | [`std::optional`](standard_library.md#stdoptional) | C++17 | magic values like 0xFF | `uart.h`: `read` |

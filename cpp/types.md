@@ -84,6 +84,48 @@ prescaler, which doesn't fit into 8 bits:
 enum class ClockSelect : uint16_t { ... Clock1024 = 1024, ... };
 ```
 
+`using enum` (C++20) makes all names available without the name of the type.  It is only
+valid inside of the function (or block):
+
+<!-- snippet: src/onewire.h cpp_using_enum -->
+```C++
+[[gnu::always_inline]] static void pull_down() {
+  using enum alibvr::ports::IOReg;
+  if constexpr (config.internal_pull_up || config.parasite_power) set<PORTx, false>();
+  set<DDRx, true>();
+}
+```
+<!-- end snippet -->
+
+
+## Comparing with `<=>`
+
+A date is later than another one if the year is higher, or if the year is the same and the
+month is higher, and so on.  In C++11 you had to write this for `<`, and then again for `<=`,
+`>` and `>=`.  Since C++20 one line is enough:
+
+```C++
+struct DateTime {
+  uint16_t year;
+  uint8_t month;
+  ...
+  constexpr auto operator<=>(const DateTime&) const = default;
+};
+```
+
+The compiler compares the members in the order in which they are written:  this is why the year
+is the first one.  All six operators (also `==` and `!=`) are now available:
+
+<!-- snippet: doc/code/src/ds3231_examples.cpp ds3231_spaceship -->
+```C++
+constexpr ds3231::DateTime new_year = {.year = 2027};
+bool is_next_year(const ds3231::DateTime& now) { return now >= new_year; }
+```
+<!-- end snippet -->
+
+If only `==` makes sense, use `bool operator==(const Address&) const = default;`
+(`onewire.h`).  `<=>` needs the header `<compare>`.
+
 
 ## std::bit_cast
 

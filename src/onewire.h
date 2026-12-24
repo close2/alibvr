@@ -113,11 +113,13 @@ namespace alibvr::onewire {
 
     // The bus must never be connected with VCC if a device could connect it
     // with GND.  The order of the instructions is important.
+    // [cpp_using_enum]
     [[gnu::always_inline]] static void pull_down() {
       using enum alibvr::ports::IOReg;
       if constexpr (config.internal_pull_up || config.parasite_power) set<PORTx, false>();
       set<DDRx, true>();
     }
+    // [cpp_using_enum]
     [[gnu::always_inline]] static void release() {
       using enum alibvr::ports::IOReg;
       set<DDRx, false>();
