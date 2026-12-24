@@ -292,6 +292,7 @@ namespace alibvr::ssd1306 {
      *
      * @param left The first column in pixels (0 - 127).
      * @param top The first row (0 - 7).  A row has 8 pixels.
+     * @param image Created with ssd1306::image().
      **/
     template <uint8_t image_width, uint8_t image_height>
     static void draw(uint8_t left, uint8_t top, const Image<image_width, image_height>& image) {
