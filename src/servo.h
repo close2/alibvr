@@ -128,7 +128,7 @@ namespace alibvr::servo {
      * Global irqs are enabled, unless `ALIBVR_NO_GLOBAL_IRQ` is defined.
      **/
     static void init() {
-      alibvr::irqs::_reserve_timer1<true>();
+      alibvr::irqs::_reserve_timer<1, alibvr::irqs::_TimerUser::Servos>();
       PRR &= ~_BV(PRTIM1);  // disable Power Reduction
       ((Pins::PORT = 0), ...);
       ((Pins::DDR = alibvr::ports::DataDirection::Output), ...);

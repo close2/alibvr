@@ -8,7 +8,9 @@ libsimavr (Debian: libsimavr-dev).
 - headers:    every header in src/ can be included on its own
 - examples:   doc/code/src/*.cpp compile without warnings
 - must_fail:  test/must_fail/*.cpp do not compile, with the expected error
-- sim:        test/sim/*.cpp are executed in simavr with different settings
+- sim:        test/sim/*.cpp are executed in simavr with different settings.
+              test/devices/<name>.c is a simulated device for test/sim/<name>.cpp.
+              `// DEVICES: a b` in the test adds more of them.
 """
 import re
 import subprocess
@@ -67,7 +69,6 @@ def main():
     with tempfile.TemporaryDirectory(prefix='alibvr') as tmp:
         tmp = Path(tmp)
         elf = tmp / 'test.elf'
-        simulator = tmp / 'simulator'
 
         for header in sorted((ROOT / 'src').glob('*.h')):
             name = f'header {header.relative_to(ROOT / "src")}'
@@ -95,6 +96,11 @@ def main():
 
         for cpp in sorted((ROOT / 'test/sim').glob('*.cpp')):
             second = cpp.with_name(cpp.stem + '_second_file.inc')
+            own_device = ROOT / f'test/devices/{cpp.stem}.c'
+            devices = [own_device] if own_device.exists() else []
+            for names in re.findall(r'// DEVICES: (.*)', cpp.read_text()):
+                devices += [ROOT / f'test/devices/{name}.c' for name in names.split()]
+            simulator = tmp / '_'.join(['simulator', *(d.stem for d in devices)])
             for opt, f_cpu in SIM_CONFIGS:
                 name = f'sim {cpp.stem} {opt.replace(GC, "gc")} {f_cpu // 1000000}MHz'
                 if not selected(name):
@@ -107,8 +113,9 @@ def main():
                 if not simulator.exists():
                     subprocess.run(['gcc', '-O2', '-Wall', '-Wextra',
                                     '-isystem', '/usr/include/simavr',  # for the parts
-                                    str(ROOT / 'test/simulator.c'), '-o', str(simulator),
-                                    '-lsimavrparts', '-lsimavr'], check=True)
+                                    f'-I{ROOT / "test"}', str(ROOT / 'test/simulator.c'),
+                                    *map(str, devices), '-o', str(simulator),
+                                    '-lsimavrparts', '-lsimavr', '-lm'], check=True)
                 lines = simulate(simulator, elf, f_cpu)
                 bad = [l for l in lines if l.startswith('FAIL')]
                 finished = 'END' in lines

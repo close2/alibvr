@@ -131,7 +131,7 @@ This library used C++11 until 2026.  Those are the differences:
 | `#define NEW_IRQ_TASK f`<br>`#include REGISTER_IRQ_INT0` | `ALIBVR_IRQ_TASK(INT0, f);` |
 | `#define NEW_ADC MyAdc`<br>`#include REGISTER_ADC` | `ALIBVR_ADC(MyAdc);` |
 | `#include REGISTER_IRQS` | `ALIBVR_IRQS();` |
-| adc task `void f(const uint16_t&)` | `void f(uint16_t)` (the old one still works) |
+| adc task `void f(const uint16_t&)` | `void f(uint16_t)` |
 | `set_8_byte`, `set_4_nibble` | `set_pins<IOReg::PORTx, ...>(value)`, the last pin is bit 0 |
 | `get_8_byte` | `get_pins<IOReg::PINx, ...>()` |
 | `set_8_bits`, `get_8_bits` | `set_bits<IOReg::PORTx, Bit<PIN_B1, 0>, ...>(value)`, `get_bits` |

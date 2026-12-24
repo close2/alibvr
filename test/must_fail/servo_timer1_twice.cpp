@@ -1,4 +1,4 @@
-// EXPECT: Timer1 is needed by alibvr::servo::Servos
+// EXPECT: Timer1 is used by two subsystems
 #include "servo.h"
 #include "timers.h"
 typedef alibvr::servo::Servos<{}, PIN_B0> S;

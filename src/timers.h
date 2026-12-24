@@ -365,6 +365,14 @@ namespace alibvr::timers {
      * `ALIBVR_NO_GLOBAL_IRQ` is defined.
      **/
     static void init() {
+      if constexpr (number != 0) {
+        alibvr::irqs::_reserve_timer<number, alibvr::irqs::_TimerUser::Timers>();
+      }
+      _init();
+    }
+
+    /// @brief init() for other subsystems, which have to reserve the timer.
+    static void _init() {
       if constexpr (number == 0) {
         // The clock is already running.
         Hw::tccrb() |= clock_select();
@@ -373,7 +381,6 @@ namespace alibvr::timers {
         }
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE) Hw::timsk() |= timsk_bits();
       } else {
-        if constexpr (number == 1) alibvr::irqs::_reserve_timer1<false>();
         Hw::tccrb() = tccrb;  // stopped
       }
       Hw::tccra() = tccra;

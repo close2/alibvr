@@ -168,16 +168,21 @@ namespace alibvr::irqs {
       :: "n" (for_sleeping), "n" (!for_sleeping));
   }
 
-  /// @brief The same for `Timer1`, which is needed by servo::Servos and
-  /// `timers::Timer<1, ...>`.
-  template <bool for_servos>
-  [[gnu::always_inline]] inline void _reserve_timer1() {
+  /// @brief Everything which needs a complete timer.  See _reserve_timer().
+  enum class _TimerUser : uint8_t { Timers = 1, Servos, InputCapture, Infrared, Stepper };
+
+  /// @brief Prints an error if two different subsystems use the same timer.
+  template <uint8_t number, _TimerUser user>
+  [[gnu::always_inline]] inline void _reserve_timer() {
     asm volatile(
-      ".ifdef alibvr_timer1_%c1\n\t"
-      ".error \"Timer1 is needed by alibvr::servo::Servos.  Use another timer.\"\n\t"
+      ".ifdef alibvr_timer%c0_user\n\t"
+      ".if alibvr_timer%c0_user - %c1\n\t"
+      ".error \"Timer%c0 is used by two subsystems.  README_TIMERS.md lists which ones need it.\"\n\t"
       ".endif\n\t"
-      ".set alibvr_timer1_%c0, 1"
-      :: "n" (for_servos), "n" (!for_servos));
+      ".else\n\t"
+      ".set alibvr_timer%c0_user, %c1\n\t"
+      ".endif"
+      :: "n" (number), "n" (static_cast<uint8_t>(user)));
   }
 
 #pragma GCC diagnostic push

@@ -20,6 +20,7 @@
 //   spi: replies with the previous byte + 1
 //   twi: an eeprom (24C02, 256 bytes) with the address 50
 //   lcd: HD44780, D7-D4: C3-C0, enable: C4, register select: C5
+// More devices are in test/devices.  See simulator.h
 //
 // Differences between simavr 1.6 and a real chip, which are important for tests:
 // - Every write to TIFRn clears all flags of the timer, not only those with a 1.
@@ -48,11 +49,13 @@
 #include <simavr/sim_avr.h>
 #include <simavr/sim_elf.h>
 
-static avr_t *avr;
+#include "simulator.h"
+
+avr_t *avr;
 static char line[256];
 static unsigned length;
 
-static void report(int ok, const char *format, ...) {
+void report(int ok, const char *format, ...) {
   va_list args;
   va_start(args, format);
   printf(ok ? "ok   " : "FAIL ");
@@ -61,7 +64,7 @@ static void report(int ok, const char *format, ...) {
   va_end(args);
 }
 
-static unsigned parse_bytes(const char *text, uint8_t *bytes, unsigned max) {
+unsigned parse_bytes(const char *text, uint8_t *bytes, unsigned max) {
   unsigned count = 0;
   int used;
   unsigned value;
@@ -72,6 +75,34 @@ static unsigned parse_bytes(const char *text, uint8_t *bytes, unsigned max) {
   return count;
 }
 
+// ---------------------------------------------------------------- devices
+static int (*commands[16])(const char *);
+static unsigned command_count;
+
+void add_command(int (*f)(const char *)) { commands[command_count++] = f; }
+
+double micros(void) { return avr->cycle * 1e6 / avr->frequency; }
+
+typedef struct {
+  void (*f)(void *);
+  void *param;
+} call_t;
+
+static avr_cycle_count_t on_timer(avr_t *a, avr_cycle_count_t when, void *param) {
+  (void) a, (void) when;
+  const call_t call = *(call_t *) param;
+  free(param);
+  call.f(call.param);
+  return 0;
+}
+
+void after_us(double us, void (*f)(void *), void *param) {
+  // simavr identifies timers with the function and the parameter.
+  call_t *call = malloc(sizeof(call_t));
+  *call = (call_t) {f, param};
+  avr_cycle_timer_register(avr, us * avr->frequency / 1e6 + 0.5, on_timer, call);
+}
+
 // ---------------------------------------------------------------- pins
 typedef struct {
   int value;
@@ -79,7 +110,7 @@ typedef struct {
 } pin_t;
 static pin_t pins[3][8];
 
-static avr_irq_t *pin_irq(const char *name) {
+avr_irq_t *pin_irq(const char *name) {
   return avr_io_getirq(avr, AVR_IOCTL_IOPORT_GETIRQ(name[0]), name[1] - '0');
 }
 
@@ -105,6 +136,74 @@ static void on_direction(struct avr_irq_t *irq, uint32_t direction, void *param)
   avr_raise_irq(pin_irq(key_column), !(direction >> (key_row[1] - '0') & 1));
 }
 
+void set_pin(const char *name, int value) { avr_raise_irq(pin_irq(name), value); }
+
+typedef struct {
+  void (*f)(int, void *);
+  void *param;
+  int value;
+} listener_t;
+
+static void on_listened_pin(struct avr_irq_t *irq, uint32_t value, void *param) {
+  (void) irq;
+  listener_t *listener = param;
+  if ((int) (value & 1) == listener->value) return;
+  listener->value = value & 1;
+  listener->f(listener->value, listener->param);
+}
+
+void on_pin_change(const char *name, void (*f)(int, void *), void *param) {
+  listener_t *listener = malloc(sizeof(listener_t));
+  *listener = (listener_t) {f, param, pin_irq(name)->value & 1};
+  avr_irq_register_notify(pin_irq(name), on_listened_pin, listener);
+}
+
+struct open_drain_t {
+  char pin[4];
+  void (*f)(int, void *);
+  void *param;
+  int allow_high, avr_is_low, device_is_low;
+};
+
+// The registers of port B start at 0x23: PINB, DDRB, PORTB, PINC,...
+static avr_io_addr_t pin_register(const char *pin) { return 0x23 + 3 * (pin[0] - 'B'); }
+
+static void update_open_drain(open_drain_t *line) {
+  set_pin(line->pin, !line->avr_is_low && !line->device_is_low);
+}
+
+// Runs after the function of simavr, which has already set the pin.
+static void after_port(avr_t *a, avr_io_addr_t address, uint8_t value, void *param) {
+  (void) address, (void) value;
+  open_drain_t *line = param;
+  const uint8_t mask = 1 << (line->pin[1] - '0');
+  const int is_output = a->data[pin_register(line->pin) + 1] & mask;
+  const int is_high = a->data[pin_register(line->pin) + 2] & mask;
+  if (is_output && is_high && !line->allow_high) report(0, "%s is actively high", line->pin);
+  const int is_low = is_output && !is_high;
+  const int has_changed = is_low != line->avr_is_low;
+  line->avr_is_low = is_low;
+  update_open_drain(line);
+  if (has_changed) line->f(is_low, line->param);
+}
+
+open_drain_t *open_drain(const char *pin, void (*f)(int, void *), void *param, int allow_high) {
+  open_drain_t *line = calloc(1, sizeof(open_drain_t));
+  strcpy(line->pin, pin);
+  line->f = f;
+  line->param = param;
+  line->allow_high = allow_high;
+  avr_register_io_write(avr, pin_register(pin) + 1, after_port, line);
+  avr_register_io_write(avr, pin_register(pin) + 2, after_port, line);
+  update_open_drain(line);
+  return line;
+}
+
+void pull_down(open_drain_t *line, int is_low) {
+  line->device_is_low = is_low;
+  update_open_drain(line);
+}
+
 static void check_time(const char *name, avr_cycle_count_t cycles, long expected) {
   const double us = cycles * 1e6 / avr->frequency;
   const double tolerance = 10 + 128e6 / avr->frequency;
@@ -117,8 +216,46 @@ static uint8_t spi_previous = 0xFF;
 static uint8_t spi_send[32], spi_expect[32];
 static unsigned spi_count, spi_expected_count, spi_position, spi_errors;
 
+typedef struct {
+  int is_selected;
+  void (*on_select)(int, void *);
+  int (*on_byte)(uint8_t, void *);
+  void *param;
+} spi_device_t;
+static spi_device_t spi_devices[8];
+static unsigned spi_device_count;
+
+static void on_spi_select(int value, void *param) {
+  spi_device_t *device = param;
+  device->is_selected = !value;
+  if (device->on_select) device->on_select(!value, device->param);
+}
+
+void spi_device(const char *select, void (*on_select)(int, void *), int (*on_byte)(uint8_t, void *),
+                void *param) {
+  spi_device_t *device = &spi_devices[spi_device_count++];
+  *device = (spi_device_t) {select == NULL, on_select, on_byte, param};
+  if (select) {
+    set_pin(select, 1);  // pull up
+    on_pin_change(select, on_spi_select, device);
+  }
+}
+
 static void on_spi(struct avr_irq_t *irq, uint32_t value, void *param) {
   (void) irq, (void) param;
+  if (spi_device_count) {
+    int reply = -1;
+    for (unsigned i = 0; i < spi_device_count; i++) {
+      spi_device_t *device = &spi_devices[i];
+      if (!device->is_selected) continue;
+      const int r = device->on_byte(value, device->param);
+      if (r < 0) continue;
+      if (reply >= 0) report(0, "two spi devices are selected");
+      reply = r;
+    }
+    avr_raise_irq(spi_input, reply < 0 ? 0xFF : reply);
+    return;
+  }
   if (spi_count) {  // the avr is the slave
     if (spi_position < spi_expected_count && spi_expect[spi_position] != value) {
       printf("spi: byte %u is %02X\n", spi_position, (unsigned) value);
@@ -166,6 +303,47 @@ static void repair_twi(void) {
   }
 }
 
+typedef struct {
+  uint8_t address;
+  int is_selected;
+  const twi_functions_t *functions;
+  void *param;
+} twi_device_t;
+
+static void on_twi(struct avr_irq_t *irq, uint32_t value, void *param) {
+  (void) irq;
+  twi_device_t *device = param;
+  const avr_twi_msg_irq_t message = {.u.v = value};
+  const uint8_t type = message.u.twi.msg, address = message.u.twi.addr;
+  avr_irq_t *input = avr_io_getirq(avr, AVR_IOCTL_TWI_GETIRQ(0), TWI_IRQ_INPUT);
+  if (type & TWI_COND_STOP) {
+    if (device->is_selected && device->functions->stop) device->functions->stop(device->param);
+    device->is_selected = 0;
+  }
+  if (type & TWI_COND_START) {
+    device->is_selected = address >> 1 == device->address;
+    if (device->is_selected) {
+      if (device->functions->start) device->functions->start(address & 1, device->param);
+      avr_raise_irq(input, avr_twi_irq_msg(TWI_COND_ACK, address, 1));
+    }
+  }
+  if (!device->is_selected) return;
+  if (type & TWI_COND_WRITE) {
+    const int ack = device->functions->write(message.u.twi.data, device->param);
+    if (ack) avr_raise_irq(input, avr_twi_irq_msg(TWI_COND_ACK, address, 1));
+  }
+  if (type & TWI_COND_READ) {
+    const uint8_t c = device->functions->read(device->param);
+    avr_raise_irq(input, avr_twi_irq_msg(TWI_COND_READ, address, c));
+  }
+}
+
+void twi_device(uint8_t address, const twi_functions_t *functions, void *param) {
+  twi_device_t *device = malloc(sizeof(twi_device_t));
+  *device = (twi_device_t) {address, 0, functions, param};
+  avr_irq_register_notify(avr_io_getirq(avr, AVR_IOCTL_TWI_GETIRQ(0), TWI_IRQ_OUTPUT), on_twi, device);
+}
+
 // ---------------------------------------------------------------- uart
 static avr_irq_t *uart_input;
 static uint8_t expect[256];
@@ -177,6 +355,9 @@ static void command(void) {
   unsigned number;
   long us;
   uint8_t bytes[128];
+  for (unsigned i = 0; i < command_count; i++) {
+    if (commands[i](line)) return;
+  }
   if (strncmp(line, "SEND ", 5) == 0) {
     for (const char *c = line + 5; *c; c++) avr_raise_irq(uart_input, *c);
   } else if (strncmp(line, "SENDX ", 6) == 0) {

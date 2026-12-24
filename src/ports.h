@@ -414,8 +414,8 @@ typedef PIN_DIP_26 PIN_ADC3;
 typedef PIN_DIP_27 PIN_ADC4;
 typedef PIN_DIP_28 PIN_ADC5;
 
-typedef PIN_DIP_12 PIN_AIN0; // Analog comparator negative input
-typedef PIN_DIP_13 PIN_AIN1; // Analog comparator positive input
+typedef PIN_DIP_12 PIN_AIN0; // Analog comparator positive input
+typedef PIN_DIP_13 PIN_AIN1; // Analog comparator negative input
 
 // External interrupt sources
 typedef PIN_DIP_4  PIN_INT0;
