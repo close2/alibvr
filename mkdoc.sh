@@ -1,10 +1,10 @@
 #!/bin/bash
 
-DART_DOC_PROG="tools/doc-code-collector/bin/build-alibvr-doc.dart"
+# Compiles the code of the documentation, inserts it into README*.md and
+# cpp/*.md, and creates the doxygen documentation in gh-pages/doxygen.
 
-MKDOC=$0
-P=$(dirname $MKDOC)
-cd "$P"
+set -e
+cd "$(dirname "$0")"
 
-dart "$DART_DOC_PROG"
-
+make -C doc/code
+tools/build_docs.py --doxygen

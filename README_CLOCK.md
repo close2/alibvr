@@ -13,8 +13,8 @@ documentation for more details.
 
 ## Usage
 
-The static instance `clock::Clock` has cast operators to `uint8_t`,
-`uint16_t` and `uint32_t`.
+The constant `alibvr::clock::Clock` can be converted to `uint8_t`,
+`uint16_t`, `uint32_t` and `uint64_t`.
 
 The returned values are the clkIO ticks divided by 64 since the avr has
 been started and are named "units" in `alibvr`.
@@ -38,7 +38,7 @@ const uint32_t durationConvToUs = units_to_us<10000>();
 uint16_t clockStart = Clock;
 // Do something we want to measure.
 uint16_t clockEnd = Clock;
-auto measured = clockEnd - clockStart;
+uint16_t measured = clockEnd - clockStart;
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -57,11 +57,11 @@ Versions accepting variable input are deprecated as they usually need
 divisions.  As the avr doesn't provide hardware division the compiled
 code is slow and big.
 
-The dreprecation does not mean that I will remove the code in a future
+The deprecation does not mean that I will remove the code in a future
 version!
 
-The template versions obviously calculate the conversions during
-compile time.
+The template versions are always calculated during compile time.  (They are
+[consteval](cpp/compile_time.md#consteval).)
 
 
 ### Calculate if duration has passed
@@ -73,14 +73,14 @@ previous = Clock;
 while(!duration_passed(previous, ms_to_units<5000>()));
 
 // The simpler version above is equivalent to
-// duration_passed(previous, Clock, ...);
+// duration_passed(previous, now<uint16_t>(), ...);
 
 previous = Clock;
 for (;;) {
-  uint16_t now = Clock;
-  if (duration_passed(previous, now, ms_to_units<150>())) Led1::PORT = 1;
-  if (duration_passed(previous, now, ms_to_units<220>())) Led2::PORT = 1;
-  if (duration_passed(previous, now, ms_to_units<270>())) {
+  uint16_t current = Clock;
+  if (duration_passed(previous, current, ms_to_units<150>())) Led1::PORT = 1;
+  if (duration_passed(previous, current, ms_to_units<220>())) Led2::PORT = 1;
+  if (duration_passed(previous, current, ms_to_units<270>())) {
     Led1::PORT = 0;   // Led1 has been on for 270-150 = 120ms
     Led2::PORT = 0;   // Led2 has been on for 270-220 =  50ms
     // Start again: Led1 will turn on again in 150ms; Led2 in 220ms.
@@ -123,11 +123,10 @@ At 8 MHz and if `target_clock` is:
 * `uint64_t`: ~2'300'000 years
 
 If for instance you want to wait 1.8 seconds at 1 MHz an `uint16_t`
-works fine: `uint16_t target = (uint16_t) Clock + ms_to_units<1800>();`.
+works fine: `uint16_t target = now<uint16_t>() + ms_to_units<1800>();`.
 
 ```C++
-uint16_t now = Clock;
-uint16_t target_clock = now + ms_to_units<1000>();
+uint16_t target_clock = now<uint16_t>() + ms_to_units<1000>();
 while (!clock_reached(target_clock)) {}
 ```
 
@@ -159,5 +158,5 @@ At 8 MHz and if `target_clock` is:
 ```C++
 uint16_t previous_clock = Clock;
 uint16_t next_clock = previous_clock + ms_to_units<3000>();
-while (!clock_reached((uint16_t) Clock, previous_clock, next_clock)) {}
+while (!clock_reached(now<uint16_t>(), previous_clock, next_clock)) {}
 ```

@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # The avr-gcc of Ubuntu is too old for C++20.
+    container: debian:trixie
+    steps:
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git make python3 gcc-avr binutils-avr avr-libc simavr
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Examples
+        run: make -C doc/code release debug
+      - name: Tests
+        run: test/run_tests.py
+      - name: Documentation is up to date
+        run: tools/build_docs.py --check

@@ -4,49 +4,39 @@
 #include "irqs.h"
 #include "ports.h"
 
-using namespace adc;
+using namespace alibvr::adc;
 
 // «ADC_TASK1»
-void f(const uint16_t& result) {
+void f(uint16_t result) {
   PIN_B4::PORT = result > 0x0F;
 }
 
-// use the default nullptr (do_nothing) irq-task
 typedef Adc<Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f> AdcWTask;
-#define NEW_ADC AdcWTask
-#include REGISTER_ADC
+ALIBVR_ADC(AdcWTask);
 /*¤*/
 
-#undef NEW_ADC
 
 
-void f2(const uint16_t& result) {
+void f2(uint16_t result) {
   PIN_B5::PORT = result > 0x0F;
 }
 
-// «ADC_IRQ_REG»
 typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f> MyAdc;
-#define NEW_ADC MyAdc
-#include REGISTER_ADC
-#undef NEW_ADC
-  
+ALIBVR_ADC(MyAdc);
+
 typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f2> MyAdc2;
-#define NEW_ADC MyAdc2
-#include REGISTER_ADC
-/*¤*/
-#undef NEW_ADC
+ALIBVR_ADC(MyAdc2);
 
 // «ADC_NOISE_RED1»
 // use the default nullptr (do_nothing) irq-task
 typedef Adc<Ref::V1_1> NoiseRedAdc;
-#define NEW_ADC NoiseRedAdc
-#include REGISTER_ADC
+ALIBVR_ADC(NoiseRedAdc);
 /*¤*/
 
 
 int main() {
-  PIN_B4::DDR = ports::DataDirection::Output;
-  PIN_B5::DDR = ports::DataDirection::Output;
+  PIN_B4::DDR = alibvr::ports::DataDirection::Output;
+  PIN_B5::DDR = alibvr::ports::DataDirection::Output;
   
   uint8_t adc3;
   uint8_t adc4;
@@ -90,7 +80,7 @@ int main() {
   
   // «ADC_NOISE_RED2[^  ,]»
   NoiseRedAdc::init<PIN_ADC3>();
-  uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<1>();
+  uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<true>();
   /*¤*/
   
   // Use variables to avoid warnings.
@@ -107,7 +97,7 @@ int main() {
   // Use variables to avoid warnings.
   if (adc1 == adc2) PIN_ADC3::DDR = 1;
   
-  // «ADC_BACKGROUND[^  ,]»
+  // «ADC_TASK2[^  ,]»
   AdcWTask::init();
   sei();
   AdcWTask::start_adc_8bit();
@@ -118,5 +108,5 @@ int main() {
 
 
 // «REGISTER_IRQS»
-#include REGISTER_IRQS
+ALIBVR_IRQS();
 /*¤*/

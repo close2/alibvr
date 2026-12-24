@@ -8,16 +8,15 @@ typedef PIN_C2 Led;
 typedef PIN_ADC0 AnalogIn;
 
 // Only one byte is pushed onto the stack because of the uint8_t cast.
-void f(const uint16_t& result) {
+void f(uint16_t result) {
   Led::PORT = ((uint8_t)result) > 0x0F;
 }
 
-typedef adc::Adc<adc::Ref::V1_1, AnalogIn, adc::Mode::FreeRunning, f> MyAdc;
-#define NEW_ADC MyAdc
-#include REGISTER_ADC
+typedef alibvr::adc::Adc<alibvr::adc::Ref::V1_1, AnalogIn, alibvr::adc::Mode::FreeRunning, f> MyAdc;
+ALIBVR_ADC(MyAdc);
 
 int main(void) {
-  Led::DDR = ports::DataDirection::Output;   // Put Led pin into output mode.
+  Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
   Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
   
   MyAdc::init();
@@ -28,4 +27,4 @@ int main(void) {
   for (;;);
   return 0;
 }
-#include REGISTER_IRQS
+ALIBVR_IRQS();

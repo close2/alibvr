@@ -7,7 +7,8 @@
 
 #include "ports.h"
 #include "irqs.h"
-#include "type_traits.h"
+#include "internal/config.h"
+#include "internal/meta.h"
 
 
 /**
@@ -28,14 +29,6 @@
  **/
 
 
-#ifndef ALIBVR_NAMESPACE_ADC
-#  ifdef ALIBVR_NAMESPACE_PREFIX
-#    define ALIBVR_NAMESPACE_ADC ALIBVR_NAMESPACE_PREFIX ## adc
-#  else
-#    define ALIBVR_NAMESPACE_ADC adc
-#  endif
-#endif
-
 #pragma push_macro("F_CPU")
 #ifndef F_CPU
 #  include "internal/default_f_cpu.h"
@@ -43,13 +36,8 @@
 
 /**
  * @brief ADC related code is in this namespace.
- * 
- * By default adc related classes, enums,... are defined
- * inside the `adc` namespace.  If this creates a name clash with your
- * code you may modify the namespace name by setting
- * ALIBVR_NAMESPACE_ADC or ALIBVR_NAMESPACE_PREFIX.
  **/
-namespace ALIBVR_NAMESPACE_ADC {
+namespace alibvr::adc {
   
   /**
    * @brief An AD-conversion is either started manually or by specifying
@@ -133,8 +121,8 @@ namespace ALIBVR_NAMESPACE_ADC {
      * docs for more information.
      **/
     struct Temperature {
-      static const enum ALIBVR_NAMESPACE_PORTS::Port port = ALIBVR_NAMESPACE_PORTS::Port::C;
-      static const uint8_t bit = 8;
+      static constexpr auto port = alibvr::ports::Port::C;
+      static constexpr uint8_t bit = 8;
     };
   
     /**
@@ -147,16 +135,16 @@ namespace ALIBVR_NAMESPACE_ADC {
      * 
      **/
     struct V1_1 {
-      static const enum ALIBVR_NAMESPACE_PORTS::Port port = ALIBVR_NAMESPACE_PORTS::Port::C;
-      static const uint8_t bit = 14;
+      static constexpr auto port = alibvr::ports::Port::C;
+      static constexpr uint8_t bit = 14;
     };
     
     /**
      * @brief Ground.
      **/
     struct Gnd {
-      static const enum ALIBVR_NAMESPACE_PORTS::Port port = ALIBVR_NAMESPACE_PORTS::Port::C;
-      static const uint8_t bit = 15;
+      static constexpr auto port = alibvr::ports::Port::C;
+      static constexpr uint8_t bit = 15;
     };
     
     /**
@@ -168,33 +156,31 @@ namespace ALIBVR_NAMESPACE_ADC {
      * TL;DR This library would work without Unset as well, but
      * it might help to understand your code more easily.
      **/
-    struct Unset {
-      static const enum ALIBVR_NAMESPACE_PORTS::Port port;
-      static const uint8_t bit;
-    };
+    struct Unset {};
   }
+  
+  /// @brief PIN_ADC0 - PIN_ADC5 and everything in namespace Input, except
+  /// for Input::Unset.
+  // «CPP_ADC_INPUT[^  ,]»
+  template <typename T>
+  concept AdcInput = requires {
+    requires T::port == alibvr::ports::Port::C;
+    requires (T::bit >= 0 && T::bit <= 5) ||
+             T::bit == Input::Temperature::bit ||
+             T::bit == Input::V1_1::bit ||
+             T::bit == Input::Gnd::bit;
+  };
+  /*¤*/
 
-  // forward declaration
-  template <uint8_t goto_sleep_for_noise_reduction>
-  void _do_adc();
-  
-  
   /**
-   * @brief Loops until the current conversion has finished.
+   * @brief What may be used as `Task` template argument of `Adc`: either
+   * `nullptr` or something which can be called with the result.  Usually a
+   * function `void f(uint16_t result)`.
    **/
-  void busy_wait_adc_finished() {
-    loop_until_bit_is_clear(ADCSRA, ADSC);
-  }
-  
-  // forward declaration which will be defined when irq handler is
-  // registered. (in header file)
-  void irq_handler_for_adc_must_be_registered_for_noise_reduction();
-  
-  /**
-   * @brief The signature of a `Task` which may be passed as template
-   * argument.  See the `Task` template argument for `Adc`.
-   **/
-  typedef void(* task)(const uint16_t&);
+  // «CPP_ADC_TASK[^  ,]»
+  template <auto T>
+  concept AdcTask = (T == nullptr) || requires (uint16_t result) { T(result); };
+  /*¤*/
   
   /**
    * @brief This enum is passed to the `init()` function and controls
@@ -239,9 +225,8 @@ namespace ALIBVR_NAMESPACE_ADC {
    *         The mode can be changed by passing a different mode as
    *         template argument to the init() function.
    * @tparam Task is a function which is executed in the irq handler.
-   *         To register the irq handler assign your typedef to the
-   *         macro `NEW_ADC` and `#include REGISTER_ADC`.
-   *         Then, after your main, `#include REGISTER_IRQS`
+   *         To register the irq handler use `ALIBVR_ADC(MyAdc);`.
+   *         Then, after your main, add `ALIBVR_IRQS();`
    * @tparam DefaultGlobalIrq specifies if and when global irqs should
    *         be turned on in `init()`.  See GlobalIrq.
    *
@@ -251,11 +236,14 @@ namespace ALIBVR_NAMESPACE_ADC {
   template <Ref DefaultRef             = Ref::AVcc,
             typename DefaultInput      = Input::Unset,
             Mode DefaultMode           = Mode::SingleConversion,
-            task Task                  = nullptr,
+            auto Task                  = nullptr,
             GlobalIrq DefaultGlobalIrq = GlobalIrq::Auto>
+    requires AdcTask<Task>
   class Adc {
   private:
-    constexpr static uint8_t _calc_prescaler() {
+    static constexpr bool has_task = !std::is_same_v<decltype(Task), decltype(nullptr)>;
+    
+    static consteval uint8_t _calc_prescaler() {
       // is F_CPU divided by n (prescaler) below 200kHz? then prescaler is ok
       // returns bits for ADPS2, ADPS1, ADPS0
       return (F_CPU /   2) <= 200000 ? 0b000 :
@@ -266,6 +254,38 @@ namespace ALIBVR_NAMESPACE_ADC {
              (F_CPU /  64) <= 200000 ? 0b110 :
              (F_CPU / 128) <= 200000 ? 0b111 :
              0b000;  // if nothing works only divide by 2 (safest prescaler)
+    }
+    
+    static void _wait_if_single_conversion() {
+      // In FreeRunning mode ADSC is never cleared.
+      if (!(ADCSRA & _BV(ADATE))) busy_wait_adc_finished();
+    }
+    
+    /// @brief Starts a conversion and waits until it has finished.
+    template <bool goto_sleep_for_noise_reduction>
+    static void _do_adc() {
+      static_assert(DefaultMode == Mode::SingleConversion,
+                    "adc_8bit() and adc_10bit() are only possible in Mode::SingleConversion.");
+      if constexpr (!goto_sleep_for_noise_reduction) {
+        ADCSRA |= _BV(ADSC); // start conversion
+        busy_wait_adc_finished();
+      } else {
+        alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_ADC>();
+        const bool adie_was_set = ADCSRA & _BV(ADIE);
+        ADCSRA |= _BV(ADIE);
+        
+        set_sleep_mode(SLEEP_MODE_IDLE);
+        NONATOMIC_BLOCK(NONATOMIC_RESTORESTATE) {
+          // The conversion starts when the avr goes to sleep.
+          sleep_mode();
+          
+          // We might wake up because of another IRQ.  In that case simply
+          // wait until adc has finished.
+          busy_wait_adc_finished();
+        }
+        
+        if (!adie_was_set) ADCSRA &= ~_BV(ADIE);
+      }
     }
     
   public:
@@ -299,45 +319,30 @@ namespace ALIBVR_NAMESPACE_ADC {
               Mode M       = DefaultMode,
               GlobalIrq GI = DefaultGlobalIrq>
     static void init() {
-      static_assert(I::port == ALIBVR_NAMESPACE_PORTS::Port::C &&
-                               (I::bit == 0 ||
-                                I::bit == 1 ||
-                                I::bit == 2 ||
-                                I::bit == 3 ||
-                                I::bit == 4 ||
-                                I::bit == 5 ||
-                                I::bit == Input::Temperature::bit ||  // Temperature
-                                I::bit == Input::V1_1::bit || // V1_1
-                                I::bit == Input::Gnd::bit),  // Gnd
+      static_assert(AdcInput<I>,
                     "Only ADC0-ADC5, Input::Temperature, Input::V1_1 and Input::Gnd are acceptable inputs");
-      
-      static_assert(I::port != ALIBVR_NAMESPACE_PORTS::Port::C || I::bit != Input::Temperature::bit ||
-                    R == Ref::V1_1,
+      static_assert(!std::is_same_v<I, Input::Temperature> || R == Ref::V1_1,
                     "If input is temperature only V1_1 gives meaningful results.");
       
       PRR &= ~(_BV(PRADC)); // disable Power Reduction ADC
-  
-      const uint8_t ref = ((uint8_t) R) << REFS0;
-      const uint8_t source = I::bit << MUX0;
-      ADMUX = ref // set ref
-              | source;    // set source
-      if (M != Mode::SingleConversion) {
-        ADCSRB |= (uint8_t) M << ADTS0;
-        ADCSRA |= _BV(ADATE);
+      
+      ADMUX = static_cast<uint8_t>(R) << REFS0  // set ref
+              | I::bit << MUX0;                 // set source
+      
+      uint8_t adcsra = _BV(ADEN)                    // turn ADC power on
+                       | _calc_prescaler() << ADPS0; // set prescaler
+      if constexpr (M != Mode::SingleConversion) {
+        ADCSRB = (ADCSRB & ~(0b111 << ADTS0)) | static_cast<uint8_t>(M) << ADTS0;
+        adcsra |= _BV(ADATE); // start conversions automatically
       }
+      if constexpr (has_task) {
+        alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_ADC>();
+        adcsra |= _BV(ADIE);
+      }
+      ADCSRA = adcsra;
       
-      ADCSRA = _BV(ADEN) // turn ADC power on
-               | _calc_prescaler() << ADPS0; // set prescaler
-
-#     pragma GCC diagnostic push
-#     pragma GCC diagnostic ignored "-Waddress"
-      const uint8_t is_do_nothing_task = nullptr == Task;
-      if (!is_do_nothing_task) ADCSRA |= _BV(ADIE);
-#     pragma GCC diagnostic pop
-      
-      if (GI == GlobalIrq::TurnOn ||
-          (GI == GlobalIrq::Auto && !is_do_nothing_task)) sei();
-      if (GI == GlobalIrq::TurnOff) cli();
+      if constexpr (GI == GlobalIrq::TurnOn || (GI == GlobalIrq::Auto && has_task)) sei();
+      if constexpr (GI == GlobalIrq::TurnOff) cli();
     }
     
     /**
@@ -355,6 +360,11 @@ namespace ALIBVR_NAMESPACE_ADC {
      * @brief Busywaits for current conversion to finish, then starts
      * a new one with an 8bit resolution.
      * 
+     * In all modes, except for Mode::SingleConversion, conversions are
+     * started automatically.  In this case this function doesn't wait, and
+     * must only be called once: to choose the resolution and to start the
+     * first conversion.
+     * 
      * This function will not wait for the conversion to finish!  Use
      * adc_8bit() instead if this is what you want.
      * 
@@ -363,7 +373,7 @@ namespace ALIBVR_NAMESPACE_ADC {
      * get_adc_8bit_result().
      **/
     static void start_adc_8bit() {
-      busy_wait_adc_finished();
+      _wait_if_single_conversion();
       ADMUX |= _BV(ADLAR); // 8bit → left adjusted
       
       ADCSRA |= _BV(ADSC);
@@ -377,7 +387,7 @@ namespace ALIBVR_NAMESPACE_ADC {
      * have *10bit* equivalents.
      **/
     static void start_adc_10bit() {
-      busy_wait_adc_finished();
+      _wait_if_single_conversion();
       ADMUX &= ~(_BV(ADLAR)); // 10bit → right adjusted
       
       ADCSRA |= _BV(ADSC);
@@ -386,7 +396,7 @@ namespace ALIBVR_NAMESPACE_ADC {
     /**
      * @brief Returns true if no conversion is currently running.
      **/
-    static uint8_t is_adc_finished() {
+    static bool is_adc_finished() {
       return (ADCSRA & _BV(ADSC)) == 0;
     }
     
@@ -449,7 +459,7 @@ namespace ALIBVR_NAMESPACE_ADC {
      *         nullptr task.  (See the documentation for the Adc
      *         template argument Task)
      **/
-    template<uint8_t goto_sleep_for_noise_reduction = 0>
+    template <bool goto_sleep_for_noise_reduction = false>
     static uint8_t adc_8bit() {
       busy_wait_adc_finished();
       ADMUX |= _BV(ADLAR); // 8bit → left adjusted
@@ -466,7 +476,7 @@ namespace ALIBVR_NAMESPACE_ADC {
      * 
      * See adc_8bit().
      **/
-    template<uint8_t goto_sleep_for_noise_reduction = 0>
+    template <bool goto_sleep_for_noise_reduction = false>
     static uint16_t adc_10bit() {
       busy_wait_adc_finished();
       ADMUX &= ~(_BV(ADLAR)); // 10bit → right adjusted
@@ -480,81 +490,29 @@ namespace ALIBVR_NAMESPACE_ADC {
     
     /**
      * @brief This is the irq handler which will be registered through
-     * `#include REGISTER_ADC`.
+     * `ALIBVR_ADC(MyAdc);`.
      * 
      * Probably only useful internally.
      **/
-    static inline void handle(const enum _irqs::Irq) {
-#     pragma GCC diagnostic push
-#     pragma GCC diagnostic ignored "-Waddress"
-      const uint8_t is_do_nothing_task = nullptr == Task;
-      if (is_do_nothing_task) return;
-#     pragma GCC diagnostic pop
-      
-      // instead of having a separate flag to remember if a 10bit or 8bit adc
-      // had been requested, we simply look at the left/right adjusted flag
-      if (ADMUX & _BV(ADLAR)) {
-        // 8 bit (left adjusted)
-        //Task::adc_complete(get_adc_8bit_result());
-        Task(get_adc_8bit_result());
-      } else {
-        // 10 bit (right adjusted)
-        //Task::adc_complete(get_adc_10bit_result());
-        Task(get_adc_10bit_result());
+    static void handle() {
+      if constexpr (has_task) {
+        // instead of having a separate flag to remember if a 10bit or 8bit adc
+        // had been requested, we simply look at the left/right adjusted flag
+        // (Only one call to Task, so that the compiler can inline it.)
+        Task(ADMUX & _BV(ADLAR) ? get_adc_8bit_result() : get_adc_10bit_result());
       }
     }
   };
-  
-  /**
-   * @brief Starts a conversion while going to sleep.  Then busywaits
-   * for the conversion to finish.  The busywait is only necessary
-   * because other irqs might wake the cpu during a conversion.
-   * 
-   * There is another specialized _do_adc which does not goto sleep.
-   **/
-  template <uint8_t goto_sleep_for_noise_reduction>
-  void _do_adc() {
-    irq_handler_for_adc_must_be_registered_for_noise_reduction();
-    uint8_t old_adie = ADCSRA & _BV(ADIE);
-    
-    if (!old_adie) ADCSRA |= _BV(ADIE);
-    
-    set_sleep_mode(SLEEP_MODE_IDLE);
-    
-    // Enable irq
-    NONATOMIC_BLOCK(NONATOMIC_RESTORESTATE) {
-      // By calling sleep_mode avr goes to sleep and automatically starts
-      // conversion.
-      sleep_mode();
-      
-      // We might wake up because of another IRQ.  In that case simple wait
-      // until adc has finished.
-      busy_wait_adc_finished();
-    }
-    
-    // Restore ADIE if it wasn't enabled.  Wait until adc has finished.
-    // Otherwise IRQ might not be called if CPU wakes up because of another
-    // IRQ.
-    if (!old_adie) {
-      ADCSRA &= ~(_BV(ADIE));
-    }
-  }
-  
-  /**
-   * @brief Simply starts a conversion and then waits for the
-   * conversion to finish.
-   * 
-   * This is the much simpler specialized version of _do_adc when going
-   * to sleep is not requested.
-   **/
-  template <>
-  void _do_adc<0>() {
-    // start conversion:
-    ADCSRA |= _BV(ADSC);
-    busy_wait_adc_finished();
-  }
 }
 
-#define REGISTER_ADC "internal/register_adc.h"
+/**
+ * @brief Registers the irq handler of an Adc.
+ * 
+ * Must be used outside of functions, classes and namespaces.
+ * 
+ * @param ... The Adc.  For instance `adc::Adc<adc::Ref::V1_1, PIN_ADC0>` or
+ *   the name of a `typedef`.
+ **/
+#define ALIBVR_ADC(...) ALIBVR_IRQ_TASK(ADC, __VA_ARGS__::handle)
 
 #pragma pop_macro("F_CPU")

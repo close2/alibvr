@@ -4,14 +4,14 @@
 #include "irqs.h"
 #include "ports.h"
 
-using namespace adc;
+using namespace alibvr::adc;
 
 
-void f(const uint16_t& result) {
+void f(uint16_t result) {
   PIN_B4::PORT = result > 0x0F;
 }
 
-void f2(const uint16_t& result) {
+void f2(uint16_t result) {
   PIN_B3::PORT = result < 0x0F;
 }
 
@@ -23,19 +23,15 @@ void f2(const uint16_t& result) {
  */
 
 
-// «ADC_IRQ_REG»
 typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f> MyAdc;
-#define NEW_ADC MyAdc
-#include REGISTER_ADC
-/*¤*/
+ALIBVR_ADC(MyAdc);
 
 typedef Adc<Ref::AVcc, PIN_ADC3, Mode::SingleConversion, f2> MyAdc2;
-#define NEW_ADC MyAdc
-#include REGISTER_ADC
+ALIBVR_ADC(MyAdc2);
 
 int main() {
-  PIN_B3::DDR = ports::DataDirection::Output;
-  PIN_B4::DDR = ports::DataDirection::Output;
+  PIN_B3::DDR = alibvr::ports::DataDirection::Output;
+  PIN_B4::DDR = alibvr::ports::DataDirection::Output;
   
   
   // If there was only one Adc we could move the init outside the loop,
@@ -54,4 +50,4 @@ int main() {
   }
 }
 
-#include REGISTER_IRQS
+ALIBVR_IRQS();

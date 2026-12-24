@@ -13,8 +13,8 @@ documentation for more details.
 
 ## Usage
 
-The static instance `clock::Clock` has cast operators to `uint8_t`,
-`uint16_t` and `uint32_t`.
+The constant `alibvr::clock::Clock` can be converted to `uint8_t`,
+`uint16_t`, `uint32_t` and `uint64_t`.
 
 The returned values are the clkIO ticks divided by 64 since the avr has
 been started and are named "units" in `alibvr`.
@@ -35,11 +35,11 @@ Versions accepting variable input are deprecated as they usually need
 divisions.  As the avr doesn't provide hardware division the compiled
 code is slow and big.
 
-The dreprecation does not mean that I will remove the code in a future
+The deprecation does not mean that I will remove the code in a future
 version!
 
-The template versions obviously calculate the conversions during
-compile time.
+The template versions are always calculated during compile time.  (They are
+[consteval](cpp/compile_time.md#consteval).)
 
 
 ### Calculate if duration has passed

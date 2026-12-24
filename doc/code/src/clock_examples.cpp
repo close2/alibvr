@@ -4,7 +4,7 @@
 #include "clock.h"
 #include "ports.h"
 
-using namespace clock;
+using namespace alibvr::clock;
 
 typedef PIN_C2 Led;
 typedef PIN_C3 WarnLed;
@@ -12,10 +12,10 @@ typedef PIN_D3 Led1;
 typedef PIN_D4 Led2;
 
 int main(void) {
-  Led::DDR = ports::DataDirection::Output;   // Put Led pin into output mode.
-  WarnLed::DDR = ports::DataDirection::Output;
-  Led1::DDR = ports::DataDirection::Output;
-  Led2::DDR = ports::DataDirection::Output;
+  Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
+  WarnLed::DDR = alibvr::ports::DataDirection::Output;
+  Led1::DDR = alibvr::ports::DataDirection::Output;
+  Led2::DDR = alibvr::ports::DataDirection::Output;
   
   {
 #   pragma GCC diagnostic push
@@ -24,8 +24,8 @@ int main(void) {
     uint8_t prev = Clock;
     _delay_ms(2);
 
-    uint8_t now = Clock;
-    uint8_t diff = now - prev;
+    uint8_t current = Clock;
+    uint8_t diff = current - prev;
     // Try to avoid the following line.
     uint8_t shouldBe2 = units_to_ms(diff);
   
@@ -64,7 +64,7 @@ int main(void) {
   uint16_t clockStart = Clock;
   // Do something we want to measure.
   uint16_t clockEnd = Clock;
-  auto measured = clockEnd - clockStart;
+  uint16_t measured = clockEnd - clockStart;
   
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
@@ -99,35 +99,34 @@ int main(void) {
   while(!duration_passed(previous, userUsToUnits));
   
   // «CLOCK_REACHED1[^  ,]»
-  uint16_t now = Clock;
-  uint16_t target_clock = now + ms_to_units<1000>();
+  uint16_t target_clock = now<uint16_t>() + ms_to_units<1000>();
   while (!clock_reached(target_clock)) {}
   /*¤*/
   
   // «CLOCK_REACHED2[^  ,]»
   uint16_t previous_clock = Clock;
   uint16_t next_clock = previous_clock + ms_to_units<3000>();
-  while (!clock_reached((uint16_t) Clock, previous_clock, next_clock)) {}
+  while (!clock_reached(now<uint16_t>(), previous_clock, next_clock)) {}
   /*¤*/
   
-  /*«CLOCK_REACHED_UINT16»*/uint16_t target = (uint16_t) Clock + ms_to_units<1800>();/*¤*/
+  /*«CLOCK_REACHED_UINT16»*/uint16_t target = now<uint16_t>() + ms_to_units<1800>();/*¤*/
   
   // use target
-  if (target == std::numeric_limits<uint16_t>::max()) target = 0;
+  if (target == 0xFFFF) target = 0;
   
   // «CLOCK_DURATION[^  ,]»
   previous = Clock;
   while(!duration_passed(previous, ms_to_units<5000>()));
   
   // The simpler version above is equivalent to
-  // duration_passed(previous, Clock, ...);
+  // duration_passed(previous, now<uint16_t>(), ...);
   
   previous = Clock;
   for (;;) {
-    uint16_t now = Clock;
-    if (duration_passed(previous, now, ms_to_units<150>())) Led1::PORT = 1;
-    if (duration_passed(previous, now, ms_to_units<220>())) Led2::PORT = 1;
-    if (duration_passed(previous, now, ms_to_units<270>())) {
+    uint16_t current = Clock;
+    if (duration_passed(previous, current, ms_to_units<150>())) Led1::PORT = 1;
+    if (duration_passed(previous, current, ms_to_units<220>())) Led2::PORT = 1;
+    if (duration_passed(previous, current, ms_to_units<270>())) {
       Led1::PORT = 0;   // Led1 has been on for 270-150 = 120ms
       Led2::PORT = 0;   // Led2 has been on for 270-220 =  50ms
       // Start again: Led1 will turn on again in 150ms; Led2 in 220ms.
@@ -139,4 +138,4 @@ int main(void) {
   return 0;
 }
 
-#include REGISTER_IRQS
+ALIBVR_IRQS();

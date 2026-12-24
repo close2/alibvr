@@ -5,10 +5,10 @@
 #include <avr/interrupt.h>
 #include <util/atomic.h>
 
-#include "bytes.h"
 #include "irqs.h"
-#include "limits.h"
 #include "internal/clock_prescale.h"
+#include "internal/config.h"
+#include "internal/meta.h"
 
 
 /**
@@ -49,21 +49,13 @@
  * _Global irqs are enabled unless the macro:
  * `ALIBVR_CLOCK_NO_GLOBAL_IRQ` or `ALIBVR_NO_GLOBAL_IRQ` is
  * defined!_  By including this header directly or indirectly global
- * irqs are enabled because of a static constructor in this file!
+ * irqs are enabled because of a constructor function in this file!
  * 
  * The clock is incremented inside the `Timer0` overflow irq handler.
- * To activate the registered irq handler add `#include REGISTER_IRQS`
+ * To activate the registered irq handler add `ALIBVR_IRQS();`
  * after your `main` section.
  **/
 
-
-#ifndef ALIBVR_NAMESPACE_CLOCK
-#  ifdef ALIBVR_NAMESPACE_PREFIX
-#    define ALIBVR_NAMESPACE_CLOCK ALIBVR_NAMESPACE_PREFIX ## clock
-#  else
-#    define ALIBVR_NAMESPACE_CLOCK clock
-#  endif
-#endif
 
 #pragma push_macro("F_CPU")
 #ifndef F_CPU
@@ -73,469 +65,245 @@
 
 /**
  * @brief System clock related code is in this namespace.
- * 
- * By default class related classes, enums,... are defined
- * inside the `clock` namespace.  If this creates a name clash with your
- * code you may modify the namespace name by setting
- * ALIBVR_NAMESPACE_CLOCK or ALIBVR_NAMESPACE_PREFIX.
  **/
-namespace ALIBVR_NAMESPACE_CLOCK {
+namespace alibvr::clock {
+  
+  using alibvr::internal::Tick;
   
   /**
-   * @brief This is the system clock.
+   * @brief Counts how often `Timer0` has overflowed.
    * 
    * This variable is changed inside the `Timer0` overflow irq handler.
-   * `bits64_t` is a union type providing easy access to all bytes.
+   * The first byte is the least significant byte.
    * 
    * The prescaler is by default set to 1/64.
-   * - At 8MHz _clock is incremented every  2'048µs.
-   * - At 1MHz _clock is incremented every 16'384µs.
+   * - At 8MHz it is incremented every  2'048µs.
+   * - At 1MHz it is incremented every 16'384µs.
    * 
    * When retrieving the system clock the current `Timer0` counter is
    * added.  The precision of the system clock is therefore always
    * cpu clock / prescaler.
+   * 
+   * Only access this variable with irqs disabled.
    **/
-  volatile bits64_t _clock;
+  // «CPP_INLINE_VARIABLE[^  ,]»
+  inline constinit uint8_t _overflows[7] = {};
+  /*¤*/
   
   /**
-   * @brief Initialization code and access to the _clock variable.
+   * @brief Initializes `Timer0`.  Executed before `main`.
    * 
-   * This class doesn't have any private members and its constructor is
-   * only used once for a static variable.  The compiler will treat
-   * the methods like static variables.
+   * Prescale is set to clkIO/64 and overflow irq is enabled.
    * 
-   * The cast converters allow us to use different optimized assembler
-   * code for different types.
-   * 
-   * _You should never instantiate _Clock yourself!_
+   * Global irqs are then enabled unless `ALIBVR_CLOCK_NO_GLOBAL_IRQ`
+   * or `ALIBVR_NO_GLOBAL_IRQ` is defined.
    **/
-  class _Clock {
-  public:
+  [[gnu::constructor]] static void _init() {
+    static_assert(alibvr::internal::clock_prescale::Prescale == alibvr::internal::clock_select::ClockSelect::Clock64,
+                  "Clock assumes prescale is 1/64 but internal/clock_prescale is different.");
+    // We use timer0 (8bit).
+    TCCR0B |= _BV(CS01) | _BV(CS00); // set prescaler to clkIO/64
+    // if you change the prescaler here, don't forget to change internal/clock_prescale.h::NS::Prescale
+    TCNT0 = 0;
+    TIMSK0 |= _BV(TOIE0); // enable Timer-overflow interrupt
+    alibvr::irqs::require_irq_task<alibvr::irqs::Irq::IRQ_TIMER0_OVF>();
     
-    /**
-     * @brief Initializes `Timer0`.
-     * 
-     * Prescale is set to clkIO/64 and overflow irq is enabled.
-     * 
-     * Global irqs are then enabled unless `ALIBVR_CLOCK_NO_GLOBAL_IRQ`
-     * or `ALIBVR_NO_GLOBAL_IRQ` is defined.
-     * 
-     * This constructor is only used once for the static `Clock`
-     * variable.
-     **/
-    _Clock() {
-      static_assert(_alibvr_clock_prescale::Prescale == _alibvr_clock_select::ClockSelect::Clock64,
-                    "Clock assumes prescale is 1/64 but internal/clock_prescale is different.");
-      // We use timer0 (8bit).
-      TCCR0B |= _BV(CS01) | _BV(CS00); // set prescaler to clkIO/64
-      // if you change the prescaler here, don't forget to change internal/clock_prescale.h::NS::Prescale
-      TCNT0 = 0;
-      TIMSK0 |= _BV(TOIE0); // enable Timer-overflow interrupt
-      
-#     if !defined ALIBVR_CLOCK_NO_GLOBAL_IRQ && !defined ALIBVR_NO_GLOBAL_IRQ
-        sei();
-#     endif
-    };
-    
-    /**
-     * @brief Converts the system clock to `uint8_t`.
-     * 
-     * Assuming a prescale of 1/64 `uint8_t` will overflow every
-     * 2'048µs at 8MHz and every 16'384µs at 1MHz.
-     * 
-     * It is therefore not guaranteed that the returned value increases
-     * when calling this function multiple times.
-     * 
-     * However.  If you stay below the mentioned overflow duration
-     * substracting an earlier return value from a later return value
-     * will give you a correct time difference (in "units").
-     * 
-     * This converter simply returns `TCNT0`.
-     **/
-    operator uint8_t() {
+#   if !defined ALIBVR_CLOCK_NO_GLOBAL_IRQ && !defined ALIBVR_NO_GLOBAL_IRQ
+      sei();
+#   endif
+  }
+  
+  /**
+   * @brief Returns the current system clock in "units".
+   * 
+   * `now<uint16_t>()` is the same as `uint16_t(Clock)`.
+   * 
+   * Assuming a prescale of 1/64 the returned value overflows every:
+   * 
+   * |          | 1MHz             | 8MHz            |
+   * | -------- | ---------------- | --------------- |
+   * | uint8_t  | 16'384µs         | 2'048µs         |
+   * | uint16_t | 4'194'304µs      | 524'288µs       |
+   * | uint32_t | 76 hours         | 9.5 hours       |
+   * | uint64_t | 37'410'690 years | 4'654'596 years |
+   * 
+   * It is therefore not guaranteed that the returned value increases
+   * when calling this function multiple times.
+   * 
+   * However.  If you stay below the mentioned overflow duration
+   * substracting an earlier return value from a later return value
+   * will give you a correct time difference (in "units").
+   * 
+   * Also works if irqs are disabled or inside irq handlers, as long as
+   * irqs aren't disabled for longer than one `Timer0` overflow.
+   **/
+  // «CPP_NOW[^  ,]»
+  template <Tick T>
+  [[nodiscard]] inline T now() {
+    if constexpr (sizeof(T) == 1) {
       return TCNT0;
+    } else {
+      struct { uint8_t counter; uint8_t overflows[sizeof(T) - 1]; } bytes;
+      bool overflow_pending;
+      ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
+        __builtin_memcpy(bytes.overflows, _overflows, sizeof(T) - 1);
+        bytes.counter = TCNT0;
+        // The timer might have overflowed, but the irq handler couldn't run
+        // yet, because irqs are disabled.  If the counter is still 255 it
+        // overflowed after we have read the counter.
+        overflow_pending = (TIFR0 & _BV(TOV0)) && bytes.counter != 0xFF;
+      }
+      const T units = std::bit_cast<T>(bytes);
+      return overflow_pending ? units + 256 : units;
     }
-    
-    /**
-     * @brief Converts the system clock to `uint16_t`.
-     * 
-     * Assuming a prescale of 1/64 `uint16_t` will overflow every
-     * 524'288µs at 8MHz and every 4'194'304µs at 1MHz.
-     * 
-     * It is therefore not guaranteed that the returned value increases
-     * when calling this function multiple times.
-     * 
-     * However.  If you stay below the mentioned overflow duration
-     * substracting an earlier return value from a later return value
-     * will give you a correct time difference (in "units").
-     * 
-     * This converter returns the lowest byte of _clock << 8 && `TCNT0`.
-     **/
-    // The best documentation about inline asm in avr I've found:
-    // http://www.nongnu.org/avr-libc/user-manual/inline_asm.html
-    inline operator uint16_t() {
-      bits16_t clock;
-      asm volatile(
-        "start_%=:\n\t"
-        ""
-        "lds %[c1], %[clock1]\n\t"
-        "in %[c0], %[tcnt]\n\t"
-        // Reread clock1 again.  If it has changed timer0 had an.
-        // overflow.  Easily fixed by rereading everything again.
-        "lds __tmp_reg__, %[clock1]\n\t"
-        "sub __tmp_reg__, %[c1]\n\t"
-        "brne start_%=\n\t"
-        : [c0] "=r" (clock.avr.lo),
-          [c1] "=r" (clock.avr.hi)
-        : [tcnt] "I" (_SFR_IO_ADDR(TCNT0)),
-          [clock1] "X" (&(_clock.avr.lo.avr.lo.avr.lo))
-      );
-      return clock.uint16;
-    }
-    
-    /**
-     * @brief Converts the system clock to `uint32_t`.
-     * 
-     * Assuming a prescale of 1/64 `uint32_t` will overflow every
-     * 9.5 hours at 8MHz and every 76 hours at 1MHz.
-     * 
-     * It is therefore not guaranteed that the returned value increases
-     * when calling this function multiple times.
-     * 
-     * However.  If you stay below the mentioned overflow duration
-     * substracting an earlier return value from a later return value
-     * will give you a correct time difference (in "units").
-     * 
-     * This converter returns the lowest 3 bytes of _clock << 8 &&
-     * `TCNT0`.
-     **/
-    // The best documentation about inline asm in avr I've found:
-    // http://www.nongnu.org/avr-libc/user-manual/inline_asm.html
-    inline operator uint32_t() {
-      bits32_t clock;
-      asm volatile(
-        "start_%=:\n\t"
-        ""
-        "lds %[c1], %[clock1]\n\t"
-        "lds %[c2], %[clock2]\n\t"
-        "lds %[c3], %[clock3]\n\t"
-        "in %[c0], %[tcnt]\n\t"
-        // Reread clock0 again.  If it has changed timer0 had an.
-        // overflow.  Easily fixed by rereading everything again.
-        "lds __tmp_reg__, %[clock1]\n\t"
-        "sub __tmp_reg__, %[c1]\n\t"
-        "brne start_%=\n\t"
-        : [c0] "=r" (clock.avr.lo.avr.lo),
-          [c1] "=r" (clock.avr.lo.avr.hi),
-          [c2] "=r" (clock.avr.hi.avr.lo),
-          [c3] "=r" (clock.avr.hi.avr.hi)
-        : [tcnt] "I" (_SFR_IO_ADDR(TCNT0)),
-          [clock1] "X" (&(_clock.avr.lo.avr.lo.avr.lo)),
-          [clock2] "X" (&(_clock.avr.lo.avr.lo.avr.hi)),
-          [clock3] "X" (&(_clock.avr.lo.avr.hi.avr.lo))
-      );
-      return clock.uint32;
-    }
-    
-    /**
-     * @brief Converts the system clock to `uint64_t`.
-     * 
-     * Assuming a prescale of 1/64 `uint64_t` will overflow every
-     * 4'654'596 years at 8MHz and every 37'410'690 years at 1MHz.
-     * 
-     * This converter returns the lowest 7 bytes of _clock << 8 &&
-     * `TCNT0`.
-     **/
-    // The best documentation about inline asm in avr I've found:
-    // http://www.nongnu.org/avr-libc/user-manual/inline_asm.html
-    inline operator uint64_t() {
-      bits64_t clock;
-      asm volatile(
-        "start_%=:\n\t"
-        ""
-        "lds %[c1], %[clock1]\n\t"
-        "lds %[c2], %[clock2]\n\t"
-        "lds %[c3], %[clock3]\n\t"
-        "lds %[c4], %[clock4]\n\t"
-        "lds %[c5], %[clock5]\n\t"
-        "lds %[c6], %[clock6]\n\t"
-        "lds %[c7], %[clock7]\n\t"
-        "in %[c0], %[tcnt]\n\t"
-        // Reread clock0 again.  If it has changed timer0 had an.
-        // overflow.  Easily fixed by rereading everything again.
-        "lds __tmp_reg__, %[clock1]\n\t"
-        "sub __tmp_reg__, %[c1]\n\t"
-        "brne start_%=\n\t"
-        : [c0] "=r" (clock.avr.lo.avr.lo.avr.lo),
-          [c1] "=r" (clock.avr.lo.avr.lo.avr.hi),
-          [c2] "=r" (clock.avr.lo.avr.hi.avr.lo),
-          [c3] "=r" (clock.avr.lo.avr.hi.avr.hi),
-          [c4] "=r" (clock.avr.hi.avr.lo.avr.lo),
-          [c5] "=r" (clock.avr.hi.avr.lo.avr.hi),
-          [c6] "=r" (clock.avr.hi.avr.hi.avr.lo),
-          [c7] "=r" (clock.avr.hi.avr.hi.avr.hi)
-        : [tcnt] "I" (_SFR_IO_ADDR(TCNT0)),
-          [clock1] "X" (&(_clock.avr.lo.avr.lo.avr.lo)),
-          [clock2] "X" (&(_clock.avr.lo.avr.lo.avr.hi)),
-          [clock3] "X" (&(_clock.avr.lo.avr.hi.avr.lo)),
-          [clock4] "X" (&(_clock.avr.lo.avr.hi.avr.hi)),
-          [clock5] "X" (&(_clock.avr.hi.avr.lo.avr.lo)),
-          [clock6] "X" (&(_clock.avr.hi.avr.lo.avr.hi)),
-          [clock7] "X" (&(_clock.avr.hi.avr.hi.avr.lo))
-      );
-      return clock.uint64;
-    }
+  }
+  /*¤*/
+  
+  /**
+   * @brief Type of the variable Clock.
+   * 
+   * This class is empty and only provides a cast operator to all types
+   * supported by now().
+   **/
+  // «CPP_CLOCK[^  ,]»
+  struct _Clock {
+    template <Tick T>
+    operator T() const { return now<T>(); }
   };
   
-  static _Clock Clock;
-  
-  void ClockIrqTask(_irqs::Irq I);
-}
-
-#define NEW_IRQ_TASK ALIBVR_NAMESPACE_CLOCK::ClockIrqTask
-/**
- * @brief This is the Timer0 Overflow handler, which increments the
- * system clock.
- * 
- * The compiler would generate less code, but execute more commands
- * on average than this assembler version.
- **/
-void NEW_IRQ_TASK(_irqs::Irq __attribute__((unused)) I) {
-  uint8_t tmp;
-  // for the common case the following code is a faster version of
-  // clock.uint64++;
-  // The best documentation about inline asm in avr I've found:
-  // http://www.nongnu.org/avr-libc/user-manual/inline_asm.html
-  asm volatile(
-    "in __tmp_reg__, __SREG__\n\t"
-    "lds %[r], %[clock0]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock0], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock1]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock1], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock2]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock2], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock3]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock3], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock4]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock4], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock5]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock5], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock6]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock6], %[r]\n\t"
-    "brne endInc_%=\n\t"
-    ""
-    "lds %[r], %[clock7]\n\t"
-    "subi %[r], 0xFF\n\t"
-    "sts %[clock7], %[r]\n\t"
-    ""
-    "endInc_%=:\n\t"
-    "out __SREG__, __tmp_reg__\n\t"
-    : [r] "=d" (tmp)
-    : [clock0] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.lo.avr.lo.avr.lo)),
-      [clock1] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.lo.avr.lo.avr.hi)),
-      [clock2] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.lo.avr.hi.avr.lo)),
-      [clock3] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.lo.avr.hi.avr.hi)),
-      [clock4] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.hi.avr.lo.avr.lo)),
-      [clock5] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.hi.avr.lo.avr.hi)),
-      [clock6] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.hi.avr.hi.avr.lo)),
-      [clock7] "X" (&(ALIBVR_NAMESPACE_CLOCK::_clock.avr.hi.avr.hi.avr.hi))
-   );
-}
-#include "internal/register_irq_task_TIMER0_OVF.h"
-#undef NEW_IRQ_TASK
-
-namespace ALIBVR_NAMESPACE_CLOCK {
-  
-  template <typename T>
-  constexpr uint64_t _to64bit(T v) {
-    return (uint64_t) v;
-  }
+  inline constexpr _Clock Clock{};
+  /*¤*/
   
   /**
-   * @brief Convert "units" to real time units.
+   * @brief This is the Timer0 Overflow handler, which increments the
+   * system clock.
+   **/
+  // «CPP_CLOCK_IRQ[^  ,]»
+  template <unsigned... I>
+  inline void _increment(std::index_sequence<I...>) {
+    // Increment the first byte.  Only if it becomes 0, continue with the
+    // second one, and so on.
+    (void) (... && (++_overflows[I] == 0));
+  }
+  
+  inline void _overflow_irq_task() {
+    _increment(std::make_index_sequence<sizeof(_overflows)>());
+  }
+  /*¤*/
+}
+
+ALIBVR_IRQ_TASK(TIMER0_OVF, alibvr::clock::_overflow_irq_task);
+
+namespace alibvr::clock {
+  
+  /// @brief Export of `alibvr::internal::clock_select::ClockSelect`
+  typedef alibvr::internal::clock_select::ClockSelect ClockSelect;
+  
+  /**
+   * @brief `value * numerator / denominator` calculated without overflow.
    * 
-   * All inputs are template arguments.  This makes sure that the
-   * compiler will be able to calculate everything during compile
+   * The fraction is reduced at compile time.  If possible the slow 64bit
+   * division is avoided.
+   **/
+  // «CPP_SCALE[^  ,]»
+  template <uint64_t numerator, uint64_t denominator, Tick T>
+  constexpr uint32_t _scale(T value) {
+    constexpr uint64_t divisor = std::gcd(numerator, denominator);
+    constexpr uint64_t n = numerator / divisor;
+    constexpr uint64_t d = denominator / divisor;
+    constexpr uint64_t max_product = std::numeric_limits<T>::max() * n;
+    if constexpr (max_product / n == std::numeric_limits<T>::max() &&
+                  max_product <= std::numeric_limits<uint32_t>::max()) {
+      return value * static_cast<uint32_t>(n) / static_cast<uint32_t>(d);
+    } else {
+      return value * n / d;
+    }
+  }
+  /*¤*/
+  
+  /**
+   * @brief Convert ms to "units".
+   * 
+   * All inputs are template arguments and the function is `consteval`.
+   * It is guaranteed that the compiler calculates everything during compile
    * time.
    * 
-   * This is also possible with `constexpr` functions.  However as
-   * a `constexpr` will work with dynamic values as well and not give
-   * any warning I prefer the template version as it makes sure that
-   * the inputs are known during compile time.
+   * If the result doesn't fit into the type of your variable the compiler
+   * will warn you.
    * 
-   * See units_to_ms and units_to_us for functions with simplified
-   * input.
-   * 
-   * @tparam Units The system clock units, which should be converted.
-   * @tparam Factor Use 1 second / Factor as return unit.  1'000 for ms
-   *                1'000'000 for µs.
-   * @tparam Prescale The prescale for `Timer0`.
+   * @tparam time The time duration in ms, which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <uint32_t Units,
-            uint32_t Factor,
-            uint32_t Prescale>
-  constexpr uint32_t units_to_time() {
-    // Promote all inputs.
-    // This will be calculated during compile time.
-    // By promoting, we avoid overflow problems.
-    return (_to64bit(Units) * _to64bit(Prescale)) / (F_CPU / _to64bit(Factor));
+  // «CPP_MS_TO_UNITS[^  ,]»
+  template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
+  consteval uint32_t ms_to_units() {
+    return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
+  }
+  /*¤*/
+  
+  /**
+   * @brief Convert µs to "units".  See ms_to_units().
+   * 
+   * @tparam time The time duration in µs, which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
+   **/
+  template <uint32_t time, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
+  consteval uint32_t us_to_units() {
+    return _scale<F_CPU, 1000000 * uint64_t(prescale)>(time);
   }
   
   /**
-   * @brief Convert real time units to "units".
+   * @brief Convert "units" to ms.  See ms_to_units().
    * 
-   * See units_to_time for an explanation why inputs are template
-   * arguments and why this isn't a constexpr function.
-   * 
-   * See ms_to_units and us_to_units for functions with simplified
-   * input.
-   * 
-   * @tparam Time The time duration, which should be converted.
-   * @tparam Factor Use 1 second / Factor as input unit.  1'000 for ms
-   *                1'000'000 for µs.
-   * @tparam Prescale The prescale for `Timer0`.
+   * @tparam units The units which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <uint32_t Time,
-            uint32_t Factor,
-            uint32_t Prescale>
-  constexpr uint32_t time_to_units() {
-    // Promote all inputs.
-    // This will be calculated during compile time.
-    // By promoting, we avoid overflow problems.
-    return (_to64bit(Time) * (F_CPU / _to64bit(Factor))) / _to64bit(Prescale);
-  }
-
-
-  /**
-   * @brief Convert "units" to real time units.
-   * 
-   * @deprecated Use template versions if possible.
-   * 
-   * See units_to_ms and units_to_us for functions with simplified
-   * input.
-   * 
-   * @param units The system clock units, which should be converted.
-   * @tparam Factor Use 1 second / Factor as return unit.  1'000 for ms
-   *                1'000'000 for µs.
-   * @tparam Prescale The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
-   **/
-  template <uint32_t Factor,
-            uint32_t Prescale = (uint32_t) _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline uint32_t units_to_time(const T& units)
-  {
-    const uint32_t cpu = F_CPU / Factor;
-    if (cpu > 0) {
-      if (cpu > Prescale) {
-        return units / (cpu / Prescale);
-      } else {
-        uint32_t units_32b = units;
-        return (units_32b * Prescale) / cpu;
-      }
-    } else {
-      return units / (cpu / Prescale);
-    }
+  template <uint32_t units, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
+  consteval uint32_t units_to_ms() {
+    return _scale<1000 * uint64_t(prescale), F_CPU>(units);
   }
   
   /**
-   * @brief Convert real time units to "units".
+   * @brief Convert "units" to µs.  See ms_to_units().
    * 
-   * @deprecated Use template versions if possible.
-   * 
-   * See units_to_ms and units_to_us for functions with simplified
-   * input.
-   * 
-   * @param n The time duration, which should be converted.
-   * @tparam Factor Use 1 second / Factor as input unit.  1'000 for ms
-   *                1'000'000 for µs.
-   * @tparam Prescale The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
+   * @tparam units The units which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <uint32_t Factor,
-            uint32_t Prescale = (uint32_t) _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline uint32_t time_to_units(const T& n) {
-    const uint32_t cpu = F_CPU / Factor;
-    if (cpu > 0) {
-      if (cpu > Prescale) {
-        return n * (cpu / Prescale);
-      } else {
-        return n / (Prescale / cpu);
-      }
-    } else {
-      return n * (F_CPU / Prescale) / Factor;
-    }
+  template <uint32_t units, ClockSelect prescale = alibvr::internal::clock_prescale::Prescale>
+  consteval uint32_t units_to_us() {
+    return _scale<1000000 * uint64_t(prescale), F_CPU>(units);
   }
   
-  /**
-   * @brief Export of `_alibvr_clock_select::ClockSelect`
-   **/
-  typedef _alibvr_clock_select::ClockSelect ClockSelect;
-  
+#define _ALIBVR_USE_TEMPLATE_VERSION \
+  "If possible use the template version.  " \
+  "This function probably bloats your code and might be very slow"
   
   /**
    * @brief Convert ms to "units".
    * 
    * @deprecated Use template versions if possible.
    * 
-   * @param n The time duration in ms, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
+   * @param time The time duration in ms, which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <ClockSelect P = _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline T ms_to_units(const T& n) {
-#   pragma GCC diagnostic push
-#   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    return time_to_units<1000, (uint32_t) P, T>(n);
-#   pragma GCC diagnostic pop
+  template <ClockSelect prescale = alibvr::internal::clock_prescale::Prescale, Tick T>
+  [[deprecated(_ALIBVR_USE_TEMPLATE_VERSION)]]
+  inline uint32_t ms_to_units(T time) {
+    return _scale<F_CPU, 1000 * uint64_t(prescale)>(time);
   }
-  
   
   /**
    * @brief Convert µs to "units".
    * 
    * @deprecated Use template versions if possible.
    * 
-   * @param n The time duration in µs, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
+   * @param time The time duration in µs, which should be converted.
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <ClockSelect P = _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline uint32_t us_to_units(const T& n) {
-#   pragma GCC diagnostic push
-#   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    return time_to_units<1000000, (uint32_t) P, T>(n);
-#   pragma GCC diagnostic pop
+  template <ClockSelect prescale = alibvr::internal::clock_prescale::Prescale, Tick T>
+  [[deprecated(_ALIBVR_USE_TEMPLATE_VERSION)]]
+  inline uint32_t us_to_units(T time) {
+    return _scale<F_CPU, 1000000 * uint64_t(prescale)>(time);
   }
   
   /**
@@ -544,18 +312,12 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * @deprecated Use template versions if possible.
    * 
    * @param units The time duration in units, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <ClockSelect P = _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline uint32_t units_to_ms(const T& units) {
-#   pragma GCC diagnostic push
-#   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    return units_to_time<1000, (uint32_t) P, T>(units);
-#   pragma GCC diagnostic pop
+  template <ClockSelect prescale = alibvr::internal::clock_prescale::Prescale, Tick T>
+  [[deprecated(_ALIBVR_USE_TEMPLATE_VERSION)]]
+  inline uint32_t units_to_ms(T units) {
+    return _scale<1000 * uint64_t(prescale), F_CPU>(units);
   }
   
   /**
@@ -564,80 +326,14 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * @deprecated Use template versions if possible.
    * 
    * @param units The time duration in units, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   * @tparam T The type of units (automatically determined).
+   * @tparam prescale The prescale for `Timer0`.
    **/
-  template <ClockSelect P = _alibvr_clock_prescale::Prescale,
-            typename T = uint16_t>
-  __attribute__ ((deprecated("If possible use the template version.  "
-    "This function probably bloats your code and might be very slow")))
-  inline uint32_t units_to_us(const T& units) {
-#   pragma GCC diagnostic push
-#   pragma GCC diagnostic ignored "-Wdeprecated-declarations"
-    return units_to_time<1000000, (uint32_t) P, T>(units);
-#   pragma GCC diagnostic pop
+  template <ClockSelect prescale = alibvr::internal::clock_prescale::Prescale, Tick T>
+  [[deprecated(_ALIBVR_USE_TEMPLATE_VERSION)]]
+  inline uint32_t units_to_us(T units) {
+    return _scale<1000000 * uint64_t(prescale), F_CPU>(units);
   }
-  
-  /**
-   * @brief Convert ms to "units".
-   * 
-   * See units_to_time for an explanation why inputs are template
-   * arguments and why this isn't a constexpr function.
-   * 
-   * 
-   * @tparam Time The time duration in ms, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   **/
-  template <uint32_t Time,
-            ClockSelect P = _alibvr_clock_prescale::Prescale>
-  inline constexpr uint32_t ms_to_units() {
-    return time_to_units<Time, 1000, (uint32_t) P>();
-  }
-  
-  /**
-   * @brief Convert µs to "units".
-   * 
-   * See units_to_time for an explanation why inputs are template
-   * arguments and why this isn't a constexpr function.
-   * 
-   * @tparam Time The time duration in µ, which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   **/
-  template <uint32_t Time,
-            ClockSelect P = _alibvr_clock_prescale::Prescale>
-  inline constexpr uint32_t us_to_units() {
-    return time_to_units<Time, 1000000, (uint32_t) P>();
-  }
-  
-  /**
-   * @brief Convert "units" to ms.
-   * 
-   * See units_to_time for an explanation why inputs are template
-   * arguments and why this isn't a constexpr function.
-   * 
-   * @tparam Units The units which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   **/
-  template <uint32_t Units,
-            ClockSelect P = _alibvr_clock_prescale::Prescale>
-  inline constexpr uint32_t units_to_ms() {
-    return units_to_time<Units, 1000, (uint32_t) P>();
-  }
-  
-  /**
-   * @brief Convert "units" to µs.
-   * 
-   * See units_to_time for an explanation why inputs are template
-   * arguments and why this isn't a constexpr function.
-   * 
-   * @tparam Units The units which should be converted.
-   * @tparam P The prescale for `Timer0`.
-   **/
-  template <uint32_t Units,
-            ClockSelect P = _alibvr_clock_prescale::Prescale>
-  inline constexpr uint32_t units_to_us() {
-    return units_to_time<Units, 1000000, (uint32_t) P>();
-  }
+#undef _ALIBVR_USE_TEMPLATE_VERSION
   
   
   /**
@@ -661,11 +357,11 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * @param duration The duration in "units" which should pass since
    *   previous_clock.  See ms_to_units and us_to_units.
    **/
-  template<typename T, typename U>
-  inline constexpr uint8_t duration_passed(const T& previous_clock,
-                                           const T& current_clock,
-                                           const U& duration) {
-    return (current_clock - previous_clock) > duration;
+  template <Tick T, typename U>
+  constexpr bool duration_passed(T previous_clock, T current_clock, U duration) {
+    // The cast is necessary, because C++ calculates with int if T is uint8_t:
+    // 4 - 250 would be -246 instead of 10.
+    return static_cast<T>(current_clock - previous_clock) > duration;
   }
   
   /**
@@ -681,10 +377,9 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * @param duration The duration in "units" which should pass since
    *   previous_clock.  See ms_to_units and us_to_units.
    **/
-  template<typename T, typename U>
-  inline constexpr uint8_t duration_passed(const T& previous_clock,
-                                           const U& duration) {
-    return duration_passed(previous_clock, (T) Clock, duration);
+  template <Tick T, typename U>
+  inline bool duration_passed(T previous_clock, U duration) {
+    return duration_passed(previous_clock, now<T>(), duration);
   }
   
   /**
@@ -753,25 +448,15 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * (3) -c-----p-t-
    * In this case only clock has wrapped.
    */
-  template<typename T>
-  static inline uint8_t clock_reached(const T& clock, const T& previous_clock, const T& target_clock) {
-    uint8_t ret; // this variable makes debugging easier
-    if (target_clock <= clock) {
-      ret = previous_clock <= target_clock || clock < previous_clock; // (1) & (2)
+  template <Tick T>
+  constexpr bool clock_reached(T clock, T previous_clock, T target_clock) {
+    if constexpr (sizeof(T) == 8) {
+      return target_clock <= clock;  // Will never wrap.
+    } else if (target_clock <= clock) {
+      return previous_clock <= target_clock || clock < previous_clock; // (1) & (2)
     } else {
-      ret = previous_clock <= target_clock && previous_clock > clock; // (3)
+      return previous_clock <= target_clock && previous_clock > clock; // (3)
     }
-    return ret; 
-  }
-  
-  /**
-   * @brief Calculate if target system clock has been reached.
-   * 
-   * This is the optimzed version of clock_reached for uint64_t.
-   * previous_clock is ignored!
-   **/
-  static inline uint8_t clock_reached(const uint64_t& clock, const uint64_t&, const uint64_t& target_clock) {
-    return target_clock <= clock;
   }
   
   /**
@@ -788,27 +473,12 @@ namespace ALIBVR_NAMESPACE_CLOCK {
    * @tparam T The type size used for clock comparisons.
    * @param target_clock The target system clock value.
    **/
-  template<typename T>
-  static inline uint8_t clock_reached(const T& target_clock) {
-    T current = Clock;
-    T previous = current - (std::numeric_limits<T>::max() / 2);
+  template <Tick T>
+  inline bool clock_reached(T target_clock) {
+    const T current = now<T>();
+    const T previous = current - std::numeric_limits<T>::max() / 2;
     return clock_reached(current, previous, target_clock);
   }
-  
-  /**
-   * @brief Calculate if target system clock has been reached.
-   * 
-   * This is the optimzed version of clock_reached for uint64_t.
-   **/
-  static inline uint8_t clock_reached(const uint64_t& target_clock) {
-    uint64_t current = Clock;
-    return target_clock <= current;
-  }
 }
-#define _CLOCK_IN_USE _CLOCK_IN_USE
-
-#ifdef _TIMER0_IN_USE
-#  include "internal/timer0_is_clock.h"
-#endif
 
 #pragma pop_macro("F_CPU")

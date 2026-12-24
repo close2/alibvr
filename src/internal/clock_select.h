@@ -1,8 +1,10 @@
 #pragma once
 
-namespace _alibvr_clock_select {
+#include <stdint.h>
 
-  enum class ClockSelect {
+namespace alibvr::internal::clock_select {
+
+  enum class ClockSelect : uint16_t {
     ClockOff = 0,
     Clock1 = 1,
     Clock2 = 2,
@@ -14,8 +16,9 @@ namespace _alibvr_clock_select {
     Clock128 = 128,
     Clock256 = 256,
     Clock1024 = 1024,
-    ClockTFalling = 2, // external clock source
-    ClockTRising = 3   // external clock source
+    // Not a prescale.  The values only have to be different to all others.
+    ClockTFalling = 0xFFFE, // external clock source
+    ClockTRising = 0xFFFF   // external clock source
   };
 
 }

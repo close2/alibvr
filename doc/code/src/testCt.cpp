@@ -4,8 +4,8 @@
 #include "clock.h"
 #include "tasks.h"
 
-using namespace ports;
-using namespace clock;
+using namespace alibvr::ports;
+using namespace alibvr::clock;
 
 typedef PIN_B5 Led;
 
@@ -24,14 +24,13 @@ inline uint16_t blinkLed(uint16_t) {
   }
   return ms_to_units<200>();
 }
-#define NEW_TASK blinkLed
-#include REGISTER_TASK
+ALIBVR_TASK(blinkLed);
 
 int main() {
   init();
   for(;;) {
-    EXEC_TASKS();
+    ALIBVR_EXEC_TASKS();
   }
 }
 
-#include REGISTER_IRQS
+ALIBVR_IRQS();

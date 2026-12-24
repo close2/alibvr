@@ -10,6 +10,9 @@ TOOLSDIR = tools
 
 # location of alibvr
 ALIBVR = ../../src
+# location of the C++ standard library headers (a git submodule in
+# third_party/avr-libstdcpp of alibvr)
+AVR_LIBSTDCPP = ../../third_party/avr-libstdcpp
 # type of atmega chip
 ATMEGA = atmega328
 
@@ -27,20 +30,20 @@ CFLAGS_COMMON += -gdwarf-2
 CFLAGS_COMMON += -Wall -Wno-unused-function
 CFLAGS_COMMON += -mcall-prologues -mmcu=$(ATMEGA)
 
-CFLAGS_DEBUG   = -g3 $(CFLAGS_COMMON)
+CFLAGS_DEBUG   = -g3 -Og $(CFLAGS_COMMON)
 CFLAGS_RELEASE = -g -Os $(CFLAGS_COMMON)
 
-CXXFLAGS_COMMON  = -std=c++11
-CXXFLAGS_COMMON += $(INC)
+CXXFLAGS_COMMON  = -std=c++20
+CXXFLAGS_COMMON += $(INC) -I $(AVR_LIBSTDCPP)/include
+CXXFLAGS_COMMON += -fno-exceptions -fno-rtti
 CXXFLAGS_COMMON += -fno-threadsafe-statics -fwhole-program
 CXXFLAGS_COMMON += -gdwarf-2
-CXXFLAGS_COMMON += -Wall -Wno-unused-function
+CXXFLAGS_COMMON += -Wall -Wextra
 CXXFLAGS_COMMON += -mcall-prologues -mmcu=$(ATMEGA)
-CXXFLAGS_COMMON += -fno-threadsafe-statics -std=c++11 -fwhole-program
 CXXFLAGS_COMMON += -Werror
 
 
-CXXFLAGS_DEBUG   = -g3 $(CXXFLAGS_COMMON)
+CXXFLAGS_DEBUG   = -g3 -Og $(CXXFLAGS_COMMON)
 CXXFLAGS_RELEASE = -g -Os $(CXXFLAGS_COMMON)
 
 
@@ -82,9 +85,12 @@ debug : CFLAGS = $(CFLAGS_DEBUG)
 debug : CXXFLAGS = $(CXXFLAGS_DEBUG)
 debug : .all
 
+$(BUILDDIR) :
+	mkdir -p $@
+
 .all : $(TARGETS:%=$(BUILDDIR)/%.hex) $(TARGETS:%=$(BUILDDIR)/%.eep) $(TARGETS:%=$(BUILDDIR)/%.o)
 
-$(BUILDDIR)/%.o : $(SOURCEDIR)/%.cpp
+$(BUILDDIR)/%.o : $(SOURCEDIR)/%.cpp | $(BUILDDIR)
 	$(CXX) $(CXXFLAGS) $^ -o $@
 
 $(BUILDDIR)/%.elf : $(BUILDDIR)/%.o

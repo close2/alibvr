@@ -1,0 +1,44 @@
+#pragma once
+
+#include <stdint.h>
+
+#include "config.h"
+
+// The standard library headers which are used at compile time.  None of
+// them adds anything to the binary.
+#include <bit>          // std::bit_cast
+#include <concepts>     // std::same_as
+#include <limits>       // std::numeric_limits
+#include <numeric>      // std::gcd
+#include <type_traits>  // std::is_same_v
+#include <utility>      // std::index_sequence
+
+/**
+ * @file
+ *
+ * @brief Small compile time helpers.
+ **/
+
+/// @brief Everything in here may change at any time.
+namespace alibvr::internal {
+
+  // «CPP_TICK_CONCEPT[^  ,]»
+  /// @brief The types which may be used for clock values.
+  template <typename T>
+  concept Tick = std::same_as<T, uint8_t> || std::same_as<T, uint16_t> ||
+                 std::same_as<T, uint32_t> || std::same_as<T, uint64_t>;
+  /*¤*/
+}
+
+// «CPP_HERE»
+namespace alibvr::internal {
+  namespace {
+    /// @brief A different type in every .cpp file.
+    ///
+    /// Tasks and irq tasks are numbered with `__COUNTER__`, which starts
+    /// at 0 in every .cpp file.  Adding this type to the number makes
+    /// sure, that number 0 of a.cpp isn't mixed up with number 0 of b.cpp.
+    struct here;
+  }
+}
+/*¤*/

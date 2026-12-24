@@ -1,42 +1,41 @@
 #include "ports.h"
 
-using namespace ports;
+using namespace alibvr::ports;
 
 int main(void) {
   
   // «PORTS_ASSIGNMENT[^  ,]»
-  // Set the DDR bit on different pins:
-  //   assign bit         7       6       5           4       3       2       1      :  76 4321
-  set_8_byte<IOReg::DDRx, PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(0b11110000);
+  // Set the DDR bit on different pins.  The last pin is bit 0:
+  //   assign bit        6       5       4           3       2       1       0
+  set_pins<IOReg::DDRx, PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(0b1101000);
 
-  uint8_t x1 = get_8_byte<IOReg::DDRx,
-                          PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>();
+  uint8_t x1 = get_pins<IOReg::DDRx,
+                        PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>();
+  // Returns 0b1101000 if called after the previous set_pins.
   // Unused pins are read as 0.
-  // 0b11010000 if called after the previous set_8_byte.
 
   // Specify which bit should be assigned to which pin:
-  set_8_bits<IOReg::DDRx,
-             PIN_D7, 1, // extract bit 1 and assign to PIN_D7
-             PIN_D3, 2, // extract bit 2 and assign to PIN_D3
-             PIN_B1, 7,
-             PIN_D2, 6,
-             PIN_D4, 4,
-             PIN_D5, 3>(0b11110000);
-  // Equivalent to previous set_8_byte instruction.
+  set_bits<IOReg::DDRx,
+           Bit<PIN_D7, 0>, // extract bit 0 and assign to PIN_D7
+           Bit<PIN_D3, 1>, // extract bit 1 and assign to PIN_D3
+           Bit<PIN_B1, 6>,
+           Bit<PIN_D2, 5>,
+           Bit<PIN_D4, 3>,
+           Bit<PIN_D5, 2>>(0b1101000);
+  // Equivalent to previous set_pins instruction.
 
   // Specify which bit in returned value is which pin:
-  uint8_t x2 = get_8_bits<IOReg::DDRx,
-                          PIN_D7, 1,
-                          PIN_D3, 2,
-                          PIN_B1, 7,
-                          PIN_D2, 6,
-                          PIN_D4, 4,
-                          PIN_D5, 3>();
-  // Equivalent to previous get_8_byte instruction.
+  uint8_t x2 = get_bits<IOReg::DDRx,
+                        Bit<PIN_D7, 0>,
+                        Bit<PIN_D3, 1>,
+                        Bit<PIN_B1, 6>,
+                        Bit<PIN_D2, 5>,
+                        Bit<PIN_D4, 3>,
+                        Bit<PIN_D5, 2>>();
+  // Equivalent to previous get_pins instruction.
 
-  //                bit in value v       v       v       v         vvvv
-  //                         3+3=6   2+3=5   1+3=4   0+3=3   ↓offs 6543
-  set_4_nibble<IOReg::PORTx, PIN_B1, PIN_D3, PIN_D2, PIN_D1, 3>(0b00101100);
+  // Toggle PIN_D3 and PIN_D1.  PIN_B1 and PIN_D2 are not modified.
+  set_pins<IOReg::PINx, PIN_B1, PIN_D3, PIN_D2, PIN_D1>(0b0101);
   /*¤*/
   
   if (x1 == 0) x1 = x2;

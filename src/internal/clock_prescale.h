@@ -3,6 +3,6 @@
 #include "clock_select.h"
 
 
-namespace _alibvr_clock_prescale {
-  static const auto Prescale = _alibvr_clock_select::ClockSelect::Clock64;
+namespace alibvr::internal::clock_prescale {
+  inline constexpr auto Prescale = alibvr::internal::clock_select::ClockSelect::Clock64;
 }

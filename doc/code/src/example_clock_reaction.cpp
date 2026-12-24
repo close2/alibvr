@@ -9,8 +9,8 @@ typedef PIN_C3 SlowLed;
 
 typedef PIN_C5 Button;
 
-using namespace ports;
-using namespace clock;
+using namespace alibvr::ports;
+using namespace alibvr::clock;
 
 int main(void) {
   Led::DDR = DataDirection::Out;
@@ -36,4 +36,4 @@ int main(void) {
   for(;;);
 }
 
-#include REGISTER_IRQS
+ALIBVR_IRQS();

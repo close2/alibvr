@@ -56,17 +56,13 @@ and don't provide `typedef`s.
 ```
 
 
-## Assigning / Reading multiple bits from provided registers in an optimized way:
+Up to 8 pins are possible, on any port.  Pins with the same distance between
+the bit in your value and the bit in the register are moved together.  Try to
+use adjacent pins in the same order.
 
-```C++
-// For all get* / set* functions a version where you have to
-// provide regB, regC and regD exists.  (Except set_4_nibble).
-uint8_t rB = 0, rC = 0, rD = 0;
-set_8_byte<PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(rB, rC, rD, 0b11110000);
-// rB becomes 0b00000010  (because of B1)
-// rD becomes 0b00010100  (because of D2 and D4)
-// D5, D3 and D7 would set corresponding bits in rD to 0.
-```
+Pins on the same port change at the same time.  Different ports are written one
+after the other.  Irqs are not disabled:  if an irq handler modifies other pins
+of the same port, use an `ATOMIC_BLOCK`.
 
 
 ## Enums:

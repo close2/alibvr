@@ -1,6 +1,6 @@
 #include "ports.h"
 
-using namespace ports;
+using namespace alibvr::ports;
 
 int main(void) {
   // «PORTS_DDR_PORT_PIN[^ *,]»
@@ -8,16 +8,16 @@ int main(void) {
 
   // Use your favorite way of setting DDR of pin C2:
   Pin_In::DDR = 0;         // PIN_C2::DDR = 0; would work as well.
-  Pin_In::DDR = ports::DataDirection::Read;  // Use the (safer) provided enum.
-  Pin_In::setDD(ports::DataDirection::Read); // Equivalent to the previous line.
+  Pin_In::DDR = alibvr::ports::DataDirection::Read;  // Use the (safer) provided enum.
+  Pin_In::setDD(alibvr::ports::DataDirection::Read); // Equivalent to the previous line.
 
-  Pin_In::setToInput(ports::PullUp::HighZ);  // Sets DDR and then PORT (pullup).
+  Pin_In::setToInput(alibvr::ports::PullUp::HighZ);  // Sets DDR and then PORT (pullup).
 
-  uint8_t i = Pin_In::PIN; // Read a value.
+  bool i = Pin_In::PIN;    // Read a value.
   /*¤*/
   
-  // «PORTB[^ *,]»
-  PORTB &= ~(_BV(2));
+  // «DDRB[^ *,]»
+  DDRB &= ~(_BV(2));
   /*¤*/
   
   // «PIN_B2[^ *,]»
@@ -29,12 +29,12 @@ int main(void) {
   /*¤*/
   
   // «PIN_DDR_Ex2[^ *,]»
-  uint8_t currentDDR = PIN_C3::DDR;
+  bool currentDDR = PIN_C3::DDR;
   /*¤*/
-  if (currentDDR == 0) currentDDR = 1;
+  if (!currentDDR) currentDDR = true;
   
   // «PIN_DDR_Ex3[^ *,]»
-  enum DataDirection currentDDR2 = PIN_C3::DDR;
+  DataDirection currentDDR2 = PIN_C3::DDR;
   /*¤*/
   if (currentDDR2 == DataDirection::Input) currentDDR2 = DataDirection::Output;
   
@@ -43,12 +43,12 @@ int main(void) {
   /*¤*/
   
   // «PIN_PORT_Ex2[^ *,]»
-  uint8_t currentPort = PIN_ADC4::PORT;
+  bool currentPort = PIN_ADC4::PORT;
   /*¤*/
-  if (currentPort == 1) currentPort = 0;
+  if (currentPort) currentPort = false;
   
   // «PIN_PORT_Ex3[^ *,]»
-  enum PullUp currentPullUp = PIN_ADC4::PORT;
+  PullUp currentPullUp = PIN_ADC4::PORT;
   /*¤*/
   if (currentPullUp == PullUp::HighZ) currentPullUp = PullUp::Off;
   
@@ -61,9 +61,9 @@ int main(void) {
   /*¤*/
   
   // «PIN_PIN_Ex2[^ *,]»
-  uint8_t input = PIN_C3::PIN;
+  bool input = PIN_C3::PIN;
   /*¤*/
-  if (input == 0) input = 1;
+  if (!input) input = true;
   
   for (;;);
   return i;

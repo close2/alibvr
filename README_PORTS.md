@@ -67,64 +67,59 @@ typedef PIN_C2 Pin_In;   // Give PIN_C2 a meaningful name.
 
 // Use your favorite way of setting DDR of pin C2:
 Pin_In::DDR = 0;         // PIN_C2::DDR = 0; would work as well.
-Pin_In::DDR = ports::DataDirection::Read;  // Use the (safer) provided enum.
-Pin_In::setDD(ports::DataDirection::Read); // Equivalent to the previous line.
+Pin_In::DDR = alibvr::ports::DataDirection::Read;  // Use the (safer) provided enum.
+Pin_In::setDD(alibvr::ports::DataDirection::Read); // Equivalent to the previous line.
 
-Pin_In::setToInput(ports::PullUp::HighZ);  // Sets DDR and then PORT (pullup).
+Pin_In::setToInput(alibvr::ports::PullUp::HighZ);  // Sets DDR and then PORT (pullup).
 
-uint8_t i = Pin_In::PIN; // Read a value.
+bool i = Pin_In::PIN;    // Read a value.
 ```
 
 
 ## Assigning / Reading multiple DDR, PORT or PIN bits in an optimized way:
 
 ```C++
-// Set the DDR bit on different pins:
-//   assign bit         7       6       5           4       3       2       1      :  76 4321
-set_8_byte<IOReg::DDRx, PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(0b11110000);
+// Set the DDR bit on different pins.  The last pin is bit 0:
+//   assign bit        6       5       4           3       2       1       0
+set_pins<IOReg::DDRx, PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(0b1101000);
 
-uint8_t x1 = get_8_byte<IOReg::DDRx,
-                        PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>();
+uint8_t x1 = get_pins<IOReg::DDRx,
+                      PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>();
+// Returns 0b1101000 if called after the previous set_pins.
 // Unused pins are read as 0.
-// 0b11010000 if called after the previous set_8_byte.
 
 // Specify which bit should be assigned to which pin:
-set_8_bits<IOReg::DDRx,
-           PIN_D7, 1, // extract bit 1 and assign to PIN_D7
-           PIN_D3, 2, // extract bit 2 and assign to PIN_D3
-           PIN_B1, 7,
-           PIN_D2, 6,
-           PIN_D4, 4,
-           PIN_D5, 3>(0b11110000);
-// Equivalent to previous set_8_byte instruction.
+set_bits<IOReg::DDRx,
+         Bit<PIN_D7, 0>, // extract bit 0 and assign to PIN_D7
+         Bit<PIN_D3, 1>, // extract bit 1 and assign to PIN_D3
+         Bit<PIN_B1, 6>,
+         Bit<PIN_D2, 5>,
+         Bit<PIN_D4, 3>,
+         Bit<PIN_D5, 2>>(0b1101000);
+// Equivalent to previous set_pins instruction.
 
 // Specify which bit in returned value is which pin:
-uint8_t x2 = get_8_bits<IOReg::DDRx,
-                        PIN_D7, 1,
-                        PIN_D3, 2,
-                        PIN_B1, 7,
-                        PIN_D2, 6,
-                        PIN_D4, 4,
-                        PIN_D5, 3>();
-// Equivalent to previous get_8_byte instruction.
+uint8_t x2 = get_bits<IOReg::DDRx,
+                      Bit<PIN_D7, 0>,
+                      Bit<PIN_D3, 1>,
+                      Bit<PIN_B1, 6>,
+                      Bit<PIN_D2, 5>,
+                      Bit<PIN_D4, 3>,
+                      Bit<PIN_D5, 2>>();
+// Equivalent to previous get_pins instruction.
 
-//                bit in value v       v       v       v         vvvv
-//                         3+3=6   2+3=5   1+3=4   0+3=3   ↓offs 6543
-set_4_nibble<IOReg::PORTx, PIN_B1, PIN_D3, PIN_D2, PIN_D1, 3>(0b00101100);
+// Toggle PIN_D3 and PIN_D1.  PIN_B1 and PIN_D2 are not modified.
+set_pins<IOReg::PINx, PIN_B1, PIN_D3, PIN_D2, PIN_D1>(0b0101);
 ```
 
 
-## Assigning / Reading multiple bits from provided registers in an optimized way:
+Up to 8 pins are possible, on any port.  Pins with the same distance between
+the bit in your value and the bit in the register are moved together.  Try to
+use adjacent pins in the same order.
 
-```C++
-// For all get* / set* functions a version where you have to
-// provide regB, regC and regD exists.  (Except set_4_nibble).
-uint8_t rB = 0, rC = 0, rD = 0;
-set_8_byte<PIN_B1, PIN_D2, PIN_UNUSED, PIN_D4, PIN_D5, PIN_D3, PIN_D7>(rB, rC, rD, 0b11110000);
-// rB becomes 0b00000010  (because of B1)
-// rD becomes 0b00010100  (because of D2 and D4)
-// D5, D3 and D7 would set corresponding bits in rD to 0.
-```
+Pins on the same port change at the same time.  Different ports are written one
+after the other.  Irqs are not disabled:  if an irq handler modifies other pins
+of the same port, use an `ATOMIC_BLOCK`.
 
 
 ## Enums:
@@ -157,7 +152,7 @@ Turn on an Led on pin C2.
 ```C++
 typedef PIN_C2 Led;
 
-Led::DDR = ports::DataDirection::Output;   // Put Led pin into output mode.
+Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
 Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
 ```
 

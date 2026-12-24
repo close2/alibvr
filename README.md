@@ -1,11 +1,28 @@
 # INCOMPLETE
 
-Adc, ports access, system clock, irqs and tasks are starting to become
-somehow stable.
+Adc, ports access, system clock, irqs, tasks and buffers are usable and
+tested in a simulator ([simavr](https://github.com/buserror/simavr)).
 
-The API is still not fixed and very little has been actually tested.
+The API is still not fixed.
 
-Please come back in a few days / weeks / months.
+Everything in [src/experimental](src/experimental) (uart, spi, timers,...) is
+unfinished and currently doesn't compile.  See the
+[README](src/experimental/README.md) there.
+
+
+# Requirements:
+
+* avr-gcc 14 or newer (with C++20) and avr-libc
+* The headers of [avr-libstdcpp](https://github.com/modm-io/avr-libstdcpp),
+  which are a git submodule:  `git submodule update --init`
+
+```sh
+avr-gcc -std=c++20 -Os -mmcu=atmega328p -fno-exceptions -fno-rtti \
+  -fno-threadsafe-statics -fwhole-program \
+  -I alibvr/src -I alibvr/third_party/avr-libstdcpp/include main.cpp
+```
+
+There is a `Makefile` in [project_template/src](project_template/src).
 
 
 # Goal of this library:
@@ -21,12 +38,8 @@ This class _never_ creates objects!  Everything is static and resolved
 during compile time, making the generated code very compact and
 efficient.  *This is not a typical C++ library!*
 
-Only very few features are implemented using C-macros.
-
-I still hope that the described type-stack in
-[b.atch.se](http://b.atch.se/) will at some point replace the
-`#include` C-macro tricks, which are currently necessary to register
-irq handlers and tasks.
+Only very few features are implemented using C-macros: registering tasks
+and irq handlers.
 
 This library is only tested with `gcc`!
 
@@ -58,6 +71,48 @@ are _far_ more detailed.
 
 [Tasks](README_TASKS.md)
 
+
+# How does it work?
+
+The library uses many features of C++14, C++17 and C++20.
+[Modern C++ in alibvr](cpp/README.md) explains them, with examples from this
+library.
+
+
+# Converting old programs
+
+This library used C++11 until 2026.  Those are the differences:
+
+| Old | New |
+| --- | --- |
+| `-std=c++11` | `-std=c++20`, and the include path of avr-libstdcpp |
+| `ports::`, `clock::`, `adc::`,... | `alibvr::ports::`, `alibvr::clock::`,... |
+| `ALIBVR_NAMESPACE_*` | removed |
+| `#define NEW_TASK f`<br>`#include REGISTER_TASK` | `ALIBVR_TASK(f);` |
+| `EXEC_TASKS();` | `ALIBVR_EXEC_TASKS();`  It doesn't return anything. |
+| `#define NEW_IRQ_TASK f`<br>`#include REGISTER_IRQ_INT0` | `ALIBVR_IRQ_TASK(INT0, f);` |
+| `#define NEW_ADC MyAdc`<br>`#include REGISTER_ADC` | `ALIBVR_ADC(MyAdc);` |
+| `#include REGISTER_IRQS` | `ALIBVR_IRQS();` |
+| adc task `void f(const uint16_t&)` | `void f(uint16_t)` (the old one still works) |
+| `set_8_byte`, `set_4_nibble` | `set_pins<IOReg::PORTx, ...>(value)`, the last pin is bit 0 |
+| `get_8_byte` | `get_pins<IOReg::PINx, ...>()` |
+| `set_8_bits`, `get_8_bits` | `set_bits<IOReg::PORTx, Bit<PIN_B1, 0>, ...>(value)`, `get_bits` |
+| versions with `rB`, `rC` and `rD` | removed |
+| `Buffer`, `_buffer::Marker` | `alibvr::Buffer`, `alibvr::buffer::Marker` |
+| `buffer.pop(uint8_t& marked)` | `buffer.pop(bool& marked)` |
+
+`PIN_B1::PIN` is now 0 or 1.  It used to be 0 or the bit in the register (2 in
+this case).
+
+
+# Tests
+
+`test/run_tests.py` compiles all examples and runs the tests in a simulator.
+It needs avr-gcc, avr-libc, simavr and python 3.
+
+`tools/build_docs.py` copies the code snippets into this documentation.  Don't
+edit this file, but the one in the directory `doc`.
+
 # Examples:
 
 The following code snippets are extracted from `example*.cpp` files in
@@ -67,7 +122,7 @@ The following code snippets are extracted from `example*.cpp` files in
 ```C++
 typedef PIN_C2 Led;
 
-Led::DDR = ports::DataDirection::Output;   // Put Led pin into output mode.
+Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
 Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
 ```
 
@@ -77,18 +132,17 @@ typedef PIN_C2 Led;
 typedef PIN_ADC0 AnalogIn;
 
 // Only one byte is pushed onto the stack because of the uint8_t cast.
-void f(const uint16_t& result) {
+void f(uint16_t result) {
   Led::PORT = ((uint8_t)result) > 0x0F;
 }
 
-typedef adc::Adc<adc::Ref::V1_1, AnalogIn, adc::Mode::FreeRunning, f> MyAdc;
-#define NEW_ADC MyAdc
-#include REGISTER_ADC
+typedef alibvr::adc::Adc<alibvr::adc::Ref::V1_1, AnalogIn, alibvr::adc::Mode::FreeRunning, f> MyAdc;
+ALIBVR_ADC(MyAdc);
 
 int main(void) {
-  Led::DDR = ports::DataDirection::Output;   // Put Led pin into output mode.
+  Led::DDR = alibvr::ports::DataDirection::Output;   // Put Led pin into output mode.
   Led::PORT = 1;  // Set Led pin output to high. (I.e. turn it on.)
-  
+
   MyAdc::init();
   MyAdc::start_adc_8bit();
 ```
@@ -105,14 +159,21 @@ if ((stopTimer - startTimer) < fastReaction) {
 }
 ```
 
+## [Execute a function when a button is pressed](doc/code/src/example_irq.cpp)
+```C++
+void toggleLed() {
+  Led::toggle();
+}
+ALIBVR_IRQ_TASK(INT0, toggleLed);
+```
+
 ## [Periodically toggle outputs](doc/code/src/example_tasks.cpp)
 ```C++
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
-  return clock::ms_to_units<300>();
+  return alibvr::clock::ms_to_units<300>();
 }
-#define NEW_TASK toggleLed1
-#include REGISTER_TASK
+ALIBVR_TASK(toggleLed1);
 
 // Instead of fetching the current input from a pin,
 // an irq-task could set a flag.  The current code
@@ -122,14 +183,13 @@ void toggleLedButton(uint32_t) {
     LedButton::toggle();
   }
 }
-#define NEW_TASK toggleLedButton
-#include REGISTER_TASK
+ALIBVR_TASK(toggleLedButton);
 
 int main(void) {
   initPorts();
   for(;;) {
-    EXEC_TASKS();
+    ALIBVR_EXEC_TASKS();
   }
 }
-#include REGISTER_IRQS
+ALIBVR_IRQS();
 ```

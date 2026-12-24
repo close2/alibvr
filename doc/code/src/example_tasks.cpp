@@ -8,18 +8,17 @@ typedef PIN_C3 LedButton;
 typedef PIN_B1 Button;
 
 void initPorts() {
-  Led1::DDR = ports::DataDirection::Out;
-  LedButton::DDR = ports::DataDirection::Out;
-  Button::DDR = ports::DataDirection::Input;
+  Led1::DDR = alibvr::ports::DataDirection::Out;
+  LedButton::DDR = alibvr::ports::DataDirection::Out;
+  Button::DDR = alibvr::ports::DataDirection::Input;
 }
 
 // «TASK_EX»
 uint16_t toggleLed1(uint16_t) {
   Led1::toggle();
-  return clock::ms_to_units<300>();
+  return alibvr::clock::ms_to_units<300>();
 }
-#define NEW_TASK toggleLed1
-#include REGISTER_TASK
+ALIBVR_TASK(toggleLed1);
 
 // Instead of fetching the current input from a pin,
 // an irq-task could set a flag.  The current code
@@ -29,15 +28,14 @@ void toggleLedButton(uint32_t) {
     LedButton::toggle();
   }
 }
-#define NEW_TASK toggleLedButton
-#include REGISTER_TASK
+ALIBVR_TASK(toggleLedButton);
 
 int main(void) {
   initPorts();
   for(;;) {
-    EXEC_TASKS();
+    ALIBVR_EXEC_TASKS();
   }
 }
-#include REGISTER_IRQS
+ALIBVR_IRQS();
 /*¤*/
 
