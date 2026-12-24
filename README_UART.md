@@ -4,7 +4,7 @@
 ```C++
 using namespace alibvr::uart;
 
-typedef Uart<Config{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
+typedef Uart<{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
 ALIBVR_UART(Serial);
 
 int main() {
@@ -20,7 +20,7 @@ ALIBVR_IRQS();
 ```
 <!-- end snippet -->
 
-The uart is a class with only static functions: `Uart<Config{...}>`.  Pin 0
+The uart is a class with only static functions: `Uart<{...}>`.  Pin 0
 (`PIN_RXD`) is the input, pin 1 (`PIN_TXD`) the output.
 
 `uart.h` doesn't start the system clock, and doesn't need it.
@@ -122,7 +122,7 @@ void on_byte(uint8_t c) {
 
 volatile uint8_t errors = 0;
 
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .baud = 38400,
   .tx_buffer = 40,
   .parity = uart::Parity::Even,
@@ -146,7 +146,7 @@ bytes the transmitter stays on:
 
 <!-- snippet: doc/code/src/uart_examples.cpp uart_rs485 -->
 ```C++
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .tx_buffer = 32,
   .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
 }> Rs485;
@@ -168,7 +168,7 @@ the end.  It is executed in the irq handler after you have called
 uint8_t frame[100];
 uint8_t position = sizeof(frame);
 
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .tx_source = []() -> std::optional<uint8_t> {
     if (position == sizeof(frame)) return {};
     return frame[position++];

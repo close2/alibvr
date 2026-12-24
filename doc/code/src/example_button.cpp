@@ -9,7 +9,7 @@ using namespace alibvr::buttons;
 typedef PIN_DIP_28 Led;
 
 // The button connects the pin with GND.
-typedef Button<PIN_DIP_4, Config{
+typedef Button<PIN_DIP_4, {
   .on_click = [] { Led::toggle(); },
   .on_long_press = [] { Led::PORT = 0; }
 }> OnOff;

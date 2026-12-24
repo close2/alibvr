@@ -66,13 +66,13 @@ void pulse() {
 
 `pulse<int>()` is an error which mentions `IsPin`.
 
-It is also possible to ask if something can be called.  An adc task is
-either `nullptr`, or something which can be called with a result:
+It is also possible to ask if something can be called.  The task of an irq is a
+function without arguments, or with the number of the irq:
 
-<!-- snippet: src/adc.h cpp_adc_task -->
+<!-- snippet: src/irqs.h cpp_irq_task -->
 ```C++
-template <auto T>
-concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
+template <auto F>
+concept IrqTask = requires { F(); } || requires (Irq irq) { F(irq); };
 ```
 <!-- end snippet -->
 
@@ -269,23 +269,18 @@ A template argument can be a value.  But C++11 wanted to know its type first:
 template <typename T, T value> struct X;  // X<void (*)(uint8_t), f>
 ```
 
-Since C++17 you can write `auto`.  This is used for the task of the `Adc`,
-which might be `nullptr`, a function or a lambda:
+Since C++17 you can write `auto`.  This is used for tasks, which might have different
+arguments, and may be functions or lambdas:
 
 ```C++
-template <Ref DefaultRef             = Ref::AVcc,
-          typename DefaultInput      = Input::Unset,
-          Mode DefaultMode           = Mode::SingleConversion,
-          auto Task                  = nullptr,
-          GlobalIrq DefaultGlobalIrq = GlobalIrq::Auto>
-  requires AdcTask<Task>
-class Adc {
+template <auto F>
+concept Task = ...
 ```
 
 As the task is part of the type, the compiler knows which function is called.
 There is no function pointer in RAM and small functions are inlined.
 
-If you need the type use `decltype(Task)`.  This is how `tasks.h` finds out
+If you need the type use `decltype(F)`.  This is how `tasks.h` finds out
 which type of clock your task wants to have.  The primary template is empty and
 the specialisation "extracts" the types:
 
@@ -405,13 +400,22 @@ struct Config {
 <!-- end snippet -->
 
 ```C++
-typedef Timer<1, Config{
+typedef Timer<1, {
   .mode = Mode::FastPwm,
   .task_overflow = my_task
 }> Pwm;
 ```
 
 The names must be in the same order as in the struct.
+
+You may also write `Timer<1, Config{...}>`.  Officially the name can only be left out
+since C++26, but gcc 14 and clang 19 accept it with `-std=c++20`.  The name is useful if
+something is wrong.  With `.mdoe = Mode::FastPwm`:
+
+```
+Timer<1, {...}>        error: could not convert '{...}' ... to 'alibvr::timers::Config'
+Timer<1, Config{...}>  error: 'alibvr::timers::Config' has no non-static data member named 'mdoe'
+```
 
 `Config` never exists on the avr.  Every member is a constant, which can be used in
 `static_assert` and [`if constexpr`](compile_time.md#if-constexpr).  This is also
@@ -442,6 +446,61 @@ consteval _PrescaleAndTop _prescale_and_top(Config config) {
 }
 ```
 <!-- end snippet -->
+
+
+### Pins as members
+
+A pin is a type, and a struct can't have a type as member.  But a value can contain
+everything we need to find the type again:
+
+<!-- snippet: src/ports.h cpp_any_pin -->
+```C++
+struct AnyPin {
+  Port port = Port::B;
+  int8_t bit = -1;  // no pin
+
+  constexpr AnyPin() = default;
+  template <IsPin P>
+  constexpr AnyPin(P) : port(P::port), bit(P::bit) {}
+};
+
+/// @brief The type of an AnyPin.  `PinOf<PIN_C4()>` is PIN_C4.
+template <AnyPin pin>
+using PinOf = Pin<pin.port, pin.bit>;
+```
+<!-- end snippet -->
+
+`PIN_C4()` is an object of the class `PIN_C4`.  The second constructor converts every
+pin to an `AnyPin`.  It isn't `explicit`, therefore the compiler does this on its own:
+
+```C++
+typedef lcd::Lcd<{.d7 = PIN_C3(), ..., .enable = PIN_C4()}> Display;
+```
+
+Inside of `Lcd`, `PinOf<config.enable>` is the type `PIN_C4`.  Nothing of this exists on
+the avr: the programs have exactly the same bytes as with pins as template arguments.
+
+
+### Default values from another struct
+
+`MyAdc::init<{.ref = Ref::ARef}>()` should only change the reference voltage.  All other
+settings are those of `MyAdc`.  How can `init` know which ones you have written?  It doesn't
+have to.  The default values of a member may be any constant, also a template argument:
+
+<!-- snippet: src/adc.h cpp_overrides -->
+```C++
+template <Config config>
+struct Overrides {
+  Ref ref = config.ref;
+  AnyInput input = config.input;
+  Mode mode = config.mode;
+  GlobalIrq global_irq = config.global_irq;
+};
+```
+<!-- end snippet -->
+
+`init` has the template argument `Overrides<config>`.  Every `Adc` has its own struct,
+with its own default values.
 
 
 ## Strings as template arguments

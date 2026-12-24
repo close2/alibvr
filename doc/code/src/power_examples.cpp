@@ -6,7 +6,7 @@
 
 using namespace alibvr;
 
-typedef uart::Uart<uart::Config{.tx_buffer = 16}> Serial;
+typedef uart::Uart<{.tx_buffer = 16}> Serial;
 ALIBVR_UART(Serial);
 
 // [power_button]

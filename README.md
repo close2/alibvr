@@ -101,6 +101,22 @@ The library uses many features of C++14, C++17 and C++20.
 library.
 
 
+## Settings
+
+The settings of a class are written in braces, by name:
+
+```C++
+typedef alibvr::uart::Uart<{.baud = 9600, .tx_buffer = 32}> Serial;
+```
+
+* Everything you don't write has a default value.
+* The order must be the same as in the struct `Config` in the header file.
+* Pins need parentheses: `.input = PIN_ADC3()`.
+* If the error message only says `could not convert '{...}'`, write the name of the struct:
+  `Uart<alibvr::uart::Config{.baud = 9600}>`.  gcc then tells you which name or value is
+  wrong.
+
+
 # Converting old programs
 
 This library used C++11 until 2026.  Those are the differences:
@@ -120,9 +136,13 @@ This library used C++11 until 2026.  Those are the differences:
 | `get_8_byte` | `get_pins<IOReg::PINx, ...>()` |
 | `set_8_bits`, `get_8_bits` | `set_bits<IOReg::PORTx, Bit<PIN_B1, 0>, ...>(value)`, `get_bits` |
 | versions with `rB`, `rC` and `rD` | removed |
-| `FastPwm1<...>`, `Ctc1<...>`,... | `alibvr::timers::Timer<1, Config{...}>` |
-| `Uart<9600, ...>` | `alibvr::uart::Uart<Config{.baud = 9600, ...}>` |
-| `Buffer`, `_buffer::Marker` | `alibvr::Buffer`, `alibvr::buffer::Marker` |
+| `FastPwm1<...>`, `Ctc1<...>`,... | `alibvr::timers::Timer<1, {...}>` |
+| `Uart<9600, ...>` | `alibvr::uart::Uart<{.baud = 9600, ...}>` |
+| `Adc<Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f>` | `Adc<{.ref = Ref::V1_1, .input = PIN_ADC5(), .mode = Mode::FreeRunning, .task = f}>` |
+| `Input::Unset` | don't set `.input` |
+| `init<PIN_ADC3, Ref::V1_1>()` | `init<PIN_ADC3>()` or `init<{.ref = Ref::V1_1, .input = PIN_ADC3()}>()` |
+| `adc_8bit<true>()` | `adc_8bit<Wait::Sleep>()` |
+| `Buffer<16, _buffer::Marker::WithMarkers, true>` | `alibvr::Buffer<16, {.markers = true, .overwrite_if_full = true}>` |
 | `src/modbus.h`, `lcd.h`, `servo.h`,... | rewritten, see the READMEs |
 | `buffer.pop(uint8_t& marked)` | `buffer.pop(bool& marked)` |
 
@@ -171,7 +191,12 @@ void f(uint16_t result) {
   Led::PORT = ((uint8_t)result) > 0x0F;
 }
 
-typedef alibvr::adc::Adc<alibvr::adc::Ref::V1_1, AnalogIn, alibvr::adc::Mode::FreeRunning, f> MyAdc;
+typedef alibvr::adc::Adc<{
+  .ref = alibvr::adc::Ref::V1_1,
+  .input = AnalogIn(),
+  .mode = alibvr::adc::Mode::FreeRunning,
+  .task = f
+}> MyAdc;
 ALIBVR_ADC(MyAdc);
 
 int main(void) {
@@ -206,7 +231,7 @@ using namespace alibvr::buttons;
 typedef PIN_DIP_28 Led;
 
 // The button connects the pin with GND.
-typedef Button<PIN_DIP_4, Config{
+typedef Button<PIN_DIP_4, {
   .on_click = [] { Led::toggle(); },
   .on_long_press = [] { Led::PORT = 0; }
 }> OnOff;
@@ -305,7 +330,7 @@ ALIBVR_TASK(on_button);
 ```C++
 using namespace alibvr::timers;
 
-typedef Timer<2, Config{
+typedef Timer<2, {
   .mode = Mode::FastPwm,
   .prescale = ClockSelect::Clock64,
   .output_a = Output::NonInverting  // PIN_OC2A
@@ -335,7 +360,7 @@ ALIBVR_IRQS();
 ```C++
 using namespace alibvr::uart;
 
-typedef Uart<Config{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
+typedef Uart<{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
 ALIBVR_UART(Serial);
 
 int main() {
@@ -358,7 +383,7 @@ using namespace alibvr;
 
 typedef twi::Master<> Bus;  // 100 kHz
 typedef twi::Device<Bus, 0x48> Lm75;  // A temperature sensor
-typedef uart::Uart<uart::Config{}> Serial;
+typedef uart::Uart<{}> Serial;
 
 int main() {
   Bus::init();
@@ -382,7 +407,7 @@ using namespace alibvr;
 using namespace alibvr::spi;
 
 // An analog to digital converter with 12 bits (MCP3208)
-typedef Device<PIN_C0, Config{.max_frequency = 1000000, .mode = 0}> Adc;
+typedef Device<PIN_C0, {.max_frequency = 1000000, .mode = 0}> Adc;
 
 uint16_t read_adc(uint8_t channel) {
   const auto adc = Adc::select();
@@ -405,12 +430,16 @@ int main() {
 ```C++
 using namespace alibvr;
 
-typedef lcd::Lcd<
-  lcd::Config{.columns = 16, .rows = 2},
-  lcd::DataPins<PIN_C3, PIN_C2, PIN_C1, PIN_C0>,  // D7, D6, D5, D4
-  PIN_C4,                                         // E
-  PIN_C5                                          // RS
-> Display;
+typedef lcd::Lcd<{
+  .columns = 16,
+  .rows = 2,
+  .d7 = PIN_C3(),
+  .d6 = PIN_C2(),
+  .d5 = PIN_C1(),
+  .d4 = PIN_C0(),
+  .enable = PIN_C4(),
+  .register_select = PIN_C5()
+}> Display;
 
 uint32_t show_seconds(uint32_t) {
   static uint16_t seconds = 0;
@@ -434,7 +463,7 @@ ALIBVR_IRQS();
 ```C++
 using namespace alibvr;
 
-typedef servo::Servos<servo::Config{}, PIN_D4, PIN_D7, PIN_B0> Servos;
+typedef servo::Servos<{}, PIN_D4, PIN_D7, PIN_B0> Servos;
 ALIBVR_SERVOS(Servos);
 
 uint32_t move(uint32_t) {
@@ -463,7 +492,7 @@ using namespace alibvr::modbus;
 uint16_t values[10];  // The master may read and write them.
 
 typedef Slave<
-  Config{.address = 7, .baud = 9600},
+  {.address = 7, .baud = 9600},
   Register<100, &values>,                                        // 100 - 109
   InputRegister<0, [] { return clock::now<uint16_t>(); }>,       // read only
   Coil<0, [] { return bool(PIN_C1::PORT); }, [](bool on) { PIN_C1::PORT = on; }>

@@ -2,13 +2,11 @@
 
 The adc subsystem is abstracted through the `Adc` class.
 
-Default settings (input, reference voltage and mode) may be set as
-template arguments of the `Adc` class.
+The settings (input, reference voltage, mode,...) are the template argument of
+the `Adc` class.
 
-Calling the static method `init()` will set the subsystem.  The
-`init()` method also provides template arguments, making it possible to
-override the default settings.  Note that the order of those template
-arguments differ!
+Calling the static method `init()` will set the subsystem.  It is possible to
+override the settings of the class when calling `init()`.
 
 
 ## Doxygen documentation
@@ -25,12 +23,35 @@ When doing adc you have to specify
 * a reference voltage
 * a mode
 
+They are set by name, in the order of this struct.  Everything you don't write has the
+default value:
+
+<!-- snippet: src/adc.h adc_config -->
+```C++
+struct Config {
+  Ref ref = Ref::AVcc;
+  /// @brief PIN_ADC0() - PIN_ADC5() or something from the namespace Input.
+  AnyInput input = {};
+  Mode mode = Mode::SingleConversion;
+  /// @brief Executed in the irq handler, after every conversion.
+  Task task = nullptr;
+  GlobalIrq global_irq = GlobalIrq::Auto;
+};
+```
+<!-- end snippet -->
+
+For instance: `Adc<{.ref = Ref::V1_1, .input = PIN_ADC5()}>`.  Don't forget the
+parentheses behind the name of the pin.
+
 
 ## Input selection
 
 In addition to input pins (see `PIN_ADC*` `typedef`s in
 [README_PORTS.md](README_PORTS.md) `Input::Temperature`, `Input::V1_1`
 and `Input::Gnd` are allowed inputs.
+
+If you want to choose the input later, don't set it, and use
+`init<PIN_ADC3>()`.
 
 
 ## Reference voltages
@@ -86,7 +107,7 @@ uint16_t adc2 = MyAdc2::adc_10bit();
 ```
 <!-- end snippet -->
 
-Passing `true` as template argument to `adc_*bit()` will put the cpu into idle
+`adc_8bit<Wait::Sleep>()` and `adc_10bit<Wait::Sleep>()` will put the cpu into idle
 sleep, which reduces noise and improves conversion results.
 
 You have to register an ADC-irq handler if you want to use noise
@@ -97,12 +118,12 @@ conversion.)
 <!-- snippet: doc/code/src/adc_examples.cpp adc_noise_red1 adc_noise_red2 register_irqs -->
 ```C++
 // use the default nullptr (do_nothing) irq-task
-typedef Adc<Ref::V1_1> NoiseRedAdc;
+typedef Adc<{.ref = Ref::V1_1}> NoiseRedAdc;
 ALIBVR_ADC(NoiseRedAdc);
 // ...
 // in main():
 NoiseRedAdc::init<PIN_ADC3>();
-uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<true>();
+uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<Wait::Sleep>();
 // ...
 ALIBVR_IRQS();
 ```
@@ -140,17 +161,15 @@ adc1 = MyAdc::get_adc_8bit_result();
 
 ## Adc Tasks and Adc Irq handler
 
-When a `Task` (except for the `nullptr`) is provided as template
-argument to `Adc` then `init()` will enable the Adc irq and the
-`Task` will be called every time an Adc irq is raised (i.e. every
-time a conversion finishes).
+If `.task` is set, `init()` will enable the Adc irq and the task will be
+called every time an Adc irq is raised (i.e. every time a conversion
+finishes).
 
-`init()` will enable the global irq flag if a `Task` is registered!
-This behaviour can be changed by passing a `GlobalIrq::` enum to
-`init()`.
+`init()` will enable the global irq flag if there is a task!
+This behaviour can be changed with `.global_irq`.
 
-`Task` is a function (or a lambda without captures), which can be called
-with a `uint16_t` result as argument.  Even if you only use 8bit
+The task is a function (or a lambda without captures) with a
+`uint16_t` result as argument.  Even if you only use 8bit
 conversions compiler optimizations should generate (near) optimal code.
 
 The irq handler must be registered with `ALIBVR_ADC`, and all irq handlers
@@ -162,7 +181,12 @@ void f(uint16_t result) {
   PIN_B4::PORT = result > 0x0F;
 }
 
-typedef Adc<Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f> AdcWTask;
+typedef Adc<{
+  .ref = Ref::V1_1,
+  .input = PIN_ADC5(),
+  .mode = Mode::FreeRunning,
+  .task = f
+}> AdcWTask;
 ALIBVR_ADC(AdcWTask);
 // ...
 // in main():
@@ -177,25 +201,25 @@ ALIBVR_IRQS();
 
 ## Switching between different inputs, reference voltages or modes
 
-The Adc class itself allows you to specify input, reference voltage and
-mode as template arguments.  It is however possible to override those
-values when calling `init()`.
+To use a different input, call `init()` with the pin: `init<PIN_ADC3>()`.
 
-If you want to change the input, reference voltage or mode, simply call
-`init()` with the new values as template arguments.
+All other settings (except for the task) can be overridden as well.  They have
+the same names as the settings of the class.  Everything you don't write has the value
+of the class:
 
-To make your intentions clearer in this case, you can use `Input::Unset`
-as template argument for the Adc class, and only pass a real input when
-calling `init()`.  This is however not necessary.  The generated code
-will be either equal or very similar.
+<!-- snippet: doc/code/src/adc_examples.cpp adc_override -->
+```C++
+Adc1_1::init<{.ref = Ref::AVcc, .input = PIN_ADC4()}>();
+```
+<!-- end snippet -->
 
-Using another Adc class with different template arguments is another
+Using another Adc class with different settings is another
 possibility.  Remember however, that the adc subsystem is shared.
 
 Here one class (`typedef`) is used to sample two inputs.
 <!-- snippet: doc/code/src/adc_examples.cpp adc_2_inputs1 -->
 ```C++
-typedef Adc<Ref::V1_1, Input::Unset> Adc1_1;
+typedef Adc<{.ref = Ref::V1_1}> Adc1_1;
 Adc1_1::init<PIN_ADC3>();
 adc3 = Adc1_1::adc_8bit();
 Adc1_1::init<PIN_ADC4>();
@@ -206,8 +230,8 @@ adc4 = Adc1_1::adc_8bit();
 The same result using two classes:
 <!-- snippet: doc/code/src/adc_examples.cpp adc_2_inputs2 -->
 ```C++
-typedef Adc<Ref::V1_1, PIN_ADC3> AdcAdc3;
-typedef Adc<Ref::V1_1, PIN_ADC4> AdcAdc4;
+typedef Adc<{.ref = Ref::V1_1, .input = PIN_ADC3()}> AdcAdc3;
+typedef Adc<{.ref = Ref::V1_1, .input = PIN_ADC4()}> AdcAdc4;
 AdcAdc3::init();
 adc3 = AdcAdc3::adc_8bit();
 AdcAdc4::init();
@@ -228,5 +252,5 @@ adc4 = AdcAdc4::adc_8bit();
 ```
 <!-- end snippet -->
 
-It is possible to register multiple `Task`s, but _all_ `Task`s will
+It is possible to register multiple tasks, but _all_ tasks will
 be executed instead of only the one where the conversion was started!

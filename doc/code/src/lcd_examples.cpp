@@ -4,7 +4,10 @@
 
 using namespace alibvr;
 
-typedef lcd::Lcd<lcd::Config{}, lcd::DataPins<PIN_D7, PIN_D6, PIN_D5, PIN_D4>, PIN_B0, PIN_B1> Display;
+typedef lcd::Lcd<{
+  .d7 = PIN_D7(), .d6 = PIN_D6(), .d5 = PIN_D5(), .d4 = PIN_D4(),
+  .enable = PIN_B0(), .register_select = PIN_B1()
+}> Display;
 
 // [lcd_character]
 void show_temperature(int8_t celsius) {

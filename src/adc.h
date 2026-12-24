@@ -19,13 +19,12 @@
  * 
  * The adc subsystem is abstracted through the `Adc` class.
  * 
- * Default settings (input, reference voltage and mode) may be set as
- * template arguments of the `Adc` class.
+ * The settings (input, reference voltage, mode,...) are the template argument
+ * of the `Adc` class.  See Config.
  * 
- * Calling the static method `init()` will set the subsystem.  The
- * `init()` method also provides template arguments, making it possible to
- * override the default settings.  Note that the order of those template
- * arguments differ!
+ * Calling the static method `init()` will set the subsystem.  It is
+ * possible to override the settings of the class:
+ * `MyAdc::init<PIN_ADC3>()` or `MyAdc::init<{.ref = Ref::ARef}>()`.
  **/
 
 
@@ -147,20 +146,9 @@ namespace alibvr::adc {
       static constexpr uint8_t bit = 15;
     };
     
-    /**
-     * @brief Use Unset during initialization if you intend to use
-     * different inputs.  Using Unset doesn't prevent you from
-     * using different inputs, but maybe makes your intentations
-     * clearer.
-     * 
-     * TL;DR This library would work without Unset as well, but
-     * it might help to understand your code more easily.
-     **/
-    struct Unset {};
   }
   
-  /// @brief PIN_ADC0 - PIN_ADC5 and everything in namespace Input, except
-  /// for Input::Unset.
+  /// @brief PIN_ADC0 - PIN_ADC5 and everything in namespace Input.
   template <typename T>
   concept AdcInput = requires {
     requires T::port == alibvr::ports::Port::C;
@@ -170,22 +158,27 @@ namespace alibvr::adc {
              T::bit == Input::Gnd::bit;
   };
 
-  /**
-   * @brief What may be used as `Task` template argument of `Adc`: either
-   * `nullptr` or something which can be called with the result.  Usually a
-   * function `void f(uint16_t result)`.
-   **/
-  // [cpp_adc_task]
-  template <auto T>
-  concept AdcTask = std::is_null_pointer_v<decltype(T)> || requires (uint16_t result) { T(result); };
-  // [cpp_adc_task]
+  /// @brief An input as a value.  Every AdcInput is converted automatically:
+  /// `.input = PIN_ADC3()` or `.input = Input::Temperature()`.
+  struct AnyInput {
+    int8_t bit = -1;  // not set
+    
+    constexpr AnyInput() = default;
+    template <typename I>
+    constexpr AnyInput(I) : bit(I::bit) {
+      static_assert(AdcInput<I>,
+                    "Only ADC0-ADC5, Input::Temperature, Input::V1_1 and Input::Gnd are acceptable inputs");
+    }
+  };
+  
+  /// @brief Executed in the irq handler, with the result of the conversion.
+  typedef void (*Task)(uint16_t result);
   
   /**
-   * @brief This enum is passed to the `init()` function and controls
-   * if global irqs should be turned on with `sei()`.
+   * @brief Controls if `init()` turns on global irqs with `sei()`.
    **/
   enum class GlobalIrq {
-    /// @brief If a `Task` is passed to `Adc`, global irqs are turned
+    /// @brief If `Adc` has a `.task`, global irqs are turned
     /// on.  Otherwise equivalent to `NoChange`.
     Auto,
     /// @brief Global irqs will be turned on.
@@ -196,6 +189,38 @@ namespace alibvr::adc {
     NoChange
   };
   
+  /// @brief What adc_8bit() and adc_10bit() do during the conversion.
+  enum class Wait {
+    /// @brief Busywait.
+    Busy,
+    /// @brief The cpu sleeps, which reduces noise.  Needs `ALIBVR_ADC`.
+    Sleep
+  };
+  
+  /// @brief The settings of an Adc.
+  // [adc_config]
+  struct Config {
+    Ref ref = Ref::AVcc;
+    /// @brief PIN_ADC0() - PIN_ADC5() or something from the namespace Input.
+    AnyInput input = {};
+    Mode mode = Mode::SingleConversion;
+    /// @brief Executed in the irq handler, after every conversion.
+    Task task = nullptr;
+    GlobalIrq global_irq = GlobalIrq::Auto;
+  };
+  // [adc_config]
+  
+  /// @brief The template argument of Adc::init().  Everything which isn't set
+  /// has the value of the Adc.
+  // [cpp_overrides]
+  template <Config config>
+  struct Overrides {
+    Ref ref = config.ref;
+    AnyInput input = config.input;
+    Mode mode = config.mode;
+    GlobalIrq global_irq = config.global_irq;
+  };
+  // [cpp_overrides]
   
   /**
    * @example adc_2_irqs.cpp
@@ -211,35 +236,17 @@ namespace alibvr::adc {
    * one Adc irq task but _all_ tasks are executed whenever a
    * conversion finishes.
    * 
-   * @tparam DefaultRef sets the default reference voltage for conversions.
-   *         See Ref for possible values.  The reference voltage can be
-   *         changed by passing a different Ref as template argument to
-   *         the init() function.
-   * @tparam DefaultInput sets the default input.  In addition to the
-   *         ADC-pins the classes in the Input namespace can be used.
-   *         The input can be changed by passing a different input as
-   *         template argument to the init() function.
-   * @tparam DefaultMode sets the default mode.  See Mode for possible
-   *         values.
-   *         The mode can be changed by passing a different mode as
-   *         template argument to the init() function.
-   * @tparam Task is a function which is executed in the irq handler.
-   *         To register the irq handler use `ALIBVR_ADC(MyAdc);`.
-   *         Then, after your main, add `ALIBVR_IRQS();`
-   * @tparam DefaultGlobalIrq specifies if and when global irqs should
-   *         be turned on in `init()`.  See GlobalIrq.
+   * To register the irq handler use `ALIBVR_ADC(MyAdc);`.  Then, after your
+   * main, add `ALIBVR_IRQS();`
+   * 
+   * @tparam config The settings.  See Config.
    *
    * @snippet{trimleft} adc_irq.cpp adc_irq_reg
    **/
-  template <Ref DefaultRef             = Ref::AVcc,
-            typename DefaultInput      = Input::Unset,
-            Mode DefaultMode           = Mode::SingleConversion,
-            auto Task                  = nullptr,
-            GlobalIrq DefaultGlobalIrq = GlobalIrq::Auto>
-    requires AdcTask<Task>
+  template <Config config = {}>
   class Adc {
   private:
-    static constexpr bool has_task = !std::is_null_pointer_v<decltype(Task)>;
+    static constexpr bool has_task = alibvr::internal::is_set<config.task>;
     
     static consteval uint8_t _calc_prescaler() {
       // is F_CPU divided by n (prescaler) below 200kHz? then prescaler is ok
@@ -260,11 +267,11 @@ namespace alibvr::adc {
     }
     
     /// @brief Starts a conversion and waits until it has finished.
-    template <bool goto_sleep_for_noise_reduction>
+    template <Wait wait>
     static void _do_adc() {
-      static_assert(DefaultMode == Mode::SingleConversion,
+      static_assert(config.mode == Mode::SingleConversion,
                     "adc_8bit() and adc_10bit() are only possible in Mode::SingleConversion.");
-      if constexpr (!goto_sleep_for_noise_reduction) {
+      if constexpr (wait == Wait::Busy) {
         ADCSRA |= _BV(ADSC); // start conversion
         busy_wait_adc_finished();
       } else {
@@ -290,8 +297,10 @@ namespace alibvr::adc {
     /**
      * @brief Initialize the adc sub system.
      * 
-     * Note that the order of the template arguments is different to
-     * the order of the template arguments of Adc!
+     * Without template arguments the settings of the class are used.
+     * Some of them may be overridden, with the same names:
+     * `init<{.ref = Ref::ARef, .input = PIN_ADC3()}>()`.  To change only
+     * the input use the other version: `init<PIN_ADC3>()`.
      * 
      * If power consumption is a concern you have to turn the adc
      * subsystem off after having used it.  See turn_off().
@@ -301,36 +310,24 @@ namespace alibvr::adc {
      * The first conversion after init() is not guaranteed to have
      * a meaningful value!
      * 
-     * @tparam I sets the input.  In addition to the ADC-pins the
-     *         classes in the Input namespace can be used.
-     *         This template argument overrides the Adc argument.
-     * @tparam R sets the reference voltage for conversions.
-     *         See Ref for possible values.
-     *         This template argument overrides the Adc argument.
-     * @tparam M sets the mode.  See Mode for possible values.
-     *         This template argument overrides the Adc argument.
-     * @tparam GI specifies if and when global irqs should be turned
-     *         on or off.  See the GlobalIrq enum for possible values.
+     * @tparam settings See Overrides.
      **/
-    template <typename I   = DefaultInput,
-              Ref R        = DefaultRef,
-              Mode M       = DefaultMode,
-              GlobalIrq GI = DefaultGlobalIrq>
+    template <Overrides<config> settings = {}>
     static void init() {
-      static_assert(AdcInput<I>,
-                    "Only ADC0-ADC5, Input::Temperature, Input::V1_1 and Input::Gnd are acceptable inputs");
-      static_assert(!std::is_same_v<I, Input::Temperature> || R == Ref::V1_1,
+      static_assert(settings.input.bit >= 0,
+                    "The adc has no input.  Set .input, or use init<PIN_ADC0>().");
+      static_assert(settings.input.bit != Input::Temperature::bit || settings.ref == Ref::V1_1,
                     "If input is temperature only V1_1 gives meaningful results.");
       
       PRR &= ~(_BV(PRADC)); // disable Power Reduction ADC
       
-      ADMUX = static_cast<uint8_t>(R) << REFS0  // set ref
-              | I::bit << MUX0;                 // set source
+      ADMUX = static_cast<uint8_t>(settings.ref) << REFS0  // set ref
+              | settings.input.bit << MUX0;                 // set source
       
       uint8_t adcsra = _BV(ADEN)                    // turn ADC power on
                        | _calc_prescaler() << ADPS0; // set prescaler
-      if constexpr (M != Mode::SingleConversion) {
-        ADCSRB = (ADCSRB & ~(0b111 << ADTS0)) | static_cast<uint8_t>(M) << ADTS0;
+      if constexpr (settings.mode != Mode::SingleConversion) {
+        ADCSRB = (ADCSRB & ~(0b111 << ADTS0)) | static_cast<uint8_t>(settings.mode) << ADTS0;
         adcsra |= _BV(ADATE); // start conversions automatically
       }
       if constexpr (has_task) {
@@ -339,8 +336,17 @@ namespace alibvr::adc {
       }
       ADCSRA = adcsra;
       
-      if constexpr (GI == GlobalIrq::TurnOn || (GI == GlobalIrq::Auto && has_task)) sei();
-      if constexpr (GI == GlobalIrq::TurnOff) cli();
+      constexpr GlobalIrq global_irq = settings.global_irq;
+      if constexpr (global_irq == GlobalIrq::TurnOn || (global_irq == GlobalIrq::Auto && has_task)) sei();
+      if constexpr (global_irq == GlobalIrq::TurnOff) cli();
+    }
+    
+    /// @brief Initialize the adc sub system with a different input.
+    ///
+    /// Example: `init<PIN_ADC3>()` or `init<Input::Temperature>()`
+    template <AdcInput I>
+    static void init() {
+      init<{.input = I()}>();
     }
     
     /**
@@ -442,9 +448,9 @@ namespace alibvr::adc {
      * 8bit conversion and returns the result.
      * 
      * AD-conversions are more precise if performed while the cpu is
-     * sleeping.
+     * sleeping: `adc_8bit<Wait::Sleep>()`.
      * 
-     * @tparam goto_sleep_for_noise_reduction If set to 1 will put the
+     * @tparam wait If set to Wait::Sleep will put the
      *         cpu to sleep (idle).  In this sleep mode only the
      *         cpu-clock and flash-clock are turned off, which means
      *         that other irqs (timer,...) might wake the cpu during a
@@ -453,17 +459,16 @@ namespace alibvr::adc {
      *         Irq handling will be globally turned on before a
      *         conversion and set back to the previous value
      *         afterwards.  \n
-     *         You have to register an irq handler!  Even if it is the
-     *         nullptr task.  (See the documentation for the Adc
-     *         template argument Task)
+     *         You have to register the irq handler with `ALIBVR_ADC`,
+     *         even if the Adc has no task.
      **/
-    template <bool goto_sleep_for_noise_reduction = false>
+    template <Wait wait = Wait::Busy>
     static uint8_t adc_8bit() {
       busy_wait_adc_finished();
       ADMUX |= _BV(ADLAR); // 8bit → left adjusted
 
       // start conversion:
-      _do_adc<goto_sleep_for_noise_reduction>();
+      _do_adc<wait>();
   
       return get_adc_8bit_result();
     }
@@ -474,13 +479,13 @@ namespace alibvr::adc {
      * 
      * See adc_8bit().
      **/
-    template <bool goto_sleep_for_noise_reduction = false>
+    template <Wait wait = Wait::Busy>
     static uint16_t adc_10bit() {
       busy_wait_adc_finished();
       ADMUX &= ~(_BV(ADLAR)); // 10bit → right adjusted
       
       // start conversion:
-      _do_adc<goto_sleep_for_noise_reduction>();
+      _do_adc<wait>();
       
       return get_adc_10bit_result();
     }
@@ -496,8 +501,8 @@ namespace alibvr::adc {
       if constexpr (has_task) {
         // instead of having a separate flag to remember if a 10bit or 8bit adc
         // had been requested, we simply look at the left/right adjusted flag
-        // (Only one call to Task, so that the compiler can inline it.)
-        Task(ADMUX & _BV(ADLAR) ? get_adc_8bit_result() : get_adc_10bit_result());
+        // (Only one call to the task, so that the compiler can inline it.)
+        config.task(ADMUX & _BV(ADLAR) ? get_adc_8bit_result() : get_adc_10bit_result());
       }
     }
   };
@@ -508,7 +513,7 @@ namespace alibvr::adc {
  * 
  * Must be used outside of functions, classes and namespaces.
  * 
- * @param ... The Adc.  For instance `adc::Adc<adc::Ref::V1_1, PIN_ADC0>` or
+ * @param ... The Adc.  For instance `adc::Adc<{.input = PIN_ADC0()}>` or
  *   the name of a `typedef`.
  **/
 #define ALIBVR_ADC(...) ALIBVR_IRQ_TASK(ADC, __VA_ARGS__::handle)

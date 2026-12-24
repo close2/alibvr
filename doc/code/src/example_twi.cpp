@@ -8,7 +8,7 @@ using namespace alibvr;
 
 typedef twi::Master<> Bus;  // 100 kHz
 typedef twi::Device<Bus, 0x48> Lm75;  // A temperature sensor
-typedef uart::Uart<uart::Config{}> Serial;
+typedef uart::Uart<{}> Serial;
 
 int main() {
   Bus::init();

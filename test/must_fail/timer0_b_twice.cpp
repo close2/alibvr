@@ -4,7 +4,7 @@
 using namespace alibvr::timers;
 ALIBVR_SLEEP_IF_IDLE();
 int main() {
-  Timer<0, Config{.mode = Mode::FastPwm, .output_b = Output::NonInverting}>::init();
+  Timer<0, {.mode = Mode::FastPwm, .output_b = Output::NonInverting}>::init();
   for (;;) ALIBVR_EXEC_TASKS();
 }
 ALIBVR_IRQS();

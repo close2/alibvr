@@ -7,12 +7,16 @@ display with 16 pins.
 ```C++
 using namespace alibvr;
 
-typedef lcd::Lcd<
-  lcd::Config{.columns = 16, .rows = 2},
-  lcd::DataPins<PIN_C3, PIN_C2, PIN_C1, PIN_C0>,  // D7, D6, D5, D4
-  PIN_C4,                                         // E
-  PIN_C5                                          // RS
-> Display;
+typedef lcd::Lcd<{
+  .columns = 16,
+  .rows = 2,
+  .d7 = PIN_C3(),
+  .d6 = PIN_C2(),
+  .d5 = PIN_C1(),
+  .d4 = PIN_C0(),
+  .enable = PIN_C4(),
+  .register_select = PIN_C5()
+}> Display;
 
 uint32_t show_seconds(uint32_t) {
   static uint16_t seconds = 0;
@@ -33,9 +37,10 @@ ALIBVR_IRQS();
 
 | Display | Connected with |
 | ------- | -------------- |
-| D7 - D4 | any pins, see `DataPins` |
+| D7 - D4 | any pins: `.d7` - `.d4` |
 | D3 - D0 | not connected |
-| E, RS | any pins |
+| E | any pin: `.enable` |
+| RS | any pin: `.register_select` |
 | R/W | GND |
 
 If the 4 data pins are neighbours on the same port and in the correct order, the
@@ -49,9 +54,19 @@ program becomes a little bit smaller.
 struct Config {
   uint8_t columns = 16;
   uint8_t rows = 2;
+
+  AnyPin d7;
+  AnyPin d6;
+  AnyPin d5;
+  AnyPin d4;
+  AnyPin enable;           // E
+  AnyPin register_select;  // RS
 };
 ```
 <!-- end snippet -->
+
+
+All 6 pins must be set.
 
 
 ## Functions

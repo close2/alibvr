@@ -2,7 +2,7 @@
 #include "modbus.h"
 using namespace alibvr::modbus;
 uint8_t value;
-typedef Slave<Config{}, Register<10, &value>> S;
+typedef Slave<{}, Register<10, &value>> S;
 ALIBVR_MODBUS(S);
 int main() {
   S::init();

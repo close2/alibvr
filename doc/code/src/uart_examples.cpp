@@ -15,7 +15,7 @@ void on_byte(uint8_t c) {
 
 volatile uint8_t errors = 0;
 
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .baud = 38400,
   .tx_buffer = 40,
   .parity = uart::Parity::Even,
@@ -25,7 +25,7 @@ typedef uart::Uart<uart::Config{
 ALIBVR_UART(Serial);
 // [uart_task]
 
-typedef adc::Adc<adc::Ref::AVcc, PIN_ADC0> Adc;
+typedef adc::Adc<{.input = PIN_ADC0()}> Adc;
 
 // [uart_sleep]
 // The avr sleeps while the bytes are sent.
@@ -39,7 +39,7 @@ ALIBVR_TASK(report);
 // [uart_sleep]
 
 // [uart_rs485]
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .tx_buffer = 32,
   .tx_active_task = [](bool on) { PIN_D2::PORT = on; }  // DE and /RE
 }> Rs485;
@@ -49,7 +49,7 @@ typedef uart::Uart<uart::Config{
 uint8_t frame[100];
 uint8_t position = sizeof(frame);
 
-typedef uart::Uart<uart::Config{
+typedef uart::Uart<{
   .tx_source = []() -> std::optional<uint8_t> {
     if (position == sizeof(frame)) return {};
     return frame[position++];

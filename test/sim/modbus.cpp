@@ -21,7 +21,7 @@ bool set_written(uint16_t value) {
 
 template <Protocol protocol, uint16_t baud, uint16_t buffer = 256>
 using S = Slave<
-  Config{.address = 7, .protocol = protocol, .baud = baud, .max_baud_error = 1000,
+  {.address = 7, .protocol = protocol, .baud = baud, .max_baud_error = 1000,
          .tx_active_task = [](bool on) { PIN_D2::PORT = on; writes += on; }, .buffer = buffer},
   Register<0x100, &values>,
   Register<0xFFFF, &negative>,

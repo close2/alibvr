@@ -65,7 +65,7 @@ of `Static_Buffer`:
 
 <!-- snippet: src/buffer.h cpp_constinit -->
 ```C++
-static inline constinit Buffer<buffer_size, UseMarkers, OverwriteIfFull> buffer;
+static inline constinit Buffer<buffer_size, config> buffer;
 ```
 <!-- end snippet -->
 

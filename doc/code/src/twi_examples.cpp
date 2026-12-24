@@ -6,7 +6,7 @@
 using namespace alibvr;
 
 // [twi_write]
-typedef twi::Master<twi::Config{.frequency = 400000}> Bus;
+typedef twi::Master<{.frequency = 400000}> Bus;
 typedef twi::Device<Bus, 0x68> Rtc;  // A clock (DS1307)
 
 twi::Result start_clock() {
@@ -29,7 +29,7 @@ std::optional<uint8_t> read_eeprom(uint16_t address) {
 }
 // [twi_raw]
 
-typedef uart::Uart<uart::Config{}> Serial;
+typedef uart::Uart<{}> Serial;
 
 // [twi_scan]
 void print_all_devices() {
@@ -45,7 +45,7 @@ volatile uint8_t registers[8];
 uint8_t number;  // The register which is used next
 bool is_number;  // The first byte is the number of the register.
 
-typedef twi::Slave<twi::SlaveConfig{
+typedef twi::Slave<{
   .address = 0x42,
   .on_start = [](bool is_read) { is_number = !is_read; },
   .on_receive = [](uint8_t c) {

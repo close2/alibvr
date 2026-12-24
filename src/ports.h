@@ -461,6 +461,29 @@ namespace alibvr::ports {
   // [cpp_pin_concept]
   
   /**
+   * @brief A pin as a value.
+   * 
+   * Pins are types.  Settings (`Config`) consist of values.  Every pin is
+   * converted automatically: `.enable = PIN_C4()`.
+   * 
+   * Use PinOf to get the type again.
+   **/
+  // [cpp_any_pin]
+  struct AnyPin {
+    Port port = Port::B;
+    int8_t bit = -1;  // no pin
+  
+    constexpr AnyPin() = default;
+    template <IsPin P>
+    constexpr AnyPin(P) : port(P::port), bit(P::bit) {}
+  };
+  
+  /// @brief The type of an AnyPin.  `PinOf<PIN_C4()>` is PIN_C4.
+  template <AnyPin pin>
+  using PinOf = Pin<pin.port, pin.bit>;
+  // [cpp_any_pin]
+  
+  /**
    * @brief Connects a pin with a bit of a value.  See set_bits() and
    * get_bits().
    * 

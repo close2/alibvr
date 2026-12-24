@@ -11,7 +11,12 @@ void f(uint16_t result) {
   PIN_B4::PORT = result > 0x0F;
 }
 
-typedef Adc<Ref::V1_1, PIN_ADC5, Mode::FreeRunning, f> AdcWTask;
+typedef Adc<{
+  .ref = Ref::V1_1,
+  .input = PIN_ADC5(),
+  .mode = Mode::FreeRunning,
+  .task = f
+}> AdcWTask;
 ALIBVR_ADC(AdcWTask);
 // [adc_task1]
 
@@ -21,15 +26,15 @@ void f2(uint16_t result) {
   PIN_B5::PORT = result > 0x0F;
 }
 
-typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f> MyAdc;
+typedef Adc<{.ref = Ref::V1_1, .task = f}> MyAdc;
 ALIBVR_ADC(MyAdc);
 
-typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f2> MyAdc2;
+typedef Adc<{.ref = Ref::V1_1, .task = f2}> MyAdc2;
 ALIBVR_ADC(MyAdc2);
 
 // [adc_noise_red1]
 // use the default nullptr (do_nothing) irq-task
-typedef Adc<Ref::V1_1> NoiseRedAdc;
+typedef Adc<{.ref = Ref::V1_1}> NoiseRedAdc;
 ALIBVR_ADC(NoiseRedAdc);
 // [adc_noise_red1]
 
@@ -41,18 +46,21 @@ int main() {
   uint8_t adc3;
   uint8_t adc4;
   // [adc_2_inputs1]
-  typedef Adc<Ref::V1_1, Input::Unset> Adc1_1;
+  typedef Adc<{.ref = Ref::V1_1}> Adc1_1;
   Adc1_1::init<PIN_ADC3>();
   adc3 = Adc1_1::adc_8bit();
   Adc1_1::init<PIN_ADC4>();
   adc4 = Adc1_1::adc_8bit();
   // [adc_2_inputs1]
+  // [adc_override]
+  Adc1_1::init<{.ref = Ref::AVcc, .input = PIN_ADC4()}>();
+  // [adc_override]
   // Use variables to avoid warnings.
   if (adc3 == adc4) PIN_B4::PORT = 1;
   
   // [adc_2_inputs2]
-  typedef Adc<Ref::V1_1, PIN_ADC3> AdcAdc3;
-  typedef Adc<Ref::V1_1, PIN_ADC4> AdcAdc4;
+  typedef Adc<{.ref = Ref::V1_1, .input = PIN_ADC3()}> AdcAdc3;
+  typedef Adc<{.ref = Ref::V1_1, .input = PIN_ADC4()}> AdcAdc4;
   AdcAdc3::init();
   adc3 = AdcAdc3::adc_8bit();
   AdcAdc4::init();
@@ -81,7 +89,7 @@ int main() {
   // [adc_noise_red2]
   // in main():
   NoiseRedAdc::init<PIN_ADC3>();
-  uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<true>();
+  uint16_t adcNoiseRed = NoiseRedAdc::adc_10bit<Wait::Sleep>();
   // [adc_noise_red2]
   
   // Use variables to avoid warnings.

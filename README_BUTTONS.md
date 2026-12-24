@@ -8,7 +8,7 @@ using namespace alibvr::buttons;
 typedef PIN_DIP_28 Led;
 
 // The button connects the pin with GND.
-typedef Button<PIN_DIP_4, Config{
+typedef Button<PIN_DIP_4, {
   .on_click = [] { Led::toggle(); },
   .on_long_press = [] { Led::PORT = 0; }
 }> OnOff;
@@ -80,7 +80,7 @@ You may use the same function for more than one setting:
 <!-- snippet: doc/code/src/button_examples.cpp button_repeat -->
 ```C++
 // Keep the button pressed to change the brightness quickly.
-typedef timers::Timer<2, timers::Config{
+typedef timers::Timer<2, {
   .mode = timers::Mode::FastPwm,
   .output_b = timers::Output::NonInverting
 }> Pwm;
@@ -108,7 +108,7 @@ If there are many buttons, connect them as a matrix.  12 buttons need 7 pins:
 
 <!-- snippet: doc/code/src/button_examples.cpp button_matrix -->
 ```C++
-typedef uart::Uart<uart::Config{}> Serial;
+typedef uart::Uart<{}> Serial;
 
 void on_key(uint8_t row, uint8_t column, bool is_pressed) {
   static constexpr char keys[4][4] = {"123", "456", "789", "*0#"};
@@ -116,7 +116,7 @@ void on_key(uint8_t row, uint8_t column, bool is_pressed) {
 }
 
 typedef buttons::Matrix<
-  buttons::MatrixConfig{.on_change = on_key},
+  {.on_change = on_key},
   buttons::Rows<PIN_B0, PIN_B1, PIN_B2, PIN_B3>,
   buttons::Columns<PIN_C0, PIN_C1, PIN_C2>
 > Keypad;

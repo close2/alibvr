@@ -6,7 +6,7 @@ using namespace alibvr;
 
 typedef twi::Master<> Bus;  // 100 kHz
 typedef twi::Device<Bus, 0x48> Lm75;  // A temperature sensor
-typedef uart::Uart<uart::Config{}> Serial;
+typedef uart::Uart<{}> Serial;
 
 int main() {
   Bus::init();
@@ -65,7 +65,7 @@ This is nearly every sensor.  `Device<Bus, address>` has the functions:
 
 <!-- snippet: doc/code/src/twi_examples.cpp twi_write -->
 ```C++
-typedef twi::Master<twi::Config{.frequency = 400000}> Bus;
+typedef twi::Master<{.frequency = 400000}> Bus;
 typedef twi::Device<Bus, 0x68> Rtc;  // A clock (DS1307)
 
 twi::Result start_clock() {
@@ -151,7 +151,7 @@ volatile uint8_t registers[8];
 uint8_t number;  // The register which is used next
 bool is_number;  // The first byte is the number of the register.
 
-typedef twi::Slave<twi::SlaveConfig{
+typedef twi::Slave<{
   .address = 0x42,
   .on_start = [](bool is_read) { is_number = !is_read; },
   .on_receive = [](uint8_t c) {

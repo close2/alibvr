@@ -4,8 +4,9 @@
 // The simulator contains a display with 4 * 20 characters, which is connected
 // to those pins.
 using namespace alibvr;
-typedef lcd::Lcd<lcd::Config{.columns = 20, .rows = 4},
-                 lcd::DataPins<PIN_C3, PIN_C2, PIN_C1, PIN_C0>, PIN_C4, PIN_C5> Lcd;
+typedef lcd::Lcd<{.columns = 20, .rows = 4,
+                  .d7 = PIN_C3(), .d6 = PIN_C2(), .d5 = PIN_C1(), .d4 = PIN_C0(),
+                  .enable = PIN_C4(), .register_select = PIN_C5()}> Lcd;
 
 int main() {
   check::begin();

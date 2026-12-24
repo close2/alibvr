@@ -17,15 +17,15 @@ static_assert(!_bit_rate(F_CPU / 40000).is_possible);
 static_assert(_bit_rate(100000).twbr == 32 && _bit_rate(400000).twbr == 2);
 #endif
 
-typedef Master<Config{.frequency = F_CPU / 100}> Bus;
-typedef Master<Config{.frequency = F_CPU / 100, .timeout_us = 1}> Impatient;
+typedef Master<{.frequency = F_CPU / 100}> Bus;
+typedef Master<{.frequency = F_CPU / 100, .timeout_us = 1}> Impatient;
 // The simulator contains an eeprom with this address
 typedef Device<Bus, 0x50> Eeprom;
 typedef Device<Bus, 0x50, std::endian::little> LittleEndian;
 typedef Device<Bus, 0x51> Nobody;
 
 uint8_t starts, stops, last, reads;
-typedef Slave<SlaveConfig{
+typedef Slave<{
   .address = 0x42,
   .general_call = true,
   .on_start = [](bool is_read) { starts++; reads += is_read; },

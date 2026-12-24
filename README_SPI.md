@@ -6,7 +6,7 @@ using namespace alibvr;
 using namespace alibvr::spi;
 
 // An analog to digital converter with 12 bits (MCP3208)
-typedef Device<PIN_C0, Config{.max_frequency = 1000000, .mode = 0}> Adc;
+typedef Device<PIN_C0, {.max_frequency = 1000000, .mode = 0}> Adc;
 
 uint16_t read_adc(uint8_t channel) {
   const auto adc = Adc::select();
@@ -72,7 +72,7 @@ forget to deselect it.  ([How this works](cpp/types.md#objects-which-clean-up))
 
 <!-- snippet: doc/code/src/spi_examples.cpp spi_bytes -->
 ```C++
-typedef spi::Device<PIN_C0, spi::Config{.max_frequency = 4000000}> Flash;
+typedef spi::Device<PIN_C0, {.max_frequency = 4000000}> Flash;
 
 void read_flash(uint32_t address, std::span<uint8_t> destination) {
   const auto flash = Flash::select();
@@ -107,7 +107,7 @@ selects us.
 // byte.
 volatile uint8_t registers[8];
 
-typedef spi::Slave<spi::SlaveConfig{
+typedef spi::Slave<{
   .on_byte = [](uint8_t number) -> uint8_t { return registers[number % 8]; }
 }> Slave;
 ALIBVR_SPI_SLAVE(Slave);
@@ -121,7 +121,7 @@ If you can't answer immediately use buffers instead:
 
 <!-- snippet: doc/code/src/spi_examples.cpp spi_slave_buffer -->
 ```C++
-typedef spi::Slave<spi::SlaveConfig{.tx_buffer = 8, .rx_buffer = 8}> Buffered;
+typedef spi::Slave<{.tx_buffer = 8, .rx_buffer = 8}> Buffered;
 
 void handle_commands() {
   if (const auto command = Buffered::read()) {

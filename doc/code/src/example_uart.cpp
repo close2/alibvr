@@ -5,7 +5,7 @@
 // [uart_ex]
 using namespace alibvr::uart;
 
-typedef Uart<Config{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
+typedef Uart<{.baud = 9600, .tx_buffer = 32, .rx_buffer = 16}> Serial;
 ALIBVR_UART(Serial);
 
 int main() {

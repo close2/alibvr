@@ -4,7 +4,7 @@
 using namespace alibvr;
 using namespace alibvr::servo;
 
-typedef Servos<Config{}, PIN_B1, PIN_D4, PIN_D7> S;
+typedef Servos<{}, PIN_B1, PIN_D4, PIN_D7> S;
 ALIBVR_SERVOS(S);
 
 void wait_periods(uint8_t count) {

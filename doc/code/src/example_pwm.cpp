@@ -6,7 +6,7 @@
 // [timer_ex_pwm]
 using namespace alibvr::timers;
 
-typedef Timer<2, Config{
+typedef Timer<2, {
   .mode = Mode::FastPwm,
   .prescale = ClockSelect::Clock64,
   .output_a = Output::NonInverting  // PIN_OC2A

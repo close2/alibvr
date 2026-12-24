@@ -12,7 +12,12 @@ void f(uint16_t result) {
   Led::PORT = ((uint8_t)result) > 0x0F;
 }
 
-typedef alibvr::adc::Adc<alibvr::adc::Ref::V1_1, AnalogIn, alibvr::adc::Mode::FreeRunning, f> MyAdc;
+typedef alibvr::adc::Adc<{
+  .ref = alibvr::adc::Ref::V1_1,
+  .input = AnalogIn(),
+  .mode = alibvr::adc::Mode::FreeRunning,
+  .task = f
+}> MyAdc;
 ALIBVR_ADC(MyAdc);
 
 int main(void) {

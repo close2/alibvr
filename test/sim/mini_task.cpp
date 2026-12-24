@@ -9,7 +9,7 @@ using namespace alibvr;
 constexpr uint16_t tick_us = 64000000 / F_CPU;
 
 void flash();
-typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
+typedef timers::Timer<0, {.task_a = flash}> Mini;
 ALIBVR_TIMER(Mini);
 void flash() {
   const bool on = !PIN_C1::PORT;

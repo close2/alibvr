@@ -7,7 +7,7 @@ using namespace alibvr;
 using namespace alibvr::spi;
 
 // An analog to digital converter with 12 bits (MCP3208)
-typedef Device<PIN_C0, Config{.max_frequency = 1000000, .mode = 0}> Adc;
+typedef Device<PIN_C0, {.max_frequency = 1000000, .mode = 0}> Adc;
 
 uint16_t read_adc(uint8_t channel) {
   const auto adc = Adc::select();

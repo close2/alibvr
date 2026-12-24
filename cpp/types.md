@@ -195,7 +195,7 @@ tell the compiler that you don't care about the address:
 
 <!-- snippet: src/buffer.h cpp_no_unique_address -->
 ```C++
-[[no_unique_address]] buffer::Markers<UseMarkers, slots> markers = {};
+[[no_unique_address]] buffer::Markers<config.markers, slots> markers = {};
 ```
 <!-- end snippet -->
 

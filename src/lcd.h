@@ -31,33 +31,36 @@
  **/
 namespace alibvr::lcd {
 
-  /// @brief The settings of the display.
+  using alibvr::ports::AnyPin;
+
+  /// @brief The size of the display, and the pins which are connected to it.
   // [lcd_config]
   struct Config {
     uint8_t columns = 16;
     uint8_t rows = 2;
+
+    AnyPin d7;
+    AnyPin d6;
+    AnyPin d5;
+    AnyPin d4;
+    AnyPin enable;           // E
+    AnyPin register_select;  // RS
   };
   // [lcd_config]
-
-  /// @brief The pins, which are connected to D7 - D4 of the display.
-  template <alibvr::ports::IsPin D7, alibvr::ports::IsPin D6,
-            alibvr::ports::IsPin D5, alibvr::ports::IsPin D4>
-  struct DataPins {};
-
-  template <Config config, typename Pins, alibvr::ports::IsPin Enable,
-            alibvr::ports::IsPin RegisterSelect>
-  class Lcd;
 
   /**
    * @brief A text display.  Has only static functions.
    *
-   * @tparam config The size of the display.
-   * @tparam Data The data pins.  (See DataPins.)
-   * @tparam Enable The pin, which is connected to E.
-   * @tparam RegisterSelect The pin, which is connected to RS.
+   * @tparam config The settings.  See Config.
    **/
-  template <Config config, typename... Data, typename Enable, typename RegisterSelect>
-  class Lcd<config, DataPins<Data...>, Enable, RegisterSelect> {
+  template <Config config>
+  class Lcd {
+    typedef alibvr::ports::PinOf<config.enable> Enable;
+    typedef alibvr::ports::PinOf<config.register_select> RegisterSelect;
+
+    static_assert(config.d7.bit >= 0 && config.d6.bit >= 0 && config.d5.bit >= 0 && config.d4.bit >= 0 &&
+                  config.enable.bit >= 0 && config.register_select.bit >= 0,
+                  "Set all pins of the display: .d7, .d6, .d5, .d4, .enable and .register_select.");
     static_assert(config.rows >= 1 && config.rows <= 4 && config.columns >= 1 && config.columns <= 40 &&
                   config.rows * config.columns <= 80,
                   "The controller supports up to 80 characters in up to 4 rows.");
@@ -65,8 +68,15 @@ namespace alibvr::lcd {
     template <uint32_t us>
     static void wait() { __builtin_avr_delay_cycles((us * uint64_t(F_CPU) + 999999) / 1000000); }
 
+    template <alibvr::ports::IOReg io>
+    static void set_data_pins(uint8_t value) {
+      using alibvr::ports::PinOf;
+      alibvr::ports::set_pins<io, PinOf<config.d7>, PinOf<config.d6>,
+                                  PinOf<config.d5>, PinOf<config.d4>>(value);
+    }
+
     static void send_nibble(uint8_t nibble) {
-      alibvr::ports::set_pins<alibvr::ports::IOReg::PORTx, Data...>(nibble);
+      set_data_pins<alibvr::ports::IOReg::PORTx>(nibble);
       Enable::PORT = 1;
       wait<1>();
       Enable::PORT = 0;
@@ -89,7 +99,7 @@ namespace alibvr::lcd {
       RegisterSelect::PORT = 0;
       Enable::DDR = DataDirection::Output;
       RegisterSelect::DDR = DataDirection::Output;
-      set_pins<IOReg::DDRx, Data...>(0xF);
+      set_data_pins<IOReg::DDRx>(0xF);
 
       // The display might currently wait for 8 bits, for the first or for the
       // second half of a byte.  After sending "8 bits" 3 times this is known.

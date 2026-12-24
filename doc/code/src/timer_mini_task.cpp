@@ -7,7 +7,7 @@ using namespace alibvr;
 
 // [timer_mini_task]
 void flash();  // The timer needs the function, and the function the timer.
-typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
+typedef timers::Timer<0, {.task_a = flash}> Mini;
 ALIBVR_TIMER(Mini);
 
 // 200 us on, 1800 us off

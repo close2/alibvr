@@ -10,7 +10,7 @@ using namespace alibvr::modbus;
 uint16_t values[10];  // The master may read and write them.
 
 typedef Slave<
-  Config{.address = 7, .baud = 9600},
+  {.address = 7, .baud = 9600},
   Register<100, &values>,                                        // 100 - 109
   InputRegister<0, [] { return clock::now<uint16_t>(); }>,       // read only
   Coil<0, [] { return bool(PIN_C1::PORT); }, [](bool on) { PIN_C1::PORT = on; }>
@@ -105,7 +105,7 @@ between both:
 <!-- snippet: doc/code/src/modbus_examples.cpp modbus_rs485 -->
 ```C++
 typedef modbus::Slave<
-  modbus::Config{
+  {
     .address = 7,
     .protocol = modbus::Protocol::Ascii,
     .baud = 9600,

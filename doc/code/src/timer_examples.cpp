@@ -8,13 +8,13 @@ using namespace alibvr::timers;
 // Executed exactly 1000 times per second.
 void every_ms() { PIN_C1::toggle(); }
 
-typedef Timer<2, Config{.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}> Ticker;
+typedef Timer<2, {.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}> Ticker;
 ALIBVR_TIMER(Ticker);
 // [timer_task]
 
 // [timer_servo]
 // Servos expect a pulse of 1 - 2 ms, 50 times per second.
-typedef Timer<1, Config{
+typedef Timer<1, {
   .mode = Mode::FastPwm,
   .frequency = 50,
   .output_a = Output::NonInverting,  // PIN_OC1A
@@ -29,7 +29,7 @@ void center_servos() {
 
 // [timer_clock_pwm]
 // Timer0 is shared with the system clock.  Only possible without any frequency.
-typedef Timer<0, Config{.mode = Mode::FastPwm, .output_a = Output::NonInverting}> Fan;
+typedef Timer<0, {.mode = Mode::FastPwm, .output_a = Output::NonInverting}> Fan;
 // [timer_clock_pwm]
 
 int main() {

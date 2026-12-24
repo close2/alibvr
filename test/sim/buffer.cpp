@@ -6,7 +6,7 @@ using namespace alibvr;
 struct Id;
 typedef Static_Buffer<7, Id> Shared;
 struct Id2;
-typedef Static_Buffer<7, Id2, buffer::Marker::WithMarkers> Reverse;
+typedef Static_Buffer<7, Id2, {.markers = true}> Reverse;
 
 static_assert(sizeof(Buffer<8>) == 11, "no memory for unused markers");
 
@@ -41,7 +41,7 @@ int main() {
     check::equal("empty again", b.length(), 0);
   }
   {
-    Buffer<4, buffer::Marker::WithMarkers, true> b;
+    Buffer<4, {.markers = true, .overwrite_if_full = true}> b;
     for (uint8_t i = 0; i < 10; i++) b.push(i, i == 7);
     check::equal("overwrite: length", b.length(), 4);
     bool marked;

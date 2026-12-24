@@ -7,8 +7,8 @@ using namespace alibvr;
 
 typedef PIN_C1 Led;
 
-typedef pulse_uart::Tx<PIN_D4, pulse_uart::TxConfig{.zero_us = 1000}> Transmitter;
-typedef pulse_uart::Rx<PIN_D3, pulse_uart::RxConfig{.zero_us = 1000, .rx_buffer = 8}> Receiver;
+typedef pulse_uart::Tx<PIN_D4, {.zero_us = 1000}> Transmitter;
+typedef pulse_uart::Rx<PIN_D3, {.zero_us = 1000, .rx_buffer = 8}> Receiver;
 ALIBVR_PULSE_UART(Receiver);
 
 int main() {

@@ -23,10 +23,10 @@ void f2(uint16_t result) {
  */
 
 
-typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f> MyAdc;
+typedef Adc<{.ref = Ref::V1_1, .task = f}> MyAdc;
 ALIBVR_ADC(MyAdc);
 
-typedef Adc<Ref::AVcc, PIN_ADC3, Mode::SingleConversion, f2> MyAdc2;
+typedef Adc<{.input = PIN_ADC3(), .task = f2}> MyAdc2;
 ALIBVR_ADC(MyAdc2);
 
 int main() {

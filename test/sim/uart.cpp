@@ -23,14 +23,14 @@ constexpr uint32_t baud = F_CPU / 16 / 26;  // 38400 with 16 MHz
 constexpr uint16_t any_error = 1000;
 
 template <typename> void template_task(uint8_t) {}
-static_assert(Uart<Config{.rx_task = template_task<int>, .max_baud_error = any_error}>::needs_irq);
+static_assert(Uart<{.rx_task = template_task<int>, .max_baud_error = any_error}>::needs_irq);
 
 volatile uint8_t task_bytes, task_sum, buffer_full;
 void on_byte(uint8_t c) { task_bytes = task_bytes + 1; task_sum = task_sum + c; }
 void on_error(Error e) { if (e == Error::BufferFull) buffer_full = buffer_full + 1; }
 
-typedef Uart<Config{.baud = baud, .max_baud_error = any_error}> Polling;
-typedef Uart<Config{.baud = baud, .tx_buffer = 10, .rx_buffer = 8, .rx_task = on_byte,
+typedef Uart<Config{.baud = baud, .max_baud_error = any_error}> Polling;  // with the name of the struct
+typedef Uart<{.baud = baud, .tx_buffer = 10, .rx_buffer = 8, .rx_task = on_byte,
                     .error_task = on_error, .max_baud_error = any_error}> Buffered;
 ALIBVR_UART(Buffered);
 
@@ -104,9 +104,9 @@ int main() {
   sei();
 
   // The bits of UCSR0C
-  Uart<Config{.baud = baud, .data_bits = 7, .parity = Parity::Even, .stop_bits = 2, .max_baud_error = any_error}>::init();
+  Uart<{.baud = baud, .data_bits = 7, .parity = Parity::Even, .stop_bits = 2, .max_baud_error = any_error}>::init();
   const uint8_t even = UCSR0C;
-  Uart<Config{.baud = baud, .parity = Parity::Odd, .max_baud_error = any_error}>::init();
+  Uart<{.baud = baud, .parity = Parity::Odd, .max_baud_error = any_error}>::init();
   const uint8_t odd = UCSR0C;
   Polling::init();
   const uint8_t normal = UCSR0C;

@@ -6,7 +6,7 @@
 // [servo_ex]
 using namespace alibvr;
 
-typedef servo::Servos<servo::Config{}, PIN_D4, PIN_D7, PIN_B0> Servos;
+typedef servo::Servos<{}, PIN_D4, PIN_D7, PIN_B0> Servos;
 ALIBVR_SERVOS(Servos);
 
 uint32_t move(uint32_t) {

@@ -15,7 +15,7 @@ void active(bool is_active) {
   }
 }
 
-typedef Uart<Config{.baud = F_CPU / 16 / 26, .tx_buffer = 10, .tx_active_task = active,
+typedef Uart<{.baud = F_CPU / 16 / 26, .tx_buffer = 10, .tx_active_task = active,
                     .max_baud_error = 1000}> Serial;
 ALIBVR_UART(Serial);
 

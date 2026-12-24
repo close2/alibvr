@@ -5,13 +5,13 @@ using namespace alibvr;
 using namespace alibvr::pulse_uart;
 
 constexpr uint16_t zero_us = 1000;
-typedef Tx<PIN_B1, TxConfig{.zero_us = zero_us}> Transmitter;
-typedef Rx<PIN_D3, RxConfig{.zero_us = zero_us, .rx_buffer = 8}> Receiver;
+typedef Tx<PIN_B1, {.zero_us = zero_us}> Transmitter;
+typedef Rx<PIN_D3, {.zero_us = zero_us, .rx_buffer = 8}> Receiver;
 ALIBVR_PULSE_UART(Receiver);
 
 volatile uint8_t last;
-typedef Tx<PIN_B2, TxConfig{.zero_us = zero_us, .inverted = true}> InvertedTransmitter;
-typedef Rx<PIN_D4, RxConfig{.zero_us = zero_us, .inverted = true, .rx_task = [](uint8_t c) { last = c; }}> InvertedReceiver;
+typedef Tx<PIN_B2, {.zero_us = zero_us, .inverted = true}> InvertedTransmitter;
+typedef Rx<PIN_D4, {.zero_us = zero_us, .inverted = true, .rx_task = [](uint8_t c) { last = c; }}> InvertedReceiver;
 ALIBVR_PULSE_UART(InvertedReceiver);
 
 int main() {

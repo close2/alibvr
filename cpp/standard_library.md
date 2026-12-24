@@ -119,7 +119,7 @@ automatically from arrays, and knows how big they are:
 
 <!-- snippet: doc/code/src/spi_examples.cpp spi_bytes -->
 ```C++
-typedef spi::Device<PIN_C0, spi::Config{.max_frequency = 4000000}> Flash;
+typedef spi::Device<PIN_C0, {.max_frequency = 4000000}> Flash;
 
 void read_flash(uint32_t address, std::span<uint8_t> destination) {
   const auto flash = Flash::select();

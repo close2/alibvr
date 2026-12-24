@@ -4,7 +4,7 @@
 ```C++
 using namespace alibvr::timers;
 
-typedef Timer<2, Config{
+typedef Timer<2, {
   .mode = Mode::FastPwm,
   .prescale = ClockSelect::Clock64,
   .output_a = Output::NonInverting  // PIN_OC2A
@@ -29,7 +29,7 @@ ALIBVR_IRQS();
 ```
 <!-- end snippet -->
 
-A timer is a class with only static functions: `Timer<number, Config{...}>`.
+A timer is a class with only static functions: `Timer<number, {...}>`.
 `init()` configures the timer and its pins, and starts it.
 
 `timers.h` doesn't start the system clock, and doesn't need it.
@@ -50,7 +50,7 @@ pwm with the default settings.  At 8 MHz the frequency is 488 Hz:
 <!-- snippet: doc/code/src/timer_examples.cpp timer_clock_pwm -->
 ```C++
 // Timer0 is shared with the system clock.  Only possible without any frequency.
-typedef Timer<0, Config{.mode = Mode::FastPwm, .output_a = Output::NonInverting}> Fan;
+typedef Timer<0, {.mode = Mode::FastPwm, .output_a = Output::NonInverting}> Fan;
 ```
 <!-- end snippet -->
 
@@ -159,7 +159,7 @@ gives the pin back to `PORT`, and later `MyTimer::A::connect()`.
 <!-- snippet: doc/code/src/timer_examples.cpp timer_servo -->
 ```C++
 // Servos expect a pulse of 1 - 2 ms, 50 times per second.
-typedef Timer<1, Config{
+typedef Timer<1, {
   .mode = Mode::FastPwm,
   .frequency = 50,
   .output_a = Output::NonInverting,  // PIN_OC1A
@@ -185,7 +185,7 @@ If `ALIBVR_TASK` isn't precise enough, let a timer execute your function:
 // Executed exactly 1000 times per second.
 void every_ms() { PIN_C1::toggle(); }
 
-typedef Timer<2, Config{.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}> Ticker;
+typedef Timer<2, {.mode = Mode::Ctc, .frequency = 1000, .task_a = every_ms}> Ticker;
 ALIBVR_TIMER(Ticker);
 ```
 <!-- end snippet -->
@@ -210,7 +210,7 @@ still available.  Such a task sets the time of its next execution itself:
 <!-- snippet: doc/code/src/timer_mini_task.cpp timer_mini_task -->
 ```C++
 void flash();  // The timer needs the function, and the function the timer.
-typedef timers::Timer<0, timers::Config{.task_a = flash}> Mini;
+typedef timers::Timer<0, {.task_a = flash}> Mini;
 ALIBVR_TIMER(Mini);
 
 // 200 us on, 1800 us off

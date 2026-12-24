@@ -86,8 +86,10 @@ namespace alibvr::irqs {
   };
 
   /// @brief An irq task is either `void f()` or `void f(Irq)`.
+  // [cpp_irq_task]
   template <auto F>
   concept IrqTask = requires { F(); } || requires (Irq irq) { F(irq); };
+  // [cpp_irq_task]
 
   /// @brief One registration.  ALIBVR_IRQ_TASK specializes this template.
   template <typename Here, unsigned N>

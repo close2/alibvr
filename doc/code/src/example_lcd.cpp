@@ -6,12 +6,16 @@
 // [lcd_ex]
 using namespace alibvr;
 
-typedef lcd::Lcd<
-  lcd::Config{.columns = 16, .rows = 2},
-  lcd::DataPins<PIN_C3, PIN_C2, PIN_C1, PIN_C0>,  // D7, D6, D5, D4
-  PIN_C4,                                         // E
-  PIN_C5                                          // RS
-> Display;
+typedef lcd::Lcd<{
+  .columns = 16,
+  .rows = 2,
+  .d7 = PIN_C3(),
+  .d6 = PIN_C2(),
+  .d5 = PIN_C1(),
+  .d4 = PIN_C0(),
+  .enable = PIN_C4(),
+  .register_select = PIN_C5()
+}> Display;
 
 uint32_t show_seconds(uint32_t) {
   static uint16_t seconds = 0;

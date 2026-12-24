@@ -5,7 +5,7 @@ using namespace alibvr;
 using namespace alibvr::buttons;
 
 uint8_t presses, releases, clicks, longs;
-typedef Button<PIN_D2, Config{
+typedef Button<PIN_D2, {
   .on_press = [] { presses++; },
   .on_release = [] { releases++; },
   .on_click = [] { clicks++; },
@@ -14,11 +14,11 @@ typedef Button<PIN_D2, Config{
   .repeat_ms = 100
 }> A;
 uint8_t single;
-typedef Button<PIN_B0, Config{.connection = Connection::ToVcc, .on_long_press = [] { single++; },
+typedef Button<PIN_B0, {.connection = Connection::ToVcc, .on_long_press = [] { single++; },
                               .long_press_ms = 1500}> B;
 
 uint8_t last_row, last_column, last_pressed, matrix_events;
-typedef Matrix<MatrixConfig{.on_change = [](uint8_t r, uint8_t c, bool p) {
+typedef Matrix<{.on_change = [](uint8_t r, uint8_t c, bool p) {
   last_row = r; last_column = c; last_pressed = p; matrix_events++;
 }}, Rows<PIN_C0, PIN_C1>, Columns<PIN_D6, PIN_D5, PIN_D7>> Keys;
 

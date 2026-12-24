@@ -20,13 +20,17 @@
 
 namespace alibvr::buffer {
 
-  enum class Marker {
-    WithMarkers,
-    WithoutMarkers
+  /// @brief The settings of a Buffer.
+  struct Config {
+    /// @brief Every byte has an additional bit.
+    bool markers = false;
+    /// @brief If the buffer is full, push() removes the oldest byte.
+    /// Otherwise push() ignores the new byte.
+    bool overwrite_if_full = false;
   };
 
   /// @brief One bit for every byte in the buffer.
-  template <Marker, uint16_t slots>
+  template <bool used, uint16_t slots>
   struct Markers {
     uint8_t bytes[(slots + 7) / 8] = {};
 
@@ -39,7 +43,7 @@ namespace alibvr::buffer {
 
   /// @brief Doesn't need any memory.
   template <uint16_t slots>
-  struct Markers<Marker::WithoutMarkers, slots> {
+  struct Markers<false, slots> {
     constexpr void set(uint8_t, bool) {}
     constexpr bool get(uint8_t) const { return false; }
   };
@@ -55,13 +59,10 @@ namespace alibvr {
  * variable, one byte of the internal memory is always unused.
  *
  * @tparam buffer_size The maximum number of bytes in the buffer (0 - 255).
- * @tparam UseMarkers If WithMarkers every byte has an additional bit.
- * @tparam OverwriteIfFull If true, push() removes the oldest byte if the
- *         buffer is full.  Otherwise push() ignores the new byte.
+ * @tparam config The settings.  For instance
+ *         `Buffer<16, {.overwrite_if_full = true}>`.
  **/
-template <uint8_t buffer_size,
-          buffer::Marker UseMarkers = buffer::Marker::WithoutMarkers,
-          bool OverwriteIfFull = false>
+template <uint8_t buffer_size, buffer::Config config = {}>
 class Buffer {
 private:
   static constexpr uint16_t slots = uint16_t(buffer_size) + 1;
@@ -72,7 +73,7 @@ private:
   uint8_t data[slots] = {};
   // [cpp_atomic]
   // [cpp_no_unique_address]
-  [[no_unique_address]] buffer::Markers<UseMarkers, slots> markers = {};
+  [[no_unique_address]] buffer::Markers<config.markers, slots> markers = {};
   // [cpp_no_unique_address]
 
   static constexpr uint8_t next(uint8_t i) {
@@ -99,7 +100,7 @@ public:
     const uint8_t h = head.load(std::memory_order_acquire);
     const uint8_t new_head = next(h);
     if (new_head == tail.load(std::memory_order_acquire)) {
-      if constexpr (OverwriteIfFull) {
+      if constexpr (config.overwrite_if_full) {
         ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
           // pop() might have been faster
           if (new_head == tail.load(std::memory_order_relaxed)) {
@@ -122,7 +123,7 @@ public:
 
   /// @brief Returns 0 if the buffer is empty.
   uint8_t pop(bool& marked) {
-    if constexpr (OverwriteIfFull) {
+    if constexpr (config.overwrite_if_full) {
       // push() may modify tail as well.
       uint8_t c = 0;
       ATOMIC_BLOCK(ATOMIC_RESTORESTATE) {
@@ -155,8 +156,8 @@ public:
 };
 
 /// @brief A buffer without any memory, which is empty and full.
-template <buffer::Marker UseMarkers, bool OverwriteIfFull>
-class Buffer<0, UseMarkers, OverwriteIfFull> {
+template <buffer::Config config>
+class Buffer<0, config> {
 public:
   constexpr Buffer() = default;
   bool push(uint8_t, bool = false) { return false; }
@@ -174,14 +175,11 @@ public:
  *
  * @tparam unique_id A type.  Every unique_id has its own buffer.
  **/
-template <uint8_t buffer_size,
-          typename unique_id,
-          buffer::Marker UseMarkers = buffer::Marker::WithoutMarkers,
-          bool OverwriteIfFull = false>
+template <uint8_t buffer_size, typename unique_id, buffer::Config config = {}>
 class Static_Buffer {
 private:
   // [cpp_constinit]
-  static inline constinit Buffer<buffer_size, UseMarkers, OverwriteIfFull> buffer;
+  static inline constinit Buffer<buffer_size, config> buffer;
   // [cpp_constinit]
 
 public:

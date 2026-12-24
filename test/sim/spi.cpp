@@ -6,13 +6,13 @@ using namespace alibvr::spi;
 
 static_assert(_clock(F_CPU).divisor == 2 && _clock(F_CPU / 2).divisor == 2 && _clock(F_CPU / 2 - 1).divisor == 4);
 static_assert(_clock(F_CPU / 128 + 1).divisor == 128 && _clock(F_CPU / 128 - 1).divisor == 0);
-static_assert(Device<PIN_C0, Config{.max_frequency = F_CPU / 10}>::frequency == F_CPU / 16);
+static_assert(Device<PIN_C0, {.max_frequency = F_CPU / 10}>::frequency == F_CPU / 16);
 
 typedef Device<PIN_C0> A;
-typedef Device<PIN_D7, Config{.max_frequency = F_CPU / 8, .mode = 3, .lsb_first = true}> B;
+typedef Device<PIN_D7, {.max_frequency = F_CPU / 8, .mode = 3, .lsb_first = true}> B;
 
-typedef Slave<SlaveConfig{.on_byte = [](uint8_t c) -> uint8_t { return c + 1; }}> Echo;
-typedef Slave<SlaveConfig{.mode = 2, .tx_buffer = 4, .rx_buffer = 4, .idle = 0xEE}> Buffered;
+typedef Slave<{.on_byte = [](uint8_t c) -> uint8_t { return c + 1; }}> Echo;
+typedef Slave<{.mode = 2, .tx_buffer = 4, .rx_buffer = 4, .idle = 0xEE}> Buffered;
 bool use_buffered = false;
 // Only one of them may be used in a real program.
 void on_irq(irqs::Irq irq) { use_buffered ? Buffered::handle(irq) : Echo::handle(irq); }

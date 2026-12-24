@@ -5,7 +5,7 @@
 
 using namespace alibvr;
 
-typedef timers::Timer<2, timers::Config{
+typedef timers::Timer<2, {
   .mode = timers::Mode::FastPwm,
   .output_b = timers::Output::NonInverting
 }> Pwm;
@@ -24,7 +24,7 @@ int16_t temperature;
 
 // [modbus_rs485]
 typedef modbus::Slave<
-  modbus::Config{
+  {
     .address = 7,
     .protocol = modbus::Protocol::Ascii,
     .baud = 9600,

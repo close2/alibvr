@@ -11,7 +11,7 @@ void f(uint16_t result) {
 }
 
 // [adc_irq_reg]
-typedef Adc<Ref::V1_1, Input::Unset, Mode::SingleConversion, f> MyAdc;
+typedef Adc<{.ref = Ref::V1_1, .task = f}> MyAdc;
 ALIBVR_ADC(MyAdc);
 // [adc_irq_reg]
 
