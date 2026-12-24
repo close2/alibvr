@@ -42,3 +42,16 @@ namespace alibvr::internal {
   }
 }
 /*¤*/
+
+/**
+ * @brief Linking fails if nothing defines the symbol `name`.
+ *
+ * The reference is stored in a section which isn't copied to the avr.
+ * ("R" = retain:  otherwise -Wl,--gc-sections would remove the check.)
+ **/
+// «CPP_LINK_CHECK»
+#define _ALIBVR_LINK_CHECK(name) \
+  asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
+      ".word " #name "\n\t" \
+      ".popsection")
+/*¤*/

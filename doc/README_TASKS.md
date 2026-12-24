@@ -57,8 +57,6 @@ A tasks which always returns 0 will never be ignored by ALIBVR_EXEC_TASKS and
 called every time.  (Similar to void tasks.)  It will also prevent the
 tasks subsystem to put the avr to sleep.
 
-(Sleeping isn't implemented yet.)
-
 Short tasks may also be lambdas:
 
 ```C++
@@ -66,12 +64,41 @@ Short tasks may also be lambdas:
 ```
 
 
+## Sleeping
+
+Add `ALIBVR_SLEEP_IF_IDLE();` and `ALIBVR_EXEC_TASKS()` puts the avr to sleep
+if no task is due:
+
+```C++
++++SLEEP_EX+++
+```
+
+* Tasks which return a pause are still executed in time.
+* Every irq wakes the avr, and all void tasks are executed.  Even if the irq
+  occurs just before the avr goes to sleep.  Void tasks must therefore only be
+  used to react to irqs.  If you want to look at a pin every few ms, write a task
+  which returns a pause.
+* A task which returns 0 prevents sleeping.
+* The avr uses the mode _idle_: only the cpu is stopped.  All timers, the uart,
+  the adc, ... continue to work.  The system clock wakes the avr at least every
+  256 units (2 ms at 8 MHz).
+
+In the simulator the cpu is running for 1.4% of the time in this example.
+It costs about 190 bytes of flash and no RAM.
+
+alibvr then uses bit 0 of the register `GPIOR0` (to remember that an irq has
+occurred) and the compare unit B of `Timer0`.  Your own `ISR(...)`s also wake the
+avr, but they don't set this bit:  if such an irq occurs in the few µs between the
+last task and going to sleep, void tasks have to wait for the next irq (at most
+256 units).
+
+
 ## Rules
 
-* Tasks must be registered _above_ `ALIBVR_EXEC_TASKS()`.  All others are
-  silently ignored.
-* Tasks must be registered in the same `.cpp` file as `ALIBVR_EXEC_TASKS()`,
-  or in a header which is included by it.
+* Tasks must be registered _above_ `ALIBVR_EXEC_TASKS()`, and in the same `.cpp`
+  file or in a header which is included by it.  Otherwise linking fails with
+  `undefined reference to ALIBVR_TASK_in_line_12_must_be_above_ALIBVR_EXEC_TASKS`.
+* `ALIBVR_SLEEP_IF_IDLE();` must be above `ALIBVR_EXEC_TASKS()` as well.
 * There is no limit for the number of tasks.
 
 [How tasks and irqs are registered](cpp/registration.md) explains why.

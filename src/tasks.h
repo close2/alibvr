@@ -1,6 +1,11 @@
 #pragma once
 
+#include <avr/io.h>
+#include <avr/interrupt.h>
+#include <avr/sleep.h>
+
 #include "clock.h"
+#include "irqs.h"
 #include "internal/config.h"
 #include "internal/meta.h"
 
@@ -54,6 +59,9 @@
  * A tasks which always returns 0 will never be ignored by ALIBVR_EXEC_TASKS
  * and called every time.  (Similar to void tasks.)  It will also
  * prevent the tasks subsystem to put the avr to sleep.
+ * 
+ * Add `ALIBVR_SLEEP_IF_IDLE();` to put the avr to sleep while no task is
+ * due.
  **/
 
 
@@ -88,14 +96,36 @@ namespace alibvr::tasks {
   template <typename Here, unsigned N>
   struct _Slot {
     static constexpr bool used = false;
+    static constexpr bool sleep_if_idle = false;
   };
   /*¤*/
   
+  /// @brief When the task was started and how long it wants to pause.
+  /// Every Slot has its own variables.
+  template <typename Slot, Tick clock_t>
+  struct _State {
+    static inline constinit clock_t start = 0;
+    static inline constinit clock_t pause = 0;
+  };
+  
   /**
-   * @brief Executes one task if it is due.
+   * @brief Defines the symbol, which is needed by ALIBVR_TASK.
    * 
-   * Every Slot has its own `start` and `pause` variables.
+   * If a task isn't executed this function isn't called for its Slot, and
+   * linking fails.
    **/
+  template <unsigned N, unsigned line>
+  [[gnu::always_inline]] inline void _mark_as_executed() {
+    // .ifndef, because the compiler may duplicate this code.
+    asm volatile(
+      ".ifndef ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0\n\t"
+      ".weak ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0\n\t"
+      ".set ALIBVR_TASK_in_line_%c1_must_be_above_ALIBVR_EXEC_TASKS__number_%c0, 0\n\t"
+      ".endif"
+      :: "n" (N), "n" (line));
+  }
+  
+  /// @brief Executes one task if it is due.
   // «CPP_EXEC[^  ,]»
   template <typename Slot>
   inline void _exec() {
@@ -106,42 +136,97 @@ namespace alibvr::tasks {
                     "uint8_t, uint16_t, uint32_t or uint64_t.");
       typedef _TaskTypes<decltype(+task)> Types;
       typedef typename Types::clock_t clock_t;
+      _mark_as_executed<Slot::number, Slot::line>();
       
       const clock_t now = alibvr::clock::now<clock_t>();
       if constexpr (Types::returns_pause) {
-        static constinit clock_t start = 0;
-        static constinit clock_t pause = 0;
-        if (static_cast<clock_t>(now - start) >= pause) {
-          start = now;
-          pause = task(now);
+        typedef _State<Slot, clock_t> State;
+        if (static_cast<clock_t>(now - State::start) >= State::pause) {
+          State::start = now;
+          State::pause = task(now);
         }
       } else {
         task(now);
       }
     }
   }
-  
-  template <typename Here, unsigned... N>
-  inline void _exec_all(std::index_sequence<N...>) {
-    (_exec<_Slot<Here, N>>(), ...);
-  }
   /*¤*/
   
-  /*
-   * TODO Try to provide the following functionality for the tasks subsystem.
-   *     
-    // if all tasks are done
-    // power down
-    // go to sleep without race conditions...
+  /// @brief The number of units until the task is due.  255 if it is longer,
+  /// or if Slot doesn't contain a task which returns a pause.
+  template <typename Slot>
+  inline uint8_t _units_until_due() {
+    if constexpr (Slot::used) {
+      typedef _TaskTypes<decltype(+Slot::task)> Types;
+      if constexpr (Types::returns_pause) {
+        typedef typename Types::clock_t clock_t;
+        typedef _State<Slot, clock_t> State;
+        const clock_t elapsed = alibvr::clock::now<clock_t>() - State::start;
+        if (elapsed >= State::pause) return 0;
+        const clock_t remaining = State::pause - elapsed;
+        return remaining > 255 ? 255 : remaining;
+      }
+    }
+    return 255;
+  }
+  
+  /**
+   * @brief Sleeps until the next irq, or until the next task is due.
+   * 
+   * Does nothing if an irq has occurred since the tasks have been started,
+   * because it might have created work for one of the void tasks.
+   * 
+   * The overflow irq of `Timer0` wakes the avr regularly.  The second
+   * compare unit of `Timer0` (OCR0B) is used if a task is due earlier.
+   **/
+  template <typename... Slots>
+  inline void _sleep() {
+    if (!(SREG & _BV(SREG_I))) return;  // Nothing could wake us.
+    
     cli();
-    if (isAllTasksStopped()) {
-      sleep_enable();
+    const uint8_t before = TCNT0;
+    uint8_t units = 255;
+    ([&] {
+      const uint8_t u = _units_until_due<Slots>();
+      if (u < units) units = u;
+    }(), ...);
+    
+    if (units == 255) {
+      TIMSK0 &= ~_BV(OCIE0B);
+    } else {
+      // The flag of an old compare match might still be set.  In this case we
+      // wake up immediately, and only sleep the next time.
+      OCR0B = before + units;
+      TIMSK0 |= _BV(OCIE0B);
+    }
+    
+    // Has the time already passed while we have been calculating?
+    const bool is_due = static_cast<uint8_t>(TCNT0 - before) >= units;
+    // «CPP_SLEEP[^    ,]»
+    if (!is_due && !alibvr::irqs::_has_occurred()) {
+      SMCR = _BV(SE);  // Mode idle: only the cpu is stopped.
+      // The instruction after sei() is always executed before any irq.  An
+      // irq can therefore not sneak in between and be missed.
       sei();
       sleep_cpu();
-      sleep_disable();
+      SMCR = 0;
     }
     sei();
-   */
+    /*¤*/
+  }
+  
+  // «CPP_EXEC_ALL[^  ,]»
+  template <typename Here, unsigned... N>
+  inline void _exec_all(std::index_sequence<N...>) {
+    if constexpr ((_Slot<Here, N>::sleep_if_idle || ...)) {
+      alibvr::irqs::_clear_has_occurred();
+      (_exec<_Slot<Here, N>>(), ...);
+      _sleep<_Slot<Here, N>...>();
+    } else {
+      (_exec<_Slot<Here, N>>(), ...);
+    }
+  }
+  /*¤*/
 }
 
 /**
@@ -157,19 +242,69 @@ namespace alibvr::tasks {
  *   tasks::Task.  Lambdas are possible as well.
  **/
 // «CPP_ALIBVR_TASK»
-#define ALIBVR_TASK(...) \
+#define ALIBVR_TASK(...) _ALIBVR_TASK(__COUNTER__, __LINE__, __VA_ARGS__)
+
+// `##` uses its arguments as they are written.  Without this additional step
+// the name would contain "__LINE__" instead of the number.
+#define _ALIBVR_TASK(...) _ALIBVR_TASK_SLOT(__VA_ARGS__)
+
+#define _ALIBVR_TASK_SLOT(n, l, ...) \
+  _ALIBVR_LINK_CHECK(ALIBVR_TASK_in_line_##l##_must_be_above_ALIBVR_EXEC_TASKS__number_##n); \
   template <> \
-  struct alibvr::tasks::_Slot<alibvr::internal::here, __COUNTER__> { \
+  struct alibvr::tasks::_Slot<alibvr::internal::here, n> { \
     static constexpr bool used = true; \
+    static constexpr bool sleep_if_idle = false; \
+    static constexpr unsigned number = n; \
+    static constexpr unsigned line = l; \
     static constexpr auto task = __VA_ARGS__; \
   }
 /*¤*/
 
 /**
+ * @brief ALIBVR_EXEC_TASKS() puts the avr to sleep if no task is due.
+ * 
+ * Must be used outside of functions, classes and namespaces, above
+ * `ALIBVR_EXEC_TASKS()`.
+ * 
+ * The avr sleeps in idle mode:  the cpu is stopped, but all timers, the
+ * uart, the adc,... continue to work.  Every irq wakes the avr, and all
+ * void tasks are then executed.
+ * 
+ * - A task which returns 0 prevents sleeping.
+ * - Void tasks don't prevent sleeping.  They must only be used to react
+ *   to irqs.  (See the description of this file.)
+ * - The avr is never asleep for longer than one `Timer0` overflow: 256
+ *   units (2ms at 8MHz).
+ * - Your own `ISR(...)`s wake the avr too, but if one of them occurs
+ *   exactly between the last void task and going to sleep, the void
+ *   tasks are only executed after the next irq.  This can't happen with
+ *   irq handlers registered with ALIBVR_IRQ_TASK.
+ * - Bit 0 of the register GPIOR0 and the compare unit B of `Timer0` are used
+ *   by alibvr.
+ **/
+#define ALIBVR_SLEEP_IF_IDLE() \
+  ALIBVR_IRQ_TASK(TIMER0_COMPB, [] {}); \
+  _ALIBVR_SLEEP_IF_IDLE(__COUNTER__)
+
+#define _ALIBVR_SLEEP_IF_IDLE(n) \
+  template <> \
+  struct alibvr::tasks::_Slot<alibvr::internal::here, n> { \
+    static constexpr bool used = false; \
+    static constexpr bool sleep_if_idle = true; \
+  }; \
+  template <> \
+  struct alibvr::irqs::_Slot<alibvr::internal::here, n> { \
+    static constexpr bool used = false; \
+    static constexpr bool remember_irqs = true; \
+  }
+
+/**
  * @brief Executes all tasks, which are due, in the order of their
  * registration.  Usually called in an endless loop in `main`.
  * 
- * Tasks which are registered after this line are not executed.
+ * Tasks which are registered after this line, or in another .cpp file,
+ * can't be executed.  In this case linking fails with:
+ * `undefined reference to ALIBVR_TASK_in_line_..._must_be_above_...`
  * 
  * This has to be a macro, because `__COUNTER__` must be evaluated here.
  **/

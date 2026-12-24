@@ -50,7 +50,7 @@ def compile_cpp(files, out, *flags):
 def simulate(elf, f_cpu):
     try:
         r = subprocess.run(['simavr', '-m', MCU, '-f', str(f_cpu), str(elf)],
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
         out = r.stdout
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or b'') + b'\nTIMEOUT'

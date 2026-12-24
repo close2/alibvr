@@ -142,3 +142,8 @@ The following code snippets are extracted from `example*.cpp` files in
 ```C++
 +++TASK_EX+++
 ```
+
+## [Sleep if there is nothing to do](doc/code/src/example_sleep.cpp)
+```C++
++++SLEEP_EX+++
+```

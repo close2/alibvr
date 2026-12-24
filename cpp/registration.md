@@ -48,6 +48,7 @@ There is a template which says: "slot number N is empty".
 template <typename Here, unsigned N>
 struct _Slot {
   static constexpr bool used = false;
+  static constexpr bool sleep_if_idle = false;
 };
 ```
 
@@ -56,23 +57,38 @@ called specialisation.  `ALIBVR_TASK` doesn't add anything to a list.  It only
 says that _one_ slot isn't empty:
 
 ```C++
-#define ALIBVR_TASK(...) \
+#define ALIBVR_TASK(...) _ALIBVR_TASK(__COUNTER__, __LINE__, __VA_ARGS__)
+
+// `##` uses its arguments as they are written.  Without this additional step
+// the name would contain "__LINE__" instead of the number.
+#define _ALIBVR_TASK(...) _ALIBVR_TASK_SLOT(__VA_ARGS__)
+
+#define _ALIBVR_TASK_SLOT(n, l, ...) \
+  _ALIBVR_LINK_CHECK(ALIBVR_TASK_in_line_##l##_must_be_above_ALIBVR_EXEC_TASKS__number_##n); \
   template <> \
-  struct alibvr::tasks::_Slot<alibvr::internal::here, __COUNTER__> { \
+  struct alibvr::tasks::_Slot<alibvr::internal::here, n> { \
     static constexpr bool used = true; \
+    static constexpr bool sleep_if_idle = false; \
+    static constexpr unsigned number = n; \
+    static constexpr unsigned line = l; \
     static constexpr auto task = __VA_ARGS__; \
   }
 ```
 
-So `ALIBVR_TASK(toggleLed2);` becomes:
+So `ALIBVR_TASK(toggleLed2);` in line 42 becomes:
 
 ```C++
 template <>
 struct alibvr::tasks::_Slot<alibvr::internal::here, 5> {
   static constexpr bool used = true;
+  static constexpr bool sleep_if_idle = false;
+  static constexpr unsigned number = 5;
+  static constexpr unsigned line = 42;
   static constexpr auto task = toggleLed2;
 };
 ```
+
+(`_ALIBVR_LINK_CHECK` is explained in [step 4](#step-4-dont-forget-anything).)
 
 * The first argument, `here`, is a different type in every `.cpp` file.
   [This page](headers.md#something-different-in-every-file) explains why it is
@@ -105,24 +121,19 @@ inline void _exec() {
                   "uint8_t, uint16_t, uint32_t or uint64_t.");
     typedef _TaskTypes<decltype(+task)> Types;
     typedef typename Types::clock_t clock_t;
+    _mark_as_executed<Slot::number, Slot::line>();
 
     const clock_t now = alibvr::clock::now<clock_t>();
     if constexpr (Types::returns_pause) {
-      static constinit clock_t start = 0;
-      static constinit clock_t pause = 0;
-      if (static_cast<clock_t>(now - start) >= pause) {
-        start = now;
-        pause = task(now);
+      typedef _State<Slot, clock_t> State;
+      if (static_cast<clock_t>(now - State::start) >= State::pause) {
+        State::start = now;
+        State::pause = task(now);
       }
     } else {
       task(now);
     }
   }
-}
-
-template <typename Here, unsigned... N>
-inline void _exec_all(std::index_sequence<N...>) {
-  (_exec<_Slot<Here, N>>(), ...);
 }
 ```
 
@@ -136,6 +147,23 @@ inline void _exec_all(std::index_sequence<N...>) {
   used the type of the "biggest" one.)
 
 The result is the same as if you had written all calls by hand.
+
+Slots may also contain settings.  `ALIBVR_SLEEP_IF_IDLE();` defines a slot without
+a task, but with `sleep_if_idle = true`.  If there is no such slot, the code for
+sleeping doesn't exist:
+
+```C++
+template <typename Here, unsigned... N>
+inline void _exec_all(std::index_sequence<N...>) {
+  if constexpr ((_Slot<Here, N>::sleep_if_idle || ...)) {
+    alibvr::irqs::_clear_has_occurred();
+    (_exec<_Slot<Here, N>>(), ...);
+    _sleep<_Slot<Here, N>...>();
+  } else {
+    (_exec<_Slot<Here, N>>(), ...);
+  }
+}
+```
 
 
 ## Step 3: interrupt handlers
@@ -162,6 +190,7 @@ struct _Vector {
       ".global alibvr_no_irq_task_registered_for_vector_%c0\n\t"
       ".set alibvr_no_irq_task_registered_for_vector_%c0, 0"
       :: "n" (static_cast<uint8_t>(irq)), "s" (&handler));
+    if constexpr ((Slots::remember_irqs || ...)) GPIOR0 |= _BV(0);
     (_exec<irq, Slots>(), ...);
   }
 };
@@ -214,8 +243,23 @@ undefined reference to `alibvr_no_irq_task_registered_for_vector_21'
 
 Vector 21 is the adc.  The numbers are in `irqs::Irq`.
 
-The references are stored in a section of the object file, which is not copied to
-the avr.
+This is all it takes to use a symbol.  It is stored in a section of the object
+file, which is not copied to the avr:
+
+```C++
+#define _ALIBVR_LINK_CHECK(name) \
+  asm(".pushsection .alibvr.checks,\"R\",@progbits\n\t" \
+      ".word " #name "\n\t" \
+      ".popsection")
+```
+
+`ALIBVR_TASK` and `ALIBVR_IRQ_TASK` do the same.  Their symbol contains the line and the number of the
+slot, and is defined by the function which executes this slot.  If
+`ALIBVR_EXEC_TASKS()` doesn't know a task, nobody defines its symbol:
+
+```
+undefined reference to `ALIBVR_TASK_in_line_42_must_be_above_ALIBVR_EXEC_TASKS__number_5'
+```
 
 
 ## Rules
@@ -223,10 +267,10 @@ the avr.
 Those are the consequences of this design:
 
 * **Register your tasks above `ALIBVR_EXEC_TASKS()`**, and your irqs above
-  `ALIBVR_IRQS()`.  A task below it has a number which is too high, and is
-  silently ignored!
+  `ALIBVR_IRQS()`.  Everything below has a number which is too high, and the linker
+  complains.
 * **Register everything in your main `.cpp` file**, or in a header which is
-  included there.  Tasks in other `.cpp` files are ignored as well.  You can
-  still define the functions there, and only register them in the main file.
+  included there.  You can still define the functions in other files, and only
+  register them in the main file.
 * Use the macros outside of functions, classes and namespaces.
 * There is no limit for the number of tasks.

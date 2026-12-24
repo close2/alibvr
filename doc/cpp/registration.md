@@ -52,15 +52,20 @@ says that _one_ slot isn't empty:
 +++CPP_ALIBVR_TASK+++
 ```
 
-So `ALIBVR_TASK(toggleLed2);` becomes:
+So `ALIBVR_TASK(toggleLed2);` in line 42 becomes:
 
 ```C++
 template <>
 struct alibvr::tasks::_Slot<alibvr::internal::here, 5> {
   static constexpr bool used = true;
+  static constexpr bool sleep_if_idle = false;
+  static constexpr unsigned number = 5;
+  static constexpr unsigned line = 42;
   static constexpr auto task = toggleLed2;
 };
 ```
+
+(`_ALIBVR_LINK_CHECK` is explained in [step 4](#step-4-dont-forget-anything).)
 
 * The first argument, `here`, is a different type in every `.cpp` file.
   [This page](headers.md#something-different-in-every-file) explains why it is
@@ -96,6 +101,14 @@ libraries.  This doesn't matter, because empty slots are allowed.
   used the type of the "biggest" one.)
 
 The result is the same as if you had written all calls by hand.
+
+Slots may also contain settings.  `ALIBVR_SLEEP_IF_IDLE();` defines a slot without
+a task, but with `sleep_if_idle = true`.  If there is no such slot, the code for
+sleeping doesn't exist:
+
+```C++
++++CPP_EXEC_ALL+++
+```
 
 
 ## Step 3: interrupt handlers
@@ -161,8 +174,20 @@ undefined reference to `alibvr_no_irq_task_registered_for_vector_21'
 
 Vector 21 is the adc.  The numbers are in `irqs::Irq`.
 
-The references are stored in a section of the object file, which is not copied to
-the avr.
+This is all it takes to use a symbol.  It is stored in a section of the object
+file, which is not copied to the avr:
+
+```C++
++++CPP_LINK_CHECK+++
+```
+
+`ALIBVR_TASK` and `ALIBVR_IRQ_TASK` do the same.  Their symbol contains the line and the number of the
+slot, and is defined by the function which executes this slot.  If
+`ALIBVR_EXEC_TASKS()` doesn't know a task, nobody defines its symbol:
+
+```
+undefined reference to `ALIBVR_TASK_in_line_42_must_be_above_ALIBVR_EXEC_TASKS__number_5'
+```
 
 
 ## Rules
@@ -170,10 +195,10 @@ the avr.
 Those are the consequences of this design:
 
 * **Register your tasks above `ALIBVR_EXEC_TASKS()`**, and your irqs above
-  `ALIBVR_IRQS()`.  A task below it has a number which is too high, and is
-  silently ignored!
+  `ALIBVR_IRQS()`.  Everything below has a number which is too high, and the linker
+  complains.
 * **Register everything in your main `.cpp` file**, or in a header which is
-  included there.  Tasks in other `.cpp` files are ignored as well.  You can
-  still define the functions there, and only register them in the main file.
+  included there.  You can still define the functions in other files, and only
+  register them in the main file.
 * Use the macros outside of functions, classes and namespaces.
 * There is no limit for the number of tasks.
